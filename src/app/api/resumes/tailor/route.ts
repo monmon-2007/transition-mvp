@@ -6,6 +6,7 @@ import { backendFetch } from "@/lib/backendClient";
 import { checkFeatureAccess } from "@/lib/checkSubscription";
 import { z } from "zod";
 import { computeJDMatch } from "@/lib/jdMatch";
+import { resumeContentToPlainText } from "@/lib/resumeText";
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 
@@ -181,7 +182,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstError }, { status: 400 });
   }
 
-  const { resumeContent, resumeName, jobDescription } = parsed.data;
+  const { resumeName, jobDescription } = parsed.data;
+  // Builder resumes arrive as JSON; the AI and match scoring need plain text.
+  const resumeContent = resumeContentToPlainText(parsed.data.resumeContent);
 
   // Rate limit
   if (!checkRateLimit(userId)) {

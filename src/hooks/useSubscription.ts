@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { SubscriptionTier } from '@/lib/stripe';
+import { isEntitledStatus, type SubscriptionTier } from '@/lib/subscriptionTiers';
 
 type SubscriptionData = {
   plan: SubscriptionTier;
   status: string;
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
+  /** End of an active Transition Pass (ISO), if any. */
+  passExpiresAt?: string | null;
 };
 
 export function useSubscription() {
@@ -27,6 +29,7 @@ export function useSubscription() {
           status: data.status || 'active',
           stripeCustomerId: data.stripeCustomerId,
           stripeSubscriptionId: data.stripeSubscriptionId,
+          passExpiresAt: data.passExpiresAt ?? null,
         });
       }
     } catch {
@@ -40,12 +43,13 @@ export function useSubscription() {
     refresh();
   }, [refresh]);
 
-  const isPro = subscription.plan === 'pro' || subscription.plan === 'pro_plus';
-  const isProPlus = subscription.plan === 'pro_plus';
-  const isActive = subscription.status === 'active';
+  // Paid features require an active or trialing subscription.
+  const isActive = isEntitledStatus(subscription.status);
+  const isPro = isActive && (subscription.plan === 'pro' || subscription.plan === 'pro_plus');
+  const isProPlus = isActive && subscription.plan === 'pro_plus';
+  const hasPass = !!subscription.passExpiresAt;
 
   function canUseFeature(feature: string): boolean {
-    if (!isActive) return false;
     switch (feature) {
       case 'ai_resume_tailoring':
       case 'ai_cover_letter':
@@ -75,6 +79,7 @@ export function useSubscription() {
     isPro,
     isProPlus,
     isActive,
+    hasPass,
     canUseFeature,
     openPortal,
     refresh,

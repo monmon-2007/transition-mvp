@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 
 export default function QuickStartLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-secondary/30">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
         <Link
           href="/onboarding"

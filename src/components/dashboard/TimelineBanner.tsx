@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { TimelinePhase } from "@/app/onboarding/layoff/shared/types";
+import type { TimelinePhase } from "@/lib/dashboard/types";
 
 const PHASE_CONFIG: Record<TimelinePhase, { label: string; advice: string; color: string }> = {
   stabilize: {
@@ -12,12 +12,12 @@ const PHASE_CONFIG: Record<TimelinePhase, { label: string; advice: string; color
   prepare: {
     label: "Prepare",
     advice: "Get your resume ready and start networking",
-    color: "from-violet-500 to-indigo-500",
+    color: "from-primary to-primary",
   },
   execute: {
     label: "Execute",
     advice: "Apply aggressively, prep for interviews",
-    color: "from-blue-500 to-cyan-500",
+    color: "from-primary to-cyan-500",
   },
   persist: {
     label: "Persist",

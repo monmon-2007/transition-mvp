@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import { computeDeadlines, type DeadlineItem } from "./index";
+import { addDays, parseDate, toISODate } from "./dates";
+import { deadlineInputFromIntake, yesNo } from "./fromIntake";
+import { parseUsState } from "../usStates";
+
+const TODAY = new Date(2026, 2, 2); // March 2, 2026 (local)
+const byId = (items: DeadlineItem[], id: string) => items.find((i) => i.id === id);
+
+describe("parseDate", () => {
+  it.each([
+    ["2026-03-05", "2026-03-05"],
+    ["2026-03-05T17:00:00Z", "2026-03-05"],
+    ["03/05/2026", "2026-03-05"],
+    ["3/5/26", "2026-03-05"],
+    ["March 5, 2026", "2026-03-05"],
+    ["Mar 5 2026", "2026-03-05"],
+    ["5 March 2026", "2026-03-05"],
+  ])("parses %s", (input, expected) => {
+    expect(toISODate(parseDate(input)!)).toBe(expected);
+  });
+
+  it.each(["", "30 days after signing", "2026-02-31", "13/01/2026", "Smarch 5, 2026"])(
+    "rejects %s",
+    (input) => expect(parseDate(input)).toBeNull(),
+  );
+
+  it("adds days across month and DST boundaries without drift", () => {
+    expect(toISODate(addDays(parseDate("2026-03-01")!, 60))).toBe("2026-04-30");
+  });
+});
+
+describe("parseUsState", () => {
+  it.each([
+    ["New York", "NY"],
+    ["the laws of the State of New Jersey", "NJ"],
+    ["Texas", "TX"],
+    ["Austin, TX", "TX"],
+    ["West Virginia", "WV"],
+    ["Virginia", "VA"],
+    ["Arkansas", "AR"],
+    ["Kansas City, Kansas", "KS"],
+  ])("%s → %s", (text, code) => expect(parseUsState(text)).toBe(code));
+
+  it("ignores lower-case words that look like codes", () => {
+    expect(parseUsState("remote or in office")).toBeNull();
+  });
+});
+
+describe("computeDeadlines", () => {
+  it("uses the agreement's own signing deadline when there is one", () => {
+    const items = computeDeadlines(
+      { terminationDate: "2026-02-27", severanceSignDeadline: "2026-03-20", releaseRequired: true },
+      TODAY,
+    );
+    const sign = byId(items, "severance-sign")!;
+    expect(sign.dueDate).toBe("2026-03-20");
+    expect(sign.basis).toBe("document");
+    expect(sign.daysLeft).toBe(18);
+    expect(byId(items, "severance-review-period")).toBeUndefined();
+  });
+
+  it("applies the OWBPA 21/45-day minimum for workers 40+", () => {
+    const individual = computeDeadlines(
+      { terminationDate: "2026-02-27", severanceReceivedDate: "2026-02-27", releaseRequired: true, age40Plus: true, groupLayoff: false },
+      TODAY,
+    );
+    const review = byId(individual, "severance-review-period")!;
+    expect(review.dueDate).toBe("2026-03-20");
+    expect(review.basis).toBe("calculated");
+    expect(review.appliesIf).toBeUndefined();
+
+    const group = computeDeadlines(
+      { terminationDate: "2026-02-27", severanceReceivedDate: "2026-02-27", releaseRequired: true, age40Plus: true, groupLayoff: true },
+      TODAY,
+    );
+    expect(byId(group, "severance-review-period")!.dueDate).toBe("2026-04-13");
+  });
+
+  it("marks the OWBPA period as an estimate and conditional when age is unknown", () => {
+    const review = byId(computeDeadlines({ terminationDate: "2026-02-27" }, TODAY), "severance-review-period")!;
+    expect(review.basis).toBe("estimated");
+    expect(review.appliesIf).toMatch(/40 or older/);
+  });
+
+  it("skips OWBPA items for workers under 40", () => {
+    const items = computeDeadlines({ terminationDate: "2026-02-27", age40Plus: false, releaseRequired: true }, TODAY);
+    expect(byId(items, "severance-review-period")).toBeUndefined();
+    expect(byId(items, "severance-revocation")).toBeUndefined();
+    expect(byId(items, "severance-find-deadline")!.basis).toBe("undated");
+  });
+
+  it("counts COBRA and Marketplace windows from the coverage end date", () => {
+    const items = computeDeadlines({ terminationDate: "2026-02-27", healthCoverageEnds: "2026-02-28" }, TODAY);
+    expect(byId(items, "health-cobra-election")!.dueDate).toBe("2026-04-29");
+    expect(byId(items, "health-marketplace")!.dueDate).toBe("2026-04-29");
+    expect(byId(items, "health-cobra-election")!.basis).toBe("calculated");
+  });
+
+  it("assumes coverage ends at month end when no date is given", () => {
+    const cobra = byId(computeDeadlines({ terminationDate: "2026-02-10" }, TODAY), "health-cobra-election")!;
+    expect(cobra.dueDate).toBe("2026-04-29"); // Feb 28 + 60
+    expect(cobra.basis).toBe("estimated");
+  });
+
+  it("estimates a 90-day option window and uses a stated one when known", () => {
+    const estimated = byId(computeDeadlines({ terminationDate: "2026-02-27", equityType: "ISOs" }, TODAY), "equity-exercise")!;
+    expect(estimated.dueDate).toBe("2026-05-28");
+    expect(estimated.basis).toBe("estimated");
+
+    const stated = byId(
+      computeDeadlines({ terminationDate: "2026-02-27", equityType: "ISOs", exerciseDeadline: "2026-08-27" }, TODAY),
+      "equity-exercise",
+    )!;
+    expect(stated.dueDate).toBe("2026-08-27");
+    expect(stated.basis).toBe("document");
+  });
+
+  it("ignores RSUs for exercise deadlines", () => {
+    expect(byId(computeDeadlines({ terminationDate: "2026-02-27", equityType: "RSUs" }, TODAY), "equity-exercise")).toBeUndefined();
+  });
+
+  it.each(["H-1B", "h1b", "L-1A", "O-1", "TN"])("gives a 60-day grace period for %s", (visa) => {
+    const item = byId(computeDeadlines({ terminationDate: "2026-02-27", visaType: visa }, TODAY), "immigration-grace-period")!;
+    expect(item.dueDate).toBe("2026-04-28");
+  });
+
+  it("asks about the visa when the user is on one but didn't say which", () => {
+    const items = computeDeadlines({ terminationDate: "2026-02-27", onWorkVisa: true }, TODAY);
+    expect(byId(items, "immigration-check")!.basis).toBe("undated");
+  });
+
+  it("sorts overdue first, then by date, with undated items last, and sets urgency", () => {
+    const items = computeDeadlines(
+      { terminationDate: "2026-01-02", severanceSignDeadline: "2026-03-04", releaseRequired: true },
+      TODAY,
+    );
+    const dated = items.filter((i) => i.dueDate);
+    expect(dated.map((i) => i.dueDate)).toEqual([...dated.map((i) => i.dueDate)].sort());
+    expect(items.at(-1)!.dueDate).toBeNull();
+    expect(byId(items, "income-unemployment")!.urgency).toBe("overdue");
+    expect(byId(items, "severance-sign")!.urgency).toBe("urgent");
+  });
+
+  it("returns nothing date-based when there is no separation date", () => {
+    const items = computeDeadlines({}, TODAY);
+    expect(items.every((i) => i.dueDate === null)).toBe(true);
+  });
+
+  it("cites a source for every item", () => {
+    const items = computeDeadlines(
+      { terminationDate: "2026-02-27", equityType: "options", visaType: "H-1B", hasFsa: true, returnEquipmentDeadline: "2026-03-06" },
+      TODAY,
+    );
+    for (const item of items) expect(item.source.label).toBeTruthy();
+  });
+});
+
+describe("deadlineInputFromIntake", () => {
+  it("maps yes/no answers and benefit fields", () => {
+    expect(yesNo("Yes")).toBe(true);
+    expect(yesNo("no")).toBe(false);
+    expect(yesNo("not sure")).toBeNull();
+
+    const input = deadlineInputFromIntake({
+      terminationDate: "2026-02-27",
+      healthActive: "no",
+      hsaFsa: "FSA",
+      tiedToVisa: "yes",
+      visaType: "H-1B",
+      releaseRequired: "yes",
+    });
+    expect(input.healthCoverageEnds).toBe("2026-02-27");
+    expect(input.hasFsa).toBe(true);
+    expect(input.onWorkVisa).toBe(true);
+    expect(input.releaseRequired).toBe(true);
+    expect(input.age40Plus).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { patchIntakeFields } from "@/lib/api/layoffIntake";
-import { useDashboard } from "@/app/onboarding/layoff/shared/DashboardContext";
+import { useDashboard } from "@/lib/dashboard/DashboardContext";
 import { UserCircle, Calendar, DollarSign, Heart, ArrowRight, Loader2, CheckCircle2, X } from "lucide-react";
 import Link from "next/link";
 
@@ -53,7 +53,7 @@ export default function ProfilePromptCard() {
 
   if (prompt === "full-profile") {
     return (
-      <div className="bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 rounded-2xl p-5 relative">
+      <div className="bg-secondary border border-border rounded-2xl p-5 relative">
         <button
           onClick={() => {
             setDismissed(true);
@@ -65,9 +65,9 @@ export default function ProfilePromptCard() {
           <X className="w-4 h-4" />
         </button>
         <div className="flex items-center gap-3 mb-2">
-          <UserCircle className="w-5 h-5 text-violet-600" />
+          <UserCircle className="w-5 h-5 text-primary" />
           <h3 className="font-semibold text-gray-900">Complete your profile</h3>
-          <span className="text-xs font-medium text-violet-600 bg-violet-100 rounded-full px-2 py-0.5">
+          <span className="text-xs font-medium text-primary bg-secondary rounded-full px-2 py-0.5">
             {profileCompleteness}% done
           </span>
         </div>
@@ -76,7 +76,7 @@ export default function ProfilePromptCard() {
         </p>
         <Link
           href="/onboarding?edit=true"
-          className="inline-flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary font-medium"
         >
           Complete intake form <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -86,7 +86,7 @@ export default function ProfilePromptCard() {
 
   const configs: Record<string, { icon: React.ReactNode; label: string; placeholder: string; field: string; type: string }> = {
     "termination-date": {
-      icon: <Calendar className="w-5 h-5 text-indigo-600" />,
+      icon: <Calendar className="w-5 h-5 text-primary" />,
       label: "When was your last day?",
       placeholder: "",
       field: "terminationDate",
@@ -132,12 +132,12 @@ export default function ProfilePromptCard() {
             type="date"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 text-sm"
+            className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 text-sm"
           />
           <button
             onClick={() => handleSave({ [cfg.field]: value })}
             disabled={!value || saving}
-            className="px-4 py-2 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 disabled:opacity-40 transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 disabled:opacity-40 transition-colors"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
           </button>
@@ -149,7 +149,7 @@ export default function ProfilePromptCard() {
           <button
             onClick={() => handleSave({ [cfg.field]: "yes" })}
             disabled={saving}
-            className="px-4 py-2 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 disabled:opacity-40 transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 disabled:opacity-40 transition-colors"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Yes"}
           </button>

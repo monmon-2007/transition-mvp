@@ -42,7 +42,7 @@ function wrapEmail(content: string): string {
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#7c3aed,#4f46e5);padding:32px 40px;">
+          <td style="background:#1f4d3a;padding:32px 40px;">
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.02em;">NovaPivots</h1>
             <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:13px;">Your career transition companion</p>
           </td>
@@ -52,7 +52,7 @@ function wrapEmail(content: string): string {
             ${content}
             <hr style="border:none;border-top:1px solid #f3f4f6;margin:28px 0;">
             <p style="margin:0;font-size:12px;color:#9ca3af;">
-              <a href="${appUrl}" style="color:#7c3aed;text-decoration:none;">NovaPivots</a> · Career transition made clear
+              <a href="${appUrl}" style="color:#1f4d3a;text-decoration:none;">NovaPivots</a> · Career transition made clear
             </p>
           </td>
         </tr>
@@ -79,7 +79,7 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<boo
       <li><strong>Check your tasks</strong> — we've prioritized your first week based on deadlines</li>
     </ol>
     <a href="${appUrl}/onboarding"
-       style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+       style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       Go to my dashboard
     </a>
     <p style="margin:20px 0 0;font-size:13px;color:#9ca3af;">
@@ -103,8 +103,8 @@ export async function sendRunwayReminderEmail(email: string, name: string): Prom
     <p style="margin:0 0 24px;font-size:15px;color:#6b7280;line-height:1.6;">
       Your NovaPivots dashboard has a <strong>financial runway calculator</strong> that shows you exactly where you stand — and what moves extend your timeline.
     </p>
-    <a href="${appUrl}/onboarding/layoff/dashboard"
-       style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+    <a href="${appUrl}/app"
+       style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       Calculate my runway
     </a>
   `);
@@ -125,7 +125,7 @@ export async function sendJobAlertEmail(
     userName: name,
     searchName,
     jobs,
-    dashboardUrl: `${appUrl}/onboarding/layoff/dashboard`,
+    dashboardUrl: `${appUrl}/app`,
   });
   return sendEmail(email, subject, wrapEmail(html));
 }
@@ -144,7 +144,7 @@ export async function sendJobMatchEmail(email: string, name: string): Promise<bo
       Try it with a 7-day free trial. If it doesn't save you hours, cancel anytime.
     </p>
     <a href="${appUrl}/pricing"
-       style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+       style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       See AI job matches
     </a>
   `);

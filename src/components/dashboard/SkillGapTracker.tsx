@@ -194,7 +194,7 @@ export default function SkillGapTracker({
     beginner: "bg-red-100 text-red-700 border-red-200",
     intermediate: "bg-amber-100 text-amber-700 border-amber-200",
     advanced: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    expert: "bg-violet-100 text-violet-700 border-violet-200",
+    expert: "bg-secondary text-primary border-border",
   };
 
   const importanceColors = {
@@ -247,7 +247,7 @@ export default function SkillGapTracker({
           className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
         >
           <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-violet-500" />
+            <Target className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold text-gray-900">Your Skills ({skills.length})</span>
           </div>
           {expandedSection === "skills" ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
@@ -269,7 +269,7 @@ export default function SkillGapTracker({
               {!showAddSkill && (
                 <button
                   onClick={() => setShowAddSkill(true)}
-                  className="flex items-center gap-1 text-xs text-violet-600 hover:text-violet-700 font-medium px-2.5 py-1 rounded-full border border-dashed border-violet-300 transition-colors"
+                  className="flex items-center gap-1 text-xs text-primary hover:text-primary font-medium px-2.5 py-1 rounded-full border border-dashed border-border transition-colors"
                 >
                   <Plus className="w-3 h-3" /> Add skill
                 </button>
@@ -281,7 +281,7 @@ export default function SkillGapTracker({
                   value={newSkill.name}
                   onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
                   placeholder="Skill name"
-                  className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 flex-1 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 flex-1 focus:outline-none focus:ring-2 focus:ring-ring"
                   autoFocus
                 />
                 <select
@@ -301,7 +301,7 @@ export default function SkillGapTracker({
                     setNewSkill({ name: "", level: "intermediate" });
                     setShowAddSkill(false);
                   }}
-                  className="text-xs bg-violet-600 text-white px-3 py-1.5 rounded-lg hover:bg-violet-700 transition-colors"
+                  className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-colors"
                 >
                   Add
                 </button>
@@ -355,7 +355,7 @@ export default function SkillGapTracker({
                       {gap.importance}
                     </span>
                     {gap.resource && (
-                      <a href={gap.resource} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline truncate max-w-[120px]">
+                      <a href={gap.resource} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline truncate max-w-[120px]">
                         resource
                       </a>
                     )}
@@ -422,9 +422,9 @@ export default function SkillGapTracker({
             className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-violet-500" />
+              <TrendingUp className="w-4 h-4 text-primary" />
               <span className="text-sm font-semibold text-gray-900">Trending Skills for {targetRole}</span>
-              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded-full leading-none">
+              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-primary bg-secondary border border-border px-1.5 py-0.5 rounded-full leading-none">
                 <Sparkles className="w-2.5 h-2.5" /> AI
               </span>
             </div>
@@ -441,7 +441,7 @@ export default function SkillGapTracker({
                   <p className="text-xs text-gray-400 mb-3">Get AI-powered skill suggestions based on current market trends.</p>
                   <button
                     onClick={() => fetchTrendingSuggestions(true)}
-                    className="text-xs bg-violet-600 text-white px-4 py-2 rounded-lg hover:bg-violet-700 transition-colors inline-flex items-center gap-1.5"
+                    className="text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors inline-flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3 h-3" /> Generate suggestions
                   </button>
@@ -453,7 +453,7 @@ export default function SkillGapTracker({
                     <button
                       onClick={() => fetchTrendingSuggestions(true)}
                       disabled={trendingLoading}
-                      className="text-xs text-violet-600 hover:text-violet-700 font-medium flex items-center gap-1 transition-colors disabled:opacity-50"
+                      className="text-xs text-primary hover:text-primary font-medium flex items-center gap-1 transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className="w-3 h-3" /> Refresh
                     </button>
@@ -474,7 +474,7 @@ export default function SkillGapTracker({
                               }`}>
                                 {s.demand === "high" ? "High demand" : "Growing"}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 capitalize">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-primary capitalize">
                                 {s.category.replace("-", " ")}
                               </span>
                             </div>
@@ -487,7 +487,7 @@ export default function SkillGapTracker({
                           ) : (
                             <button
                               onClick={() => addTrendingToGaps(s)}
-                              className="text-xs bg-violet-600 text-white px-3 py-1.5 rounded-lg hover:bg-violet-700 transition-colors shrink-0 mt-1 flex items-center gap-1"
+                              className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-colors shrink-0 mt-1 flex items-center gap-1"
                             >
                               <Plus className="w-3 h-3" /> Track
                             </button>

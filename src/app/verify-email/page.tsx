@@ -35,13 +35,13 @@ export default function VerifyEmailPage() {
   }, [token, router]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-secondary to-secondary flex items-center justify-center p-6">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 max-w-md w-full text-center">
 
         {state === "verifying" && (
           <>
-            <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-5">
-              <svg className="w-6 h-6 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24">
+            <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-5">
+              <svg className="w-6 h-6 text-primary animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
@@ -64,7 +64,7 @@ export default function VerifyEmailPage() {
             </p>
             <Link
               href="/login"
-              className="inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
+              className="inline-block px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
             >
               Sign in now
             </Link>
@@ -82,7 +82,7 @@ export default function VerifyEmailPage() {
             <p className="text-sm text-gray-500 mb-6">{errorMessage}</p>
             <Link
               href="/login"
-              className="inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
+              className="inline-block px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
             >
               Back to sign in
             </Link>
@@ -102,7 +102,7 @@ export default function VerifyEmailPage() {
             </p>
             <Link
               href="/login"
-              className="inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
+              className="inline-block px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
             >
               Back to sign in
             </Link>

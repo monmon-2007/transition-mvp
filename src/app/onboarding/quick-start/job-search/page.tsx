@@ -20,7 +20,7 @@ export default function JobSearchQuickStart() {
       if (jobTitle.trim()) fields.jobTitle = jobTitle.trim();
       if (employer.trim()) fields.employer = employer.trim();
       await saveQuickStartIntake(fields, "job-search");
-      router.push("/onboarding/layoff/dashboard");
+      router.push("/app");
     } catch (err: any) {
       setError(err.message || "Failed to save");
       setSaving(false);
@@ -46,7 +46,7 @@ export default function JobSearchQuickStart() {
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="e.g. Senior Software Engineer"
-              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all text-gray-900 placeholder:text-gray-300"
+              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all text-gray-900 placeholder:text-gray-300"
             />
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function JobSearchQuickStart() {
               value={employer}
               onChange={(e) => setEmployer(e.target.value)}
               placeholder="e.g. Meta"
-              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all text-gray-900 placeholder:text-gray-300"
+              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all text-gray-900 placeholder:text-gray-300"
             />
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function JobSearchQuickStart() {
       <button
         onClick={handleContinue}
         disabled={saving}
-        className="w-full mt-8 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-violet-200/50"
+        className="w-full mt-8 flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-primary/10"
       >
         {saving ? (
           <>

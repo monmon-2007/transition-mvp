@@ -229,13 +229,13 @@ export function evaluateSalary(
     return {
       percentile: "75th–90th",
       assessment: "Above average — a strong offer for this role and location.",
-      color: "text-blue-600",
+      color: "text-primary",
     };
   }
   return {
     percentile: "90th+",
     assessment: "Exceptional — top of market for this role.",
-    color: "text-violet-600",
+    color: "text-primary",
   };
 }
 

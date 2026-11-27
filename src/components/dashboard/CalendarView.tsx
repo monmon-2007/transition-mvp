@@ -15,7 +15,12 @@ import {
   Copy,
   Info,
 } from "lucide-react";
-import type { InterviewEvent } from "@/app/onboarding/layoff/calendar/page";
+export interface InterviewEvent {
+  id: string;
+  company: string;
+  role: string;
+  date: string; // ISO string
+}
 import AvailabilityGenerator from "./AvailabilityGenerator";
 
 // ── Types ──
@@ -42,8 +47,8 @@ export interface AvailabilitySlot {
 
 const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8am–8pm
 const BLOCK_COLORS: Record<BlockType, { bg: string; border: string; text: string }> = {
-  "interview-prep": { bg: "bg-blue-100", border: "border-blue-300", text: "text-blue-800" },
-  study: { bg: "bg-indigo-100", border: "border-indigo-300", text: "text-indigo-800" },
+  "interview-prep": { bg: "bg-secondary", border: "border-border", text: "text-secondary-foreground" },
+  study: { bg: "bg-secondary", border: "border-border", text: "text-secondary-foreground" },
   relax: { bg: "bg-emerald-100", border: "border-emerald-300", text: "text-emerald-800" },
   other: { bg: "bg-gray-100", border: "border-gray-300", text: "text-gray-700" },
 };
@@ -445,12 +450,12 @@ export default function CalendarView({ interviewEvents }: { interviewEvents: Int
                     {slotInterviews.map((ev) => (
                       <div
                         key={ev.id}
-                        className="bg-violet-100 border border-violet-300 rounded px-1.5 py-0.5 mb-0.5"
+                        className="bg-secondary border border-border rounded px-1.5 py-0.5 mb-0.5"
                       >
-                        <div className="text-[10px] font-semibold text-violet-800 truncate">
+                        <div className="text-[10px] font-semibold text-secondary-foreground truncate">
                           {ev.company}
                         </div>
-                        <div className="text-[9px] text-violet-600 truncate">{ev.role}</div>
+                        <div className="text-[9px] text-primary truncate">{ev.role}</div>
                       </div>
                     ))}
 
@@ -501,7 +506,7 @@ export default function CalendarView({ interviewEvents }: { interviewEvents: Int
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-gray-500">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-violet-100 border border-violet-300" />
+          <div className="w-3 h-3 rounded bg-secondary border border-border" />
           Interview
         </div>
         {(Object.entries(BLOCK_COLORS) as [BlockType, typeof BLOCK_COLORS[BlockType]][]).map(([type, colors]) => (

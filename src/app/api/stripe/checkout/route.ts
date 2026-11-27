@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { stripe, getPriceId } from "@/lib/stripe";
+import { getStripe, getPassPriceId } from "@/lib/stripe";
+import { isEntitledStatus } from "@/lib/subscriptionTiers";
 import { backendFetch } from "@/lib/backendClient";
+import { fetchPass } from "@/lib/pass";
+import { PASS_DAYS } from "@/lib/pricing";
 
+/**
+ * Starts Stripe Checkout for the one-time Transition Pass (mode "payment": no
+ * subscription, nothing renews). Monthly plans are no longer sold; existing monthly
+ * subscribers keep theirs and manage it in the billing portal.
+ */
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions as any) as any;
   const userId = session?.user?.id;
@@ -11,40 +19,66 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { plan } = await req.json();
-  if (plan !== "pro" && plan !== "pro_plus") {
+  const { plan } = await req.json().catch(() => ({}));
+  if (plan === "pro" || plan === "pro_plus") {
+    return NextResponse.json(
+      { error: "Monthly plans are no longer offered. The Transition Pass is a one-time payment." },
+      { status: 410 }
+    );
+  }
+  if (plan !== "pass") {
     return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
   }
 
-  const priceId = getPriceId(plan);
-  const email = session.user.email;
+  let priceId: string;
+  try {
+    priceId = getPassPriceId();
+  } catch {
+    return NextResponse.json({ error: "Checkout isn't available right now." }, { status: 503 });
+  }
 
-  // Check if user already has a Stripe customer ID
+  // Look up the Stripe customer, and stop people paying for access they already have.
   let customerId: string | undefined;
   try {
     const res = await backendFetch(`/api/users/${userId}/subscription`);
     if (res.ok) {
       const data = await res.json();
+      if ((data.plan === "pro" || data.plan === "pro_plus") && isEntitledStatus(data.status)) {
+        return NextResponse.json(
+          { error: "Your subscription already includes everything in the Transition Pass." },
+          { status: 409 }
+        );
+      }
       customerId = data.stripeCustomerId || undefined;
+    } else if (res.status !== 404) {
+      return NextResponse.json({ error: "Could not check your account. Please try again." }, { status: 502 });
     }
   } catch {
-    // No existing customer — Stripe will create one
+    return NextResponse.json({ error: "Could not check your account. Please try again." }, { status: 502 });
+  }
+  // Buying while a pass is active extends it (the backend adds the days to the current end).
+  const pass = await fetchPass(userId);
+
+  const appUrl = (process.env.APP_URL || process.env.NEXTAUTH_URL || "").replace(/\/$/, "");
+  if (!appUrl) {
+    return NextResponse.json({ error: "Checkout isn't available right now." }, { status: 503 });
   }
 
-  const checkoutSession = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    payment_method_types: ["card"],
-    line_items: [{ price: priceId, quantity: 1 }],
-    ...(customerId ? { customer: customerId } : { customer_email: email }),
-    subscription_data: {
-      trial_period_days: plan === "pro" ? 7 : undefined,
-      metadata: { userId, plan },
-    },
-    metadata: { userId, plan },
-    success_url: `${process.env.APP_URL}/onboarding/layoff/dashboard?subscription=success`,
-    cancel_url: `${process.env.APP_URL}/pricing?subscription=cancelled`,
-    allow_promotion_codes: true,
-  });
-
-  return NextResponse.json({ url: checkoutSession.url });
+  const metadata = { userId, product: "pass", days: String(PASS_DAYS) };
+  try {
+    const checkoutSession = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      line_items: [{ price: priceId, quantity: 1 }],
+      ...(customerId ? { customer: customerId } : { customer_email: session.user.email, customer_creation: "always" }),
+      metadata,
+      payment_intent_data: { metadata },
+      success_url: `${appUrl}/app?pass=success`,
+      cancel_url: `${appUrl}/pricing?checkout=cancelled`,
+      allow_promotion_codes: true,
+    });
+    return NextResponse.json({ url: checkoutSession.url, extending: pass.active });
+  } catch (err) {
+    console.error("Stripe checkout error:", err);
+    return NextResponse.json({ error: "Couldn't start checkout. Please try again." }, { status: 502 });
+  }
 }

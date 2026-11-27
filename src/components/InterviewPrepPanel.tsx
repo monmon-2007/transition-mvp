@@ -27,8 +27,8 @@ const CATEGORY_ICONS = {
 };
 
 const CATEGORY_COLORS = {
-  behavioral: "text-violet-600 bg-violet-50 border-violet-200",
-  technical: "text-blue-600 bg-blue-50 border-blue-200",
+  behavioral: "text-primary bg-secondary border-border",
+  technical: "text-primary bg-secondary border-border",
   situational: "text-amber-600 bg-amber-50 border-amber-200",
   "role-specific": "text-emerald-600 bg-emerald-50 border-emerald-200",
 };
@@ -78,21 +78,21 @@ export default function InterviewPrepPanel({
   return (
     <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-5">
+      <div className="bg-primary px-6 py-5">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-bold text-white text-lg">Interview Prep</h3>
-            <p className="text-indigo-100 text-sm mt-0.5">
+            <p className="text-primary-foreground text-sm mt-0.5">
               {questions.length} questions for {roleTitle}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-indigo-200">
+            <span className="text-xs text-primary-foreground/80">
               {answeredCount}/{questions.length} prepared
             </span>
             <button
               onClick={onClose}
-              className="text-indigo-200 hover:text-white text-sm transition-colors"
+              className="text-primary-foreground/80 hover:text-white text-sm transition-colors"
             >
               Close
             </button>
@@ -101,9 +101,9 @@ export default function InterviewPrepPanel({
       </div>
 
       {/* Progress bar */}
-      <div className="h-1 bg-indigo-100">
+      <div className="h-1 bg-secondary">
         <div
-          className="h-full bg-indigo-400 transition-all duration-500"
+          className="h-full bg-primary transition-all duration-500"
           style={{ width: `${(answeredCount / questions.length) * 100}%` }}
         />
       </div>
@@ -161,7 +161,7 @@ export default function InterviewPrepPanel({
                     {(["situation", "task", "action", "result"] as const).map((field) => (
                       <div key={field}>
                         <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-1 uppercase tracking-wider">
-                          <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[10px] font-bold">
+                          <span className="w-5 h-5 rounded-full bg-secondary text-primary flex items-center justify-center text-[10px] font-bold">
                             {field[0].toUpperCase()}
                           </span>
                           {field}
@@ -171,7 +171,7 @@ export default function InterviewPrepPanel({
                           value={answer?.[field] || ""}
                           onChange={(e) => updateAnswer(q.id, field, e.target.value)}
                           placeholder={`Your ${field}...`}
-                          className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg resize-none h-20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg resize-none h-20 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                         />
                       </div>
                     ))}
@@ -182,7 +182,7 @@ export default function InterviewPrepPanel({
                     className={`mt-3 flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg transition-colors ${
                       isSaved
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        : "bg-indigo-600 text-white hover:bg-indigo-700"
+                        : "bg-primary text-primary-foreground hover:bg-primary/90"
                     }`}
                   >
                     {isSaved ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
+import { parsePositiveIntId } from "@/lib/validateId";
 
 async function getUserId(): Promise<string | null> {
   const session = await getServerSession(authOptions as any) as any;
@@ -10,9 +11,10 @@ async function getUserId(): Promise<string | null> {
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const id = parsePositiveIntId((await params).id);
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!id) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
 
   const body = await req.text();
   try {
@@ -30,9 +32,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const id = parsePositiveIntId((await params).id);
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!id) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
 
   try {
     const res = await backendFetch(`/api/contacts/${id}`, {

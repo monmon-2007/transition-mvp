@@ -43,13 +43,13 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-16 px-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-secondary to-secondary py-16 px-6">
       <div className="max-w-xl mx-auto">
         {/* Logo + back */}
         <div className="flex items-center justify-between mb-10">
           <Link href="/" className="flex items-center gap-2">
             <Logo size={28} />
-            <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-transparent bg-clip-text">
+            <span className="text-lg font-bold bg-primary text-transparent bg-clip-text">
               NovaPivots
             </span>
           </Link>
@@ -60,9 +60,9 @@ export default function ContactPage() {
 
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-8 text-white">
+          <div className="bg-primary px-8 py-8 text-primary-foreground">
             <h1 className="text-2xl font-bold mb-1">Contact & Feedback</h1>
-            <p className="text-blue-100 text-sm">
+            <p className="text-primary-foreground text-sm">
               We read every message. Your feedback shapes what we build next.
             </p>
           </div>
@@ -82,7 +82,7 @@ export default function ContactPage() {
                 </p>
                 <button
                   onClick={() => setSuccess(false)}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-sm text-primary hover:text-primary font-medium"
                 >
                   Send another message
                 </button>
@@ -103,7 +103,7 @@ export default function ContactPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
+                      className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition text-sm"
                       placeholder="Your name"
                     />
                   </div>
@@ -114,7 +114,7 @@ export default function ContactPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
+                      className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition text-sm"
                       placeholder="you@example.com"
                     />
                   </div>
@@ -125,7 +125,7 @@ export default function ContactPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm bg-white"
+                    className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition text-sm bg-white"
                   >
                     <option value="feedback">General Feedback</option>
                     <option value="bug">Bug Report</option>
@@ -142,7 +142,7 @@ export default function ContactPage() {
                     onChange={(e) => setMessage(e.target.value)}
                     required
                     rows={5}
-                    className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm resize-none"
+                    className="w-full border border-slate-300 px-3.5 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition text-sm resize-none"
                     placeholder="Tell us what's on your mind..."
                   />
                 </div>
@@ -164,7 +164,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground py-2.5 px-4 rounded-lg font-medium hover:bg-primary/90 focus:ring-4 focus:ring-ring/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -185,7 +185,7 @@ export default function ContactPage() {
 
         <p className="text-center text-xs text-gray-400 mt-6">
           You can also email us directly at{" "}
-          <a href="mailto:contact@contact.novapivots.com" className="text-blue-500 hover:text-blue-600">
+          <a href="mailto:contact@contact.novapivots.com" className="text-primary hover:text-primary">
             contact@contact.novapivots.com
           </a>
         </p>

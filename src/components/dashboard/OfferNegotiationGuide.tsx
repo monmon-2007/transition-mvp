@@ -144,10 +144,10 @@ export default function OfferNegotiationGuide({ onClose }: { onClose: () => void
           {TIMING_ADVICE.map((step, i) => (
             <div key={i} className="flex gap-3 text-xs">
               <div className="flex flex-col items-center">
-                <div className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold flex-shrink-0">
+                <div className="w-6 h-6 rounded-full bg-secondary text-primary flex items-center justify-center font-bold flex-shrink-0">
                   {i + 1}
                 </div>
-                {i < TIMING_ADVICE.length - 1 && <div className="w-px h-full bg-violet-200 my-1" />}
+                {i < TIMING_ADVICE.length - 1 && <div className="w-px h-full bg-secondary my-1" />}
               </div>
               <div className="pb-3">
                 <p className="font-semibold text-gray-900">{step.phase} <span className="font-normal text-gray-400">({step.timing})</span></p>
@@ -183,7 +183,7 @@ export default function OfferNegotiationGuide({ onClose }: { onClose: () => void
                     </pre>
                     <button
                       onClick={() => copyTemplate(scenario.id, scenario.template)}
-                      className="absolute top-2 right-2 flex items-center gap-1 text-xs text-gray-500 hover:text-violet-600 bg-white border border-gray-200 px-2 py-1 rounded-lg transition-colors"
+                      className="absolute top-2 right-2 flex items-center gap-1 text-xs text-gray-500 hover:text-primary bg-white border border-gray-200 px-2 py-1 rounded-lg transition-colors"
                     >
                       {copiedId === scenario.id ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
                     </button>
@@ -193,7 +193,7 @@ export default function OfferNegotiationGuide({ onClose }: { onClose: () => void
                     <ul className="text-xs text-gray-600 space-y-1">
                       {scenario.tips.map((tip, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-violet-500 flex-shrink-0">•</span>
+                          <span className="text-primary flex-shrink-0">•</span>
                           {tip}
                         </li>
                       ))}

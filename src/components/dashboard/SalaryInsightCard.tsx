@@ -46,7 +46,7 @@ export default function SalaryInsightCard({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-indigo-500" />
+            <TrendingUp className="w-5 h-5 text-primary" />
             <h2 className="font-bold text-gray-900">Salary Intelligence</h2>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -62,7 +62,7 @@ export default function SalaryInsightCard({
               <select
                 value={roleCategory}
                 onChange={(e) => setRoleCategory(e.target.value)}
-                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {ROLE_CATEGORIES.map((r) => (
                   <option key={r.id} value={r.id}>{r.label}</option>
@@ -75,7 +75,7 @@ export default function SalaryInsightCard({
                 <select
                   value={level}
                   onChange={(e) => setLevel(e.target.value as any)}
-                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {SENIORITY_LEVELS.map((l) => (
                     <option key={l.id} value={l.id}>{l.label}</option>
@@ -87,7 +87,7 @@ export default function SalaryInsightCard({
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {LOCATIONS.map((l) => (
                     <option key={l.id} value={l.id}>{l.label}</option>
@@ -113,7 +113,7 @@ export default function SalaryInsightCard({
                 value={targetSalary}
                 onChange={(e) => setTargetSalary(e.target.value)}
                 placeholder="150,000"
-                className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           </div>
@@ -171,12 +171,12 @@ function SalaryRangeViz({
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-gray-200 rounded-full" />
         {/* 25-75 range */}
         <div
-          className="absolute top-1/2 -translate-y-1/2 h-2 bg-indigo-300 rounded-full"
+          className="absolute top-1/2 -translate-y-1/2 h-2 bg-secondary rounded-full"
           style={{ left: `${pct(range.p25)}%`, width: `${pct(range.p75) - pct(range.p25)}%` }}
         />
         {/* Median marker */}
         <div
-          className="absolute top-1/2 -translate-y-1/2 w-1 h-5 bg-indigo-600 rounded-full"
+          className="absolute top-1/2 -translate-y-1/2 w-1 h-5 bg-primary rounded-full"
           style={{ left: `${pct(range.p50)}%` }}
         />
         {/* Target marker */}
@@ -191,7 +191,7 @@ function SalaryRangeViz({
       {/* Labels */}
       <div className="flex justify-between text-[10px] text-gray-400">
         <span>{formatCurrency(range.p25)}</span>
-        <span className="font-semibold text-indigo-600">{formatCurrency(range.p50)} median</span>
+        <span className="font-semibold text-primary">{formatCurrency(range.p50)} median</span>
         <span>{formatCurrency(range.p75)}</span>
         <span>{formatCurrency(range.p90)}</span>
       </div>

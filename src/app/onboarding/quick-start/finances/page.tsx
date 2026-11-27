@@ -50,7 +50,7 @@ export default function FinancesQuickStart() {
         fields.monthlyExpenses = parseFloat(monthlyExpenses.replace(/[,$]/g, "")) || 0;
       }
       await saveQuickStartIntake(fields, "finances");
-      router.push("/onboarding/layoff/dashboard");
+      router.push("/app");
     } catch (err: any) {
       setError(err.message || "Failed to save");
       setSaving(false);
@@ -76,7 +76,7 @@ export default function FinancesQuickStart() {
               value={severanceAmount}
               onChange={(e) => setSeveranceAmount(e.target.value)}
               placeholder="e.g. 45,000"
-              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all text-gray-900 placeholder:text-gray-300"
+              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all text-gray-900 placeholder:text-gray-300"
             />
           </div>
           <p className="text-xs text-gray-400 mt-1">Leave blank if no severance offered</p>
@@ -93,7 +93,7 @@ export default function FinancesQuickStart() {
               value={savings}
               onChange={(e) => setSavings(e.target.value)}
               placeholder="e.g. 20,000"
-              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all text-gray-900 placeholder:text-gray-300"
+              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all text-gray-900 placeholder:text-gray-300"
             />
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function FinancesQuickStart() {
               value={monthlyExpenses}
               onChange={(e) => setMonthlyExpenses(e.target.value)}
               placeholder="e.g. 4,500"
-              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition-all text-gray-900 placeholder:text-gray-300"
+              className="w-full pl-9 pr-4 py-3 rounded-xl border border-gray-200 focus:border-ring focus:ring-2 focus:ring-ring/30 transition-all text-gray-900 placeholder:text-gray-300"
             />
           </div>
           <p className="text-xs text-gray-400 mt-1">Rent, food, utilities, insurance, debt minimums</p>
@@ -158,7 +158,7 @@ export default function FinancesQuickStart() {
       <button
         onClick={handleContinue}
         disabled={saving}
-        className="w-full mt-6 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-violet-200/50"
+        className="w-full mt-6 flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-primary/10"
       >
         {saving ? (
           <>

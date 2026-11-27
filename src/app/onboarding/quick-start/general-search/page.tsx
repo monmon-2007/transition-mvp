@@ -30,7 +30,7 @@ export default function GeneralSearchQuickStart() {
       if (targetRole.trim()) fields.jobTitle = targetRole.trim();
       if (location.trim()) fields.location = location.trim();
       await saveQuickStartIntake(fields, "general-search");
-      router.push("/onboarding/layoff/dashboard");
+      router.push("/app");
     } catch (err: any) {
       setError(err.message || "Failed to save");
       setSaving(false);

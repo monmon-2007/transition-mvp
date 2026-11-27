@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
+import { logDevEmailLink } from "@/lib/devEmail";
 
 async function sendPasswordResetEmail(email: string, token: string): Promise<void> {
   const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  const resetUrl = `${appUrl}/reset-password?token=${token}`;
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
   const resendKey = process.env.RESEND_API_KEY;
 
+  if (logDevEmailLink("Reset password", email, resetUrl)) return;
   if (!resendKey) throw new Error("RESEND_API_KEY is not configured");
 
   const html = `
@@ -16,7 +19,7 @@ async function sendPasswordResetEmail(email: string, token: string): Promise<voi
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#2563eb,#4f46e5);padding:32px 40px;">
+          <td style="background:#1f4d3a;padding:32px 40px;">
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">NovaPivots</h1>
             <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:13px;">Your career transition companion</p>
           </td>
@@ -29,7 +32,7 @@ async function sendPasswordResetEmail(email: string, token: string): Promise<voi
               This link expires in <strong>1 hour</strong>.
             </p>
             <a href="${resetUrl}"
-               style="display:inline-block;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+               style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
               Reset my password
             </a>
             <p style="margin:28px 0 0;font-size:13px;color:#9ca3af;line-height:1.6;">
@@ -77,17 +80,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    const backend = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
-    const res = await fetch(`${backend}/auth/forgot-password`, {
+    const res = await backendFetch("/auth/forgot-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 400) {
+      return NextResponse.json({ error: data.error || "Please enter a valid email address" }, { status: 400 });
+    }
 
     // If backend returned a token, send the email
-    if (data.resetToken) {
+    if (res.ok && data.resetToken) {
       try {
         await sendPasswordResetEmail(data.email, data.resetToken);
       } catch (err) {

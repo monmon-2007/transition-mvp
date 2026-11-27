@@ -53,10 +53,26 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const jobUrl = req.nextUrl.searchParams.get("url");
-  if (!jobUrl || !jobUrl.includes("linkedin.com")) {
+  // Strict allow-list to prevent SSRF: only https URLs on linkedin.com or a subdomain.
+  const rawUrl = req.nextUrl.searchParams.get("url");
+  let parsedUrl: URL | null = null;
+  try {
+    parsedUrl = rawUrl ? new URL(rawUrl) : null;
+  } catch {
+    parsedUrl = null;
+  }
+  const host = parsedUrl?.hostname.toLowerCase() ?? "";
+  if (
+    !parsedUrl ||
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.username ||
+    parsedUrl.password ||
+    (parsedUrl.port && parsedUrl.port !== "443") ||
+    !(host === "linkedin.com" || host.endsWith(".linkedin.com"))
+  ) {
     return NextResponse.json({ error: "Invalid job URL" }, { status: 400 });
   }
+  const jobUrl = parsedUrl.toString();
 
   if (!checkRateLimit(userId)) {
     return NextResponse.json({ error: "Too many requests. Try again later." }, { status: 429 });

@@ -26,7 +26,7 @@ export default function Error({
         <div className="flex items-center justify-center gap-4">
           <button
             onClick={reset}
-            className="px-5 py-2.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-colors"
+            className="px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
           >
             Try again
           </button>

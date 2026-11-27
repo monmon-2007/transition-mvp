@@ -70,15 +70,15 @@ export default function DocumentUploadHero({
         onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
         className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-200 ${
           dragOver
-            ? "border-violet-400 bg-violet-50"
+            ? "border-primary bg-secondary"
             : files.length > 0
-            ? "border-violet-300 bg-violet-50/50"
+            ? "border-border bg-secondary/50"
             : "border-gray-200 bg-white hover:border-gray-300"
         }`}
       >
         {files.length > 0 ? (
           <div className="flex flex-col items-center gap-2">
-            <FileText className="w-8 h-8 text-violet-500" />
+            <FileText className="w-8 h-8 text-primary" />
             {files.map((f) => (
               <p key={f.name} className="text-sm font-medium text-gray-700">{f.name}</p>
             ))}
@@ -112,7 +112,7 @@ export default function DocumentUploadHero({
         <button
           onClick={handleAnalyze}
           disabled={analyzing}
-          className="mt-4 w-full flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-violet-700 hover:to-indigo-700 disabled:opacity-50 transition-all shadow-lg shadow-violet-200/50"
+          className="mt-4 w-full flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition-all shadow-lg shadow-primary/10"
         >
           {analyzing ? (
             <>

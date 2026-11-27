@@ -39,7 +39,7 @@ export function useAuth() {
   return ctx;
 }
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/verify-email", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/verify-email", "/forgot-password", "/reset-password", "/design", "/pricing"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -67,7 +67,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (!publicPath && status !== "authenticated") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

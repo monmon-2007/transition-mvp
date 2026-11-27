@@ -28,7 +28,7 @@ export function buildJobAlertEmail(params: {
       <tr>
         <td style="padding:12px 0;border-bottom:1px solid #f3f4f6;">
           <div style="margin:0 0 4px;">
-            <a href="${job.jobUrl}" style="color:#4f46e5;font-size:15px;font-weight:600;text-decoration:none;">
+            <a href="${job.jobUrl}" style="color:#1f4d3a;font-size:15px;font-weight:600;text-decoration:none;">
               ${job.position}
             </a>
           </div>
@@ -67,7 +67,7 @@ export function buildJobAlertEmail(params: {
         : ""
     }
     <a href="${dashboardUrl}"
-       style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+       style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       View all matches
     </a>
     <p style="margin:20px 0 0;font-size:13px;color:#9ca3af;">

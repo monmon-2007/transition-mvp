@@ -1,68 +1,61 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
+import { PASS_DAYS, PASS_PRICE_USD } from '@/lib/pricing';
+import { Button } from '@/components/ui/button';
 
 type Props = {
   feature: string;
+  /**
+   * Kept for existing callers. Every paid feature is now in the one Transition Pass,
+   * so the plan no longer changes what is shown.
+   */
   requiredPlan?: 'pro' | 'pro_plus';
 };
 
-/** Full-width upgrade prompt — use for blocking an entire section */
-export default function UpgradePrompt({ feature, requiredPlan = 'pro' }: Props) {
-  const planLabel = requiredPlan === 'pro_plus' ? 'Pro+' : 'Pro';
-  const price = requiredPlan === 'pro_plus' ? '$29' : '$12';
-
+/** Full-width prompt for a section that needs the Transition Pass. */
+export default function UpgradePrompt({ feature }: Props) {
   return (
-    <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-indigo-50 p-6 text-center">
-      <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-100 mb-4">
-        <Lock className="w-5 h-5 text-violet-600" />
+    <div className="rounded-xl border border-border bg-card p-6 text-center">
+      <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-full bg-accent">
+        <Lock className="size-5 text-primary" aria-hidden />
       </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">
-        Upgrade to {planLabel} to unlock {feature}
-      </h3>
-      <p className="text-sm text-gray-500 mb-5 max-w-md mx-auto">
-        {requiredPlan === 'pro'
-          ? 'Get AI-powered resume tailoring, cover letters, and job match suggestions to land interviews faster.'
-          : 'Get full coaching with severance analysis, negotiation emails, and salary benchmarking.'}
+      <h3 className="mb-2 text-lg font-semibold text-foreground">{feature} is part of the Transition Pass</h3>
+      <p className="mx-auto mb-5 max-w-md text-sm text-muted-foreground">
+        One payment of ${PASS_PRICE_USD} for {PASS_DAYS} days of severance help, AI resume tools and offer
+        negotiation. It never renews.
       </p>
-      <Link
-        href="/pricing"
-        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold shadow-lg shadow-violet-500/20 hover:shadow-violet-500/40 transition-all"
-      >
-        <Sparkles className="w-4 h-4" />
-        Upgrade to {planLabel} — {price}/mo
-      </Link>
+      <Button asChild>
+        <Link href="/pricing">
+          <Sparkles aria-hidden /> See the Transition Pass
+        </Link>
+      </Button>
     </div>
   );
 }
 
-/** Small inline badge — use next to buttons or section headers */
-export function ProBadge({ plan = 'pro' }: { plan?: 'pro' | 'pro_plus' }) {
-  const label = plan === 'pro_plus' ? 'Pro+' : 'Pro';
+/** Small inline badge next to buttons or section headers. */
+export function ProBadge(_props: { plan?: 'pro' | 'pro_plus' }) {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded-full leading-none">
-      <Sparkles className="w-2.5 h-2.5" />
-      {label}
+    <span className="inline-flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent-foreground">
+      <Sparkles className="size-2.5" aria-hidden />
+      Pass
     </span>
   );
 }
 
-/** Compact inline upgrade prompt — use when a user clicks a gated button */
-export function InlineUpgradePrompt({ feature, requiredPlan = 'pro' }: Props) {
-  const planLabel = requiredPlan === 'pro_plus' ? 'Pro+' : 'Pro';
+/** Compact prompt shown when a user clicks a gated button. */
+export function InlineUpgradePrompt({ feature }: Props) {
   return (
-    <div className="flex items-center gap-3 bg-violet-50 border border-violet-200 rounded-lg px-4 py-3">
-      <Lock className="w-4 h-4 text-violet-500 shrink-0" />
-      <p className="text-xs text-violet-800 flex-1">
-        <strong>{feature}</strong> is a {planLabel} feature.
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-muted px-4 py-3">
+      <Lock className="size-4 shrink-0 text-primary" aria-hidden />
+      <p className="flex-1 text-sm text-foreground">
+        <strong className="font-medium">{feature}</strong> is part of the Transition Pass.
       </p>
-      <Link
-        href="/pricing"
-        className="shrink-0 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 px-3 py-1.5 rounded-lg transition-colors"
-      >
-        Upgrade
-      </Link>
+      <Button asChild size="sm">
+        <Link href="/pricing">See the pass</Link>
+      </Button>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function buildWeeklyDigestEmail(data: WeeklyDigestData): { subject: strin
   const subject = `Week ${data.weekNumber} Recap: ${data.tasksCompleted} tasks done, ${data.applicationsSent} applications`;
 
   const stats = [
-    { label: "Tasks completed", value: String(data.tasksCompleted), color: "#8b5cf6" },
+    { label: "Tasks completed", value: String(data.tasksCompleted), color: "#1f4d3a" },
     { label: "Applications", value: String(data.applicationsSent), color: "#2563eb" },
     { label: "Interviews", value: String(data.interviewsScheduled), color: "#059669" },
     { label: "New contacts", value: String(data.newContacts), color: "#d97706" },
@@ -45,7 +45,7 @@ export function buildWeeklyDigestEmail(data: WeeklyDigestData): { subject: strin
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#7c3aed,#4f46e5);padding:32px 40px;">
+          <td style="background:#1f4d3a;padding:32px 40px;">
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">NovaPivots</h1>
             <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:13px;">Week ${data.weekNumber} Recap</p>
           </td>
@@ -76,12 +76,12 @@ export function buildWeeklyDigestEmail(data: WeeklyDigestData): { subject: strin
 
             <!-- This week's focus -->
             <div style="background:#f3f0ff;border-radius:8px;padding:16px 20px;margin-bottom:24px;">
-              <p style="margin:0 0 4px;font-size:11px;color:#7c3aed;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">This week's focus</p>
+              <p style="margin:0 0 4px;font-size:11px;color:#1f4d3a;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">This week's focus</p>
               <p style="margin:0;font-size:15px;color:#374151;font-weight:600;">${data.focusForNextWeek}</p>
             </div>
 
             <a href="${data.dashboardUrl}"
-               style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
+               style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
               Go to your dashboard
             </a>
 

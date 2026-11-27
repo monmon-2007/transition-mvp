@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
 
 export async function POST(request: NextRequest) {
   try {
@@ -8,14 +9,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Token and password are required" }, { status: 400 });
     }
 
-    const backend = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
-    const res = await fetch(`${backend}/auth/reset-password`, {
+    const res = await backendFetch("/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token, password }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       return NextResponse.json({ error: data.error || "Reset failed" }, { status: res.status });

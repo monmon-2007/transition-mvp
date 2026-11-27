@@ -1,11 +1,11 @@
 {
-  "name": "NovaPivots — Career Transition Plan",
+  "name": "NovaPivots \u2014 Career Transition Plan",
   "short_name": "NovaPivots",
   "description": "From laid off to focused. A personalized action plan for your career transition.",
   "start_url": "/onboarding/layoff/dashboard",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#7c3aed",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f4d3a",
   "orientation": "portrait-primary",
   "icons": [
     {

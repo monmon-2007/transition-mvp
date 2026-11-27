@@ -6,9 +6,8 @@ import { useSession } from "next-auth/react";
 import { saveQuickStartIntake } from "@/lib/api/layoffIntake";
 import { analyzeDocuments, validateFiles, type DocumentAnalysisResponse } from "@/lib/api/documentAnalysis";
 import { Upload, FileText, Loader2, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
-import { computeFairnessScore, inferRoleLevel, type FairnessResult } from "@/lib/severanceBenchmark";
-import SeveranceFairnessScore from "@/components/SeveranceFairnessScore";
-import { parseDollarAmount } from "@/lib/runway";
+import { intakeFromExtractedFields } from "@/lib/severance/clauses";
+import SeveranceClauseExplainer from "@/components/severance/SeveranceClauseExplainer";
 import PrivacyBadge from "@/components/PrivacyBadge";
 
 export default function SeveranceQuickStart() {
@@ -64,7 +63,7 @@ export default function SeveranceQuickStart() {
         if (analysis.summary?.documentSummary) fields.documentSummary = analysis.summary.documentSummary;
       }
       await saveQuickStartIntake(fields, "severance");
-      router.push("/onboarding/layoff/dashboard");
+      router.push("/app");
     } catch (err: any) {
       setError(err.message || "Failed to save");
       setSaving(false);
@@ -75,7 +74,7 @@ export default function SeveranceQuickStart() {
     setSaving(true);
     try {
       await saveQuickStartIntake({}, "severance");
-      router.push("/onboarding/layoff/dashboard");
+      router.push("/app");
     } catch (err: any) {
       setError(err.message || "Failed to save");
       setSaving(false);
@@ -98,16 +97,16 @@ export default function SeveranceQuickStart() {
             onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
             className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-200 ${
               dragOver
-                ? "border-violet-400 bg-violet-50"
+                ? "border-primary bg-secondary"
                 : files.length > 0
-                ? "border-violet-300 bg-violet-50/50"
+                ? "border-border bg-secondary/50"
                 : "border-gray-200 bg-white hover:border-gray-300"
             }`}
           >
             {files.length > 0 ? (
               <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-violet-100 flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-violet-600" />
+                <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center">
+                  <FileText className="w-6 h-6 text-primary" />
                 </div>
                 {files.map((f) => (
                   <p key={f.name} className="text-sm font-medium text-gray-700">{f.name}</p>
@@ -149,7 +148,7 @@ export default function SeveranceQuickStart() {
             <button
               onClick={handleAnalyze}
               disabled={files.length === 0 || analyzing}
-              className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-violet-700 hover:to-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-violet-200/50"
+              className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-primary/10"
             >
               {analyzing ? (
                 <>
@@ -177,24 +176,6 @@ export default function SeveranceQuickStart() {
         </>
       ) : (
         <>
-          {/* Fairness Score */}
-          {(() => {
-            const amt = parseDollarAmount(analysis.extractedFields?.severanceAmount?.value ?? null);
-            const title = analysis.extractedFields?.jobTitle?.value ?? null;
-            const fairness = amt ? computeFairnessScore({
-              severanceAmount: amt,
-              roleLevel: inferRoleLevel(title),
-              industry: "technology",
-              hasNonCompete: analysis.extractedFields?.nonCompeteMentioned?.value === "true",
-              hasReleaseOfClaims: analysis.extractedFields?.releaseRequired?.value === "true",
-            }) : null;
-            return fairness ? (
-              <div className="mb-6">
-                <SeveranceFairnessScore result={fairness} />
-              </div>
-            ) : null;
-          })()}
-
           {/* Analysis results summary */}
           <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
             <div className="flex items-center gap-2 mb-4">
@@ -220,7 +201,7 @@ export default function SeveranceQuickStart() {
                   <p className="text-lg font-bold text-red-800">{analysis.extractedFields.severanceSignDeadline.value}</p>
                 </div>
               )}
-              {analysis.extractedFields?.nonCompeteMentioned?.value && (
+              {analysis.extractedFields?.nonCompeteMentioned?.value === "true" && (
                 <div className="bg-amber-50 rounded-xl p-4">
                   <p className="text-xs font-medium text-amber-600 mb-1">Non-Compete</p>
                   <p className="text-sm font-semibold text-amber-800">
@@ -228,10 +209,10 @@ export default function SeveranceQuickStart() {
                   </p>
                 </div>
               )}
-              {analysis.extractedFields?.releaseRequired?.value && (
-                <div className="bg-violet-50 rounded-xl p-4">
-                  <p className="text-xs font-medium text-violet-600 mb-1">Release of Claims</p>
-                  <p className="text-sm font-semibold text-violet-800">Required</p>
+              {analysis.extractedFields?.releaseRequired?.value === "true" && (
+                <div className="bg-secondary rounded-xl p-4">
+                  <p className="text-xs font-medium text-primary mb-1">Release of Claims</p>
+                  <p className="text-sm font-semibold text-secondary-foreground">Required</p>
                 </div>
               )}
             </div>
@@ -265,6 +246,10 @@ export default function SeveranceQuickStart() {
             )}
           </div>
 
+          <div className="mb-6">
+            <SeveranceClauseExplainer intake={intakeFromExtractedFields(analysis.extractedFields)} />
+          </div>
+
           {error && (
             <div className="mb-4 flex items-center gap-2 text-sm text-red-600 bg-red-50 rounded-lg px-4 py-3">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
@@ -275,7 +260,7 @@ export default function SeveranceQuickStart() {
           <button
             onClick={handleContinue}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-violet-700 hover:to-indigo-700 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-violet-200/50"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-60 transition-all duration-200 shadow-lg shadow-primary/10"
           >
             {saving ? (
               <>

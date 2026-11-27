@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-
-const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
-const INTERNAL_SECRET = process.env.INTERNAL_API_SECRET || "";
+import { backendFetch } from "@/lib/backendClient";
+import { aiErrorMessage } from "@/lib/aiErrors";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions as any) as any;
@@ -19,10 +18,9 @@ export async function POST(req: NextRequest) {
   backendForm.append("file", file, file.name);
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/resumes/parse`, {
+    const res = await backendFetch("/api/resumes/parse", {
       method: "POST",
       headers: {
-        "X-Internal-Secret": INTERNAL_SECRET,
         "X-User-Id": userId,
       },
       body: backendForm,
@@ -31,9 +29,9 @@ export async function POST(req: NextRequest) {
     const text = await res.text();
 
     if (!res.ok) {
-      let err = text;
-      try { err = JSON.parse(text).error || text; } catch {}
-      return NextResponse.json({ error: err }, { status: res.status });
+      let backendError: string | undefined;
+      try { backendError = JSON.parse(text).error; } catch {}
+      return NextResponse.json({ error: aiErrorMessage(res.status, backendError) }, { status: res.status });
     }
 
     // Backend returns raw JSON string of parsed resume data

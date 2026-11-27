@@ -43,7 +43,7 @@ export default function CookieConsent() {
         <div className="flex-1 text-sm text-gray-600">
           We use cookies for analytics to improve your experience.
           See our{" "}
-          <a href="/privacy" className="text-violet-600 hover:underline font-medium">
+          <a href="/privacy" className="text-primary hover:underline font-medium">
             Privacy Policy
           </a>.
         </div>
@@ -56,7 +56,7 @@ export default function CookieConsent() {
           </button>
           <button
             onClick={accept}
-            className="text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 px-4 py-1.5 rounded-lg transition-colors"
+            className="text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 px-4 py-1.5 rounded-lg transition-colors"
           >
             Accept
           </button>

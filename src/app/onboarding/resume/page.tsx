@@ -17,6 +17,7 @@ import {
 import { analytics } from '@/lib/analytics';
 import { useSubscription } from '@/hooks/useSubscription';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { resumeContentToPlainText } from "@/lib/resumeText";
 
 // Type Definitions
 interface PersonalInfo {
@@ -332,13 +333,13 @@ export default function CompleteResumeSystem({ intakeContext }: { intakeContext?
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-secondary/30">
       {/* Notification */}
       {notification.show && (
         <div className="fixed top-20 right-6 z-50 animate-slide-in">
           <div className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-lg backdrop-blur-lg border ${
             notification.type === 'success' ? 'bg-emerald-50/90 border-emerald-200 text-emerald-800' :
-            notification.type === 'error' ? 'bg-rose-50/90 border-rose-200 text-rose-800' : 'bg-violet-50/90 border-violet-200 text-violet-800'
+            notification.type === 'error' ? 'bg-rose-50/90 border-rose-200 text-rose-800' : 'bg-secondary/90 border-border text-secondary-foreground'
           }`}>
             {notification.type === 'success' ? <CheckCircle className="w-4 h-4 shrink-0" /> : notification.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <Sparkles className="w-4 h-4 shrink-0" />}
             <span className="text-sm font-medium">{notification.message}</span>
@@ -354,18 +355,18 @@ export default function CompleteResumeSystem({ intakeContext }: { intakeContext?
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-200">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/10">
                 <FileText className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-indigo-600">
+                <h1 className="text-lg font-bold text-transparent bg-clip-text bg-primary">
                   Resume Studio
                 </h1>
                 <p className="text-xs text-gray-500">
                   {currentView === 'library' && `${resumes.length} resume${resumes.length !== 1 ? 's' : ''}`}
                   {currentView === 'templates' && 'Choose a template'}
                   {currentView === 'builder' && 'Build your resume'}
-                  {currentView === 'tailor' && <span className="flex items-center gap-1.5">Tailor to job posting <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 border border-violet-200 px-1 py-0.5 rounded-full leading-none">Pro</span></span>}
+                  {currentView === 'tailor' && <span className="flex items-center gap-1.5">Tailor to job posting <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-primary bg-secondary border border-border px-1 py-0.5 rounded-full leading-none">Pro</span></span>}
                 </p>
               </div>
             </div>
@@ -465,7 +466,7 @@ function TemplatesView({ createFromTemplate, goBack }: { createFromTemplate: (te
       name: 'Modern Professional',
       description: 'Clean, contemporary design for tech and business',
       icon: <Layout className="w-6 h-6" />,
-      preview: 'bg-gradient-to-br from-blue-50 to-indigo-50',
+      preview: 'bg-secondary',
       color: '#2563eb'
     },
     {
@@ -481,7 +482,7 @@ function TemplatesView({ createFromTemplate, goBack }: { createFromTemplate: (te
       name: 'Creative',
       description: 'Vibrant, expressive design for creative fields',
       icon: <Palette className="w-6 h-6" />,
-      preview: 'bg-gradient-to-br from-purple-400 to-pink-500',
+      preview: 'bg-gradient-to-br from-primary to-pink-500',
       color: '#a855f7'
     },
     {
@@ -522,9 +523,9 @@ function TemplatesView({ createFromTemplate, goBack }: { createFromTemplate: (te
           <button
             key={template.id}
             onClick={() => createFromTemplate(template.id)}
-            className="group text-left bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:shadow-lg hover:shadow-violet-100 hover:-translate-y-0.5"
+            className="group text-left bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5"
           >
-            <div className="h-1 bg-gradient-to-r from-violet-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="h-1 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className={`h-32 ${template.preview} flex items-center justify-center relative`}>
               <div className="w-12 h-12 rounded-2xl bg-white/90 backdrop-blur flex items-center justify-center shadow-sm" style={{ color: template.color }}>
                 {template.icon}
@@ -581,7 +582,7 @@ function LibraryView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search resumes..."
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white"
+            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent bg-white"
           />
         </div>
 
@@ -589,7 +590,7 @@ function LibraryView({
           <label className={`px-4 py-2.5 border border-gray-200 text-gray-700 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${uploadParsing ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'}`}>
             {uploadParsing ? (
               <>
-                <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 Parsing…
               </>
             ) : (
@@ -609,7 +610,7 @@ function LibraryView({
 
           <button
             onClick={startNewResume}
-            className="px-4 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-violet-200 transition-all flex items-center gap-2"
+            className="px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-primary/10 transition-all flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Create New
@@ -619,8 +620,8 @@ function LibraryView({
 
       {resumes.length === 0 ? (
         <div className="border-2 border-dashed border-gray-200 rounded-2xl p-12 text-center max-w-lg mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-violet-50 flex items-center justify-center mx-auto mb-4">
-            <FileText className="w-7 h-7 text-violet-400" />
+          <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center mx-auto mb-4">
+            <FileText className="w-7 h-7 text-primary" />
           </div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Your resume library is empty</h3>
           <p className="text-sm text-gray-500 mb-2 leading-relaxed">
@@ -632,7 +633,7 @@ function LibraryView({
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={startNewResume}
-              className="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-violet-200 transition-all inline-flex items-center gap-2 text-sm"
+              className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:shadow-lg hover:shadow-primary/10 transition-all inline-flex items-center gap-2 text-sm"
             >
               <Plus className="w-4 h-4" />
               Build a resume
@@ -640,7 +641,7 @@ function LibraryView({
             <label className={`px-5 py-2.5 border border-gray-200 text-gray-600 rounded-xl font-medium transition-all inline-flex items-center gap-2 text-sm ${uploadParsing ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'}`}>
               {uploadParsing ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   Parsing…
                 </>
               ) : (
@@ -657,19 +658,19 @@ function LibraryView({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {resumes.map((resume: Resume) => {
             const sourceConfig = resume.source === 'uploaded'
-              ? { label: 'Uploaded', bg: 'bg-violet-100 text-violet-700' }
+              ? { label: 'Uploaded', bg: 'bg-secondary text-primary' }
               : resume.source === 'tailored'
-              ? { label: 'Tailored', bg: 'bg-fuchsia-100 text-fuchsia-700' }
+              ? { label: 'Tailored', bg: 'bg-secondary text-primary' }
               : { label: 'Created', bg: 'bg-emerald-100 text-emerald-700' };
 
             return (
-              <div key={resume.id} className={`group relative bg-white rounded-2xl border border-gray-200 transition-all duration-200 hover:shadow-lg hover:shadow-violet-100 hover:-translate-y-0.5 overflow-hidden ${actionInProgress === resume.id ? 'opacity-50 pointer-events-none' : ''}`}>
+              <div key={resume.id} className={`group relative bg-white rounded-2xl border border-gray-200 transition-all duration-200 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5 overflow-hidden ${actionInProgress === resume.id ? 'opacity-50 pointer-events-none' : ''}`}>
                 {/* Top accent stripe */}
-                <div className="h-1 bg-gradient-to-r from-violet-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="h-1 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
 
                 {actionInProgress === resume.id && (
                   <div className="absolute inset-0 flex items-center justify-center z-20 bg-white/60">
-                    <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
 
@@ -690,7 +691,7 @@ function LibraryView({
                         </button>
                         <button onClick={() => { tailorResume(resume); setShowMenu(null); }} className="w-full px-3.5 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2.5 text-gray-700">
                           <Wand2 className="w-3.5 h-3.5" /> Tailor to Job
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-600 bg-violet-50 border border-violet-200 px-1 py-0.5 rounded-full leading-none ml-auto">Pro</span>
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-primary bg-secondary border border-border px-1 py-0.5 rounded-full leading-none ml-auto">Pro</span>
                         </button>
                         <button onClick={() => { downloadResume(resume); setShowMenu(null); }} className="w-full px-3.5 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2.5 text-gray-700">
                           <Download className="w-3.5 h-3.5" /> Download
@@ -708,8 +709,8 @@ function LibraryView({
 
                   {/* Icon + Name */}
                   <div className="flex items-start gap-3.5 mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-100 to-indigo-100 flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-violet-600" />
+                    <div className="w-11 h-11 rounded-xl bg-secondary flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5 text-primary" />
                     </div>
                     <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-gray-900 truncate pr-6">{resume.name}</h3>
@@ -726,7 +727,7 @@ function LibraryView({
                   <div className="flex gap-2">
                     <button
                       onClick={() => editResume(resume)}
-                      className="flex-1 px-3 py-2 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 px-3 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-all flex items-center justify-center gap-1.5"
                     >
                       <Edit className="w-3.5 h-3.5" />
                       Edit
@@ -902,7 +903,7 @@ function BuilderView({ resume, resumes, onSave, showNotification, goToLibrary }:
               type="text"
               value={resumeName}
               onChange={(e) => setResumeName(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -922,7 +923,7 @@ function BuilderView({ resume, resumes, onSave, showNotification, goToLibrary }:
                 onClick={() => setActiveSection(section.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                   activeSection === section.id
-                    ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200'
+                    ? 'bg-secondary text-primary ring-1 ring-ring/30'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
                 }`}
               >
@@ -942,7 +943,7 @@ function BuilderView({ resume, resumes, onSave, showNotification, goToLibrary }:
 
           <button
             onClick={handleSave}
-            className="w-full px-3 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-violet-200 transition-all flex items-center justify-center gap-2"
+            className="w-full px-3 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-primary/10 transition-all flex items-center justify-center gap-2"
           >
             <Save className="w-4 h-4" />
             Save to Library
@@ -1016,7 +1017,7 @@ function BuilderView({ resume, resumes, onSave, showNotification, goToLibrary }:
         <div className="lg:col-span-2">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto">
             <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2 uppercase tracking-wider">
-              <Eye className="w-4 h-4 text-violet-500" />
+              <Eye className="w-4 h-4 text-primary" />
               Live Preview
             </h3>
             <ResumePreview data={resumeData} content={resume?.content} template={resume?.template || ''} />
@@ -1029,13 +1030,13 @@ function BuilderView({ resume, resumes, onSave, showNotification, goToLibrary }:
 
 // Section Components
 function PersonalInfoSection({ resumeData, setResumeData }: { resumeData: ResumeData; setResumeData: (data: ResumeData) => void }) {
-  const inputCls = "w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500";
-  const iconInputCls = "w-full text-sm pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500";
+  const inputCls = "w-full text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring";
+  const iconInputCls = "w-full text-sm pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring";
   const labelCls = "block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5";
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-5">
-        <div className="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center"><FileText className="w-3.5 h-3.5 text-violet-600" /></div>
+        <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><FileText className="w-3.5 h-3.5 text-primary" /></div>
         <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
       </div>
 
@@ -1091,14 +1092,14 @@ function SummarySection({ resumeData, setResumeData }: { resumeData: ResumeData;
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-5">
-        <div className="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center"><Sparkles className="w-3.5 h-3.5 text-violet-600" /></div>
+        <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><Sparkles className="w-3.5 h-3.5 text-primary" /></div>
         <h3 className="text-lg font-semibold text-gray-900">Professional Summary</h3>
       </div>
 
       <textarea
         value={resumeData.summary}
         onChange={(e) => setResumeData({...resumeData, summary: e.target.value})}
-        className="w-full h-40 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+        className="w-full h-40 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring resize-none"
         placeholder="Write a compelling 2-3 sentence summary highlighting your experience, skills, and career goals..."
       />
 
@@ -1120,17 +1121,17 @@ function ExperienceSection({ resumeData, addExperience, updateExperience, remove
   updateAchievement: (expId: number, index: number, value: string) => void;
   removeAchievement: (expId: number, index: number) => void;
 }) {
-  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500";
+  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring";
   const labelCls = "block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-violet-600" /></div>
+          <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-primary" /></div>
           <h3 className="text-lg font-semibold text-gray-900">Work Experience</h3>
         </div>
-        <button onClick={addExperience} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition-all">
+        <button onClick={addExperience} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:bg-secondary rounded-lg transition-all">
           <Plus className="w-4 h-4" /> Add
         </button>
       </div>
@@ -1165,7 +1166,7 @@ function ExperienceSection({ resumeData, addExperience, updateExperience, remove
               </div>
               <div className="flex items-end pb-1">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={exp.current} onChange={(e) => updateExperience(exp.id, 'current', e.target.checked)} className="w-3.5 h-3.5 rounded border-gray-300 text-violet-600 focus:ring-violet-500" />
+                  <input type="checkbox" checked={exp.current} onChange={(e) => updateExperience(exp.id, 'current', e.target.checked)} className="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-ring" />
                   <span className="text-xs font-medium text-gray-600">Current Position</span>
                 </label>
               </div>
@@ -1182,7 +1183,7 @@ function ExperienceSection({ resumeData, addExperience, updateExperience, remove
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Key Achievements</label>
-                <button onClick={() => addAchievement(exp.id)} className="text-xs text-violet-600 hover:text-violet-700 font-medium">+ Add Bullet</button>
+                <button onClick={() => addAchievement(exp.id)} className="text-xs text-primary hover:text-primary font-medium">+ Add Bullet</button>
               </div>
               {exp.achievements.map((achievement: string, i: number) => (
                 <div key={i} className="flex items-center gap-1.5">
@@ -1191,7 +1192,7 @@ function ExperienceSection({ resumeData, addExperience, updateExperience, remove
                     type="text"
                     value={achievement}
                     onChange={(e) => updateAchievement(exp.id, i, e.target.value)}
-                    className="flex-1 text-sm px-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="flex-1 text-sm px-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     placeholder="Led development of feature that increased user engagement by 40%"
                   />
                   {exp.achievements.length > 1 && (
@@ -1215,17 +1216,17 @@ function EducationSection({ resumeData, addEducation, updateEducation, removeEdu
   updateEducation: (id: number, field: string, value: any) => void;
   removeEducation: (id: number) => void;
 }) {
-  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500";
+  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring";
   const labelCls = "block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center"><GraduationCap className="w-3.5 h-3.5 text-violet-600" /></div>
+          <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><GraduationCap className="w-3.5 h-3.5 text-primary" /></div>
           <h3 className="text-lg font-semibold text-gray-900">Education</h3>
         </div>
-        <button onClick={addEducation} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition-all">
+        <button onClick={addEducation} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:bg-secondary rounded-lg transition-all">
           <Plus className="w-4 h-4" /> Add
         </button>
       </div>
@@ -1282,17 +1283,17 @@ function SkillsSection({ resumeData, setResumeData }: { resumeData: ResumeData; 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-5">
-        <div className="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center"><Award className="w-3.5 h-3.5 text-violet-600" /></div>
+        <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><Award className="w-3.5 h-3.5 text-primary" /></div>
         <h3 className="text-lg font-semibold text-gray-900">Skills</h3>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
         {resumeData.skills.map((skill: string, i: number) => (
-          <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 rounded-full text-sm">
+          <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-primary rounded-full text-sm">
             <span>{skill}</span>
             <button
               onClick={() => setResumeData({ ...resumeData, skills: resumeData.skills.filter((_: string, index: number) => index !== i) })}
-              className="text-violet-400 hover:text-violet-700 transition-colors"
+              className="text-primary hover:text-primary transition-colors"
             >
               ×
             </button>
@@ -1304,7 +1305,7 @@ function SkillsSection({ resumeData, setResumeData }: { resumeData: ResumeData; 
         <input
           type="text"
           id="skillInput"
-          className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="Add a skill (e.g., JavaScript, Project Management)"
           onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
             if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) {
@@ -1321,7 +1322,7 @@ function SkillsSection({ resumeData, setResumeData }: { resumeData: ResumeData; 
               input.value = '';
             }
           }}
-          className="px-4 py-2.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-all"
+          className="px-4 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-all"
         >
           Add
         </button>
@@ -1350,8 +1351,8 @@ function CertificationsSection({ resumeData, setResumeData }: { resumeData: Resu
         ))}
       </div>
       <div className="flex gap-2">
-        <input type="text" id="certInput" className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="e.g., AWS Solutions Architect — 2024" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { setResumeData({ ...resumeData, certifications: [...certs, (e.target as HTMLInputElement).value.trim()] }); (e.target as HTMLInputElement).value = ''; } }} />
-        <button onClick={() => { const input = document.getElementById('certInput') as HTMLInputElement | null; if (input && input.value.trim()) { setResumeData({ ...resumeData, certifications: [...certs, input.value.trim()] }); input.value = ''; } }} className="px-4 py-2.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-all">Add</button>
+        <input type="text" id="certInput" className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" placeholder="e.g., AWS Solutions Architect — 2024" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { setResumeData({ ...resumeData, certifications: [...certs, (e.target as HTMLInputElement).value.trim()] }); (e.target as HTMLInputElement).value = ''; } }} />
+        <button onClick={() => { const input = document.getElementById('certInput') as HTMLInputElement | null; if (input && input.value.trim()) { setResumeData({ ...resumeData, certifications: [...certs, input.value.trim()] }); input.value = ''; } }} className="px-4 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-all">Add</button>
       </div>
     </div>
   );
@@ -1359,7 +1360,7 @@ function CertificationsSection({ resumeData, setResumeData }: { resumeData: Resu
 
 function ProjectsSection({ resumeData, setResumeData }: { resumeData: ResumeData; setResumeData: (data: ResumeData) => void }) {
   const projects = resumeData.projects || [];
-  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500";
+  const inputCls = "w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring";
   const labelCls = "block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5";
 
   const addProject = () => {
@@ -1379,7 +1380,7 @@ function ProjectsSection({ resumeData, setResumeData }: { resumeData: ResumeData
           <div className="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center"><Code className="w-3.5 h-3.5 text-emerald-600" /></div>
           <h3 className="text-lg font-semibold text-gray-900">Projects</h3>
         </div>
-        <button onClick={addProject} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition-all">
+        <button onClick={addProject} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:bg-secondary rounded-lg transition-all">
           <Plus className="w-4 h-4" /> Add
         </button>
       </div>
@@ -1413,20 +1414,20 @@ function LanguagesSection({ resumeData, setResumeData }: { resumeData: ResumeDat
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-5">
-        <div className="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center"><Globe className="w-3.5 h-3.5 text-indigo-600" /></div>
+        <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><Globe className="w-3.5 h-3.5 text-primary" /></div>
         <h3 className="text-lg font-semibold text-gray-900">Languages</h3>
       </div>
       <div className="flex flex-wrap gap-2 mb-4">
         {languages.map((lang, i) => (
-          <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full text-sm">
+          <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-primary rounded-full text-sm">
             <span>{lang}</span>
-            <button onClick={() => setResumeData({ ...resumeData, languages: languages.filter((_, idx) => idx !== i) })} className="text-indigo-400 hover:text-indigo-700 transition-colors">×</button>
+            <button onClick={() => setResumeData({ ...resumeData, languages: languages.filter((_, idx) => idx !== i) })} className="text-primary hover:text-primary transition-colors">×</button>
           </div>
         ))}
       </div>
       <div className="flex gap-2">
-        <input type="text" id="langInput" className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500" placeholder="e.g., Spanish (Fluent), Mandarin (Conversational)" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { setResumeData({ ...resumeData, languages: [...languages, (e.target as HTMLInputElement).value.trim()] }); (e.target as HTMLInputElement).value = ''; } }} />
-        <button onClick={() => { const input = document.getElementById('langInput') as HTMLInputElement | null; if (input && input.value.trim()) { setResumeData({ ...resumeData, languages: [...languages, input.value.trim()] }); input.value = ''; } }} className="px-4 py-2.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-all">Add</button>
+        <input type="text" id="langInput" className="flex-1 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" placeholder="e.g., Spanish (Fluent), Mandarin (Conversational)" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).value.trim()) { setResumeData({ ...resumeData, languages: [...languages, (e.target as HTMLInputElement).value.trim()] }); (e.target as HTMLInputElement).value = ''; } }} />
+        <button onClick={() => { const input = document.getElementById('langInput') as HTMLInputElement | null; if (input && input.value.trim()) { setResumeData({ ...resumeData, languages: [...languages, input.value.trim()] }); input.value = ''; } }} className="px-4 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-all">Add</button>
       </div>
     </div>
   );
@@ -1755,7 +1756,7 @@ function RolePositioningInsight({ resumeData }: { resumeData: ResumeData }) {
       <ul className="space-y-1">
         {insight.tips.map((tip, i) => (
           <li key={i} className="text-xs text-gray-500 flex items-start gap-1.5">
-            <span className="mt-0.5 text-violet-500">→</span>
+            <span className="mt-0.5 text-primary">→</span>
             {tip}
           </li>
         ))}
@@ -2259,16 +2260,18 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [saved, setSaved] = useState<boolean>(false);
   const [tailorError, setTailorError] = useState<string | null>(null);
+  // All hooks must run before the early return below (Rules of Hooks).
+  const [savingToLibrary, setSavingToLibrary] = useState(false);
   const { isPro, loading: subLoading } = useSubscription();
 
   if (!subLoading && !isPro) {
     return <UpgradePrompt feature="AI Resume Tailoring" requiredPlan="pro" />;
   }
 
-  // Convert structured resume data to readable plain text for the AI prompt
+  // Convert structured resume data to readable plain text for the AI prompt.
+  // Builder resumes keep JSON in `content`, so prefer the structured data.
   function serializeResume(r: Resume): string {
-    if (r.content) return r.content;
-    if (!r.data) return "";
+    if (!r.data) return resumeContentToPlainText(r.content);
     const d = r.data;
     const lines: string[] = [];
     if (d.personalInfo.name) lines.push(d.personalInfo.name);
@@ -2369,8 +2372,6 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
     }
   };
 
-  const [savingToLibrary, setSavingToLibrary] = useState(false);
-
   const saveToLibrary = async (): Promise<void> => {
     if (!resume || !editableTailored) return;
     setSavingToLibrary(true);
@@ -2414,8 +2415,8 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
       {/* Input panel */}
       <div className="bg-white rounded-2xl border border-gray-200 p-6">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-100 to-indigo-100 flex items-center justify-center">
-            <Target className="w-5 h-5 text-violet-600" />
+          <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
+            <Target className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-gray-900">
@@ -2442,7 +2443,7 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
           <textarea
             value={jobPosting}
             onChange={(e) => setJobPosting(e.target.value)}
-            className="w-full h-56 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 resize-y text-gray-800 placeholder-gray-400"
+            className="w-full h-56 text-sm px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring resize-y text-gray-800 placeholder-gray-400"
             placeholder="Paste the full job posting here — the more detail, the better the tailoring…"
           />
         </div>
@@ -2450,7 +2451,7 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
         <button
           onClick={handleTailor}
           disabled={isProcessing || !resume}
-          className="mt-4 w-full px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:shadow-lg hover:shadow-violet-200 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2"
+          className="mt-4 w-full px-5 py-2.5 bg-primary hover:shadow-lg hover:shadow-primary/10 disabled:opacity-50 text-primary-foreground rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2"
         >
           {isProcessing ? (
             <>
@@ -2481,13 +2482,13 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
           {whatChanged.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-200 p-5">
               <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <CheckCircle className="w-3.5 h-3.5 text-violet-500" />
+                <CheckCircle className="w-3.5 h-3.5 text-primary" />
                 What was optimized
               </h4>
               <div className="space-y-2">
                 {whatChanged.map((change, i) => (
                   <div key={i} className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-secondary text-primary text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {i + 1}
                     </div>
                     <p className="text-sm text-gray-700 leading-snug">{change}</p>
@@ -2539,14 +2540,14 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
             <textarea
               value={editableTailored}
               onChange={(e) => setEditableTailored(e.target.value)}
-              className="w-full min-h-96 text-sm px-3 py-2.5 border border-gray-200 rounded-lg font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-violet-500 text-gray-800"
+              className="w-full min-h-96 text-sm px-3 py-2.5 border border-gray-200 rounded-lg font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-ring text-gray-800"
             />
             <div className="mt-4 flex gap-2.5">
               {!saved ? (
                 <button
                   onClick={saveToLibrary}
                   disabled={savingToLibrary}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:shadow-lg hover:shadow-violet-200 disabled:opacity-50 text-white text-sm font-medium rounded-xl transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:shadow-lg hover:shadow-primary/10 disabled:opacity-50 text-primary-foreground text-sm font-medium rounded-xl transition-all"
                 >
                   {savingToLibrary ? (
                     <>
@@ -2580,8 +2581,8 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
       {/* Empty state */}
       {!tailoredContent && !isProcessing && (
         <div className="border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center">
-          <div className="w-14 h-14 bg-violet-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Wand2 className="w-7 h-7 text-violet-400" />
+          <div className="w-14 h-14 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Wand2 className="w-7 h-7 text-primary" />
           </div>
           <h4 className="text-sm font-semibold text-gray-700 mb-2">
             Your tailored resume will appear here

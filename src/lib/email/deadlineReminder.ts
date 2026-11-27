@@ -13,7 +13,7 @@ export type DeadlineType =
 const DEADLINE_CONFIG: Record<DeadlineType, { label: string; emoji: string; urgencyColor: string }> = {
   "severance-sign": { label: "Severance Sign Deadline", emoji: "📝", urgencyColor: "#dc2626" },
   "cobra-enrollment": { label: "COBRA Enrollment Deadline", emoji: "🏥", urgencyColor: "#d97706" },
-  "equity-exercise": { label: "Equity Exercise Deadline", emoji: "📊", urgencyColor: "#7c3aed" },
+  "equity-exercise": { label: "Equity Exercise Deadline", emoji: "📊", urgencyColor: "#1f4d3a" },
   "equipment-return": { label: "Equipment Return Deadline", emoji: "💻", urgencyColor: "#2563eb" },
   "benefits-end": { label: "Benefits End Date", emoji: "🛡️", urgencyColor: "#059669" },
 };
@@ -51,7 +51,7 @@ export function buildDeadlineReminderEmail(params: {
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#7c3aed,#4f46e5);padding:32px 40px;">
+          <td style="background:#1f4d3a;padding:32px 40px;">
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">NovaPivots</h1>
             <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:13px;">Deadline Reminder</p>
           </td>
@@ -71,7 +71,7 @@ export function buildDeadlineReminderEmail(params: {
               </p>
             </div>
             <a href="${params.dashboardUrl}"
-               style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;margin-top:12px;">
+               style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;margin-top:12px;">
               View on your dashboard
             </a>
             <hr style="border:none;border-top:1px solid #f3f4f6;margin:28px 0;">

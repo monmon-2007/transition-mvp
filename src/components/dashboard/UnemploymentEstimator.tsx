@@ -36,7 +36,7 @@ export default function UnemploymentEstimator({
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6">
       <div className="flex items-center gap-2.5 mb-1.5">
-        <Landmark className="w-4 h-4 text-indigo-500" />
+        <Landmark className="w-4 h-4 text-primary" />
         <h3 className="text-sm font-semibold text-gray-900">Unemployment Benefits Estimator</h3>
       </div>
       <p className="text-xs text-gray-400 mb-5">Estimate your state unemployment insurance benefits</p>
@@ -48,7 +48,7 @@ export default function UnemploymentEstimator({
           <select
             value={stateCode}
             onChange={(e) => setStateCode(e.target.value)}
-            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">Select state</option>
             {STATE_OPTIONS.map((opt) => (
@@ -68,7 +68,7 @@ export default function UnemploymentEstimator({
               value={salary}
               onChange={(e) => setSalary(e.target.value)}
               placeholder="120,000"
-              className="w-full pl-7 pr-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-7 pr-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>
@@ -78,17 +78,17 @@ export default function UnemploymentEstimator({
       {result && (
         <div>
           <div className="grid grid-cols-3 gap-4 mb-4">
-            <div className="bg-indigo-50 rounded-lg p-4 text-center">
-              <p className="text-xs text-indigo-600 mb-1">Weekly</p>
-              <p className="text-base font-bold text-indigo-900">${result.weeklyBenefit}</p>
+            <div className="bg-secondary rounded-lg p-4 text-center">
+              <p className="text-xs text-primary mb-1">Weekly</p>
+              <p className="text-base font-bold text-secondary-foreground">${result.weeklyBenefit}</p>
             </div>
-            <div className="bg-indigo-50 rounded-lg p-4 text-center">
-              <p className="text-xs text-indigo-600 mb-1">Duration</p>
-              <p className="text-base font-bold text-indigo-900">{result.totalWeeks} wks</p>
+            <div className="bg-secondary rounded-lg p-4 text-center">
+              <p className="text-xs text-primary mb-1">Duration</p>
+              <p className="text-base font-bold text-secondary-foreground">{result.totalWeeks} wks</p>
             </div>
-            <div className="bg-indigo-50 rounded-lg p-4 text-center">
-              <p className="text-xs text-indigo-600 mb-1">Total</p>
-              <p className="text-base font-bold text-indigo-900">{formatCurrency(result.totalBenefit)}</p>
+            <div className="bg-secondary rounded-lg p-4 text-center">
+              <p className="text-xs text-primary mb-1">Total</p>
+              <p className="text-base font-bold text-secondary-foreground">{formatCurrency(result.totalBenefit)}</p>
             </div>
           </div>
 
@@ -101,7 +101,7 @@ export default function UnemploymentEstimator({
               className={`flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border transition-colors ${
                 addedToRunway
                   ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                  : "bg-white border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600"
+                  : "bg-white border-gray-200 text-gray-600 hover:border-primary/40 hover:text-primary"
               }`}
             >
               {addedToRunway ? (

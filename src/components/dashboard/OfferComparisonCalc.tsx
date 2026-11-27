@@ -50,19 +50,19 @@ function OfferForm({
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Company</label>
           <input value={offer.company} onChange={(e) => set("company", e.target.value)} placeholder="Acme Corp"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Role</label>
           <input value={offer.role} onChange={(e) => set("role", e.target.value)} placeholder="Sr. Engineer"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Base salary *</label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
             <input type="text" inputMode="numeric" value={offer.baseSalary || ""} onChange={(e) => setNum("baseSalary", e.target.value)} placeholder="150,000"
-              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
         </div>
         <div>
@@ -70,26 +70,26 @@ function OfferForm({
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
             <input type="text" inputMode="numeric" value={offer.signingBonus || ""} onChange={(e) => setNum("signingBonus", e.target.value)} placeholder="20,000"
-              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Bonus target %</label>
           <input type="text" inputMode="numeric" value={offer.bonusTargetPercent || ""} onChange={(e) => setNum("bonusTargetPercent", e.target.value)} placeholder="15"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Equity total value</label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
             <input type="text" inputMode="numeric" value={offer.equityValue || ""} onChange={(e) => setNum("equityValue", e.target.value)} placeholder="200,000"
-              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Equity type</label>
           <select value={offer.equityType || "rsu"} onChange={(e) => set("equityType", e.target.value as OfferInput["equityType"])}
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring">
             <option value="rsu">RSUs</option>
             <option value="options">Options</option>
             <option value="none">None</option>
@@ -98,25 +98,25 @@ function OfferForm({
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Vesting years</label>
           <input type="text" inputMode="numeric" value={offer.vestingYears || ""} onChange={(e) => setNum("vestingYears", e.target.value)} placeholder="4"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">401(k) match/yr</label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
             <input type="text" inputMode="numeric" value={offer.retirement401kMatch || ""} onChange={(e) => setNum("retirement401kMatch", e.target.value)} placeholder="10,000"
-              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">PTO weeks</label>
           <input type="text" inputMode="numeric" value={offer.ptoWeeks || ""} onChange={(e) => setNum("ptoWeeks", e.target.value)} placeholder="4"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Remote policy</label>
           <select value={offer.remotePolicy || "hybrid"} onChange={(e) => set("remotePolicy", e.target.value as OfferInput["remotePolicy"])}
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring">
             <option value="remote">Remote</option>
             <option value="hybrid">Hybrid</option>
             <option value="onsite">Onsite</option>
@@ -125,7 +125,7 @@ function OfferForm({
         <div>
           <label className="text-xs text-gray-500 mb-1 block">Commute (min one-way)</label>
           <input type="text" inputMode="numeric" value={offer.commuteMinutes || ""} onChange={(e) => setNum("commuteMinutes", e.target.value)} placeholder="30"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
         </div>
       </div>
     </div>
@@ -139,17 +139,17 @@ function AnalysisCard({ analysis, offer }: { analysis: OfferAnalysis; offer: Off
       <p className="text-xs text-gray-500 mb-4">{offer.role}</p>
 
       <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="bg-indigo-50 rounded-lg p-3 text-center">
-          <p className="text-xs text-indigo-600 mb-0.5">Year 1 Total</p>
-          <p className="text-base font-bold text-indigo-900">{formatCurrency(analysis.totalCompYear1)}</p>
+        <div className="bg-secondary rounded-lg p-3 text-center">
+          <p className="text-xs text-primary mb-0.5">Year 1 Total</p>
+          <p className="text-base font-bold text-secondary-foreground">{formatCurrency(analysis.totalCompYear1)}</p>
         </div>
         <div className="bg-emerald-50 rounded-lg p-3 text-center">
           <p className="text-xs text-emerald-600 mb-0.5">Annual (avg)</p>
           <p className="text-base font-bold text-emerald-900">{formatCurrency(analysis.totalCompAnnualized)}</p>
         </div>
-        <div className="bg-violet-50 rounded-lg p-3 text-center">
-          <p className="text-xs text-violet-600 mb-0.5">Monthly net</p>
-          <p className="text-base font-bold text-violet-900">~{formatCurrency(analysis.monthlyTakeHome)}</p>
+        <div className="bg-secondary rounded-lg p-3 text-center">
+          <p className="text-xs text-primary mb-0.5">Monthly net</p>
+          <p className="text-base font-bold text-secondary-foreground">~{formatCurrency(analysis.monthlyTakeHome)}</p>
         </div>
       </div>
 
@@ -209,7 +209,7 @@ export default function OfferComparisonCalc({ onClose }: { onClose: () => void }
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
           <div className="flex items-center gap-2">
-            <Scale className="w-5 h-5 text-indigo-500" />
+            <Scale className="w-5 h-5 text-primary" />
             <h2 className="font-bold text-gray-900">Offer Comparison</h2>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -243,7 +243,7 @@ export default function OfferComparisonCalc({ onClose }: { onClose: () => void }
             <button
               onClick={handleCompare}
               disabled={!offers.some((o) => o.baseSalary > 0)}
-              className="flex items-center gap-1.5 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white px-6 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 text-sm font-medium bg-primary hover:bg-primary/90 disabled:opacity-40 text-primary-foreground px-6 py-2 rounded-lg transition-colors"
             >
               <Scale className="w-4 h-4" />
               {offers.length > 1 ? "Compare offers" : "Analyze offer"}
@@ -260,8 +260,8 @@ export default function OfferComparisonCalc({ onClose }: { onClose: () => void }
               </div>
 
               {comparison.recommendation && (
-                <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-5 py-4">
-                  <p className="text-sm font-medium text-indigo-900">{comparison.recommendation}</p>
+                <div className="bg-secondary border border-border rounded-xl px-5 py-4">
+                  <p className="text-sm font-medium text-secondary-foreground">{comparison.recommendation}</p>
                 </div>
               )}
             </div>

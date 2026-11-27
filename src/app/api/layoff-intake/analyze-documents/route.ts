@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
+import { aiErrorMessage, readBackendError } from "@/lib/aiErrors";
 
 /**
  * Validates the user session and returns the authenticated user ID.
@@ -85,7 +86,19 @@ export async function POST(request: NextRequest) {
       body: formData as any,
     });
 
+    if (!response.ok) {
+      const backendError = await readBackendError(response);
+      return NextResponse.json(
+        { success: false, errorMessage: aiErrorMessage(response.status, backendError) },
+        { status: response.status }
+      );
+    }
+
     // Get the response
+  if (response.status === 204) {
+    return new NextResponse(null, { status: 204 });
+  }
+
     const responseBody = await response.arrayBuffer();
     const contentType = response.headers.get("content-type") || "application/json";
 

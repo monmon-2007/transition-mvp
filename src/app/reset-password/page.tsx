@@ -16,7 +16,7 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-secondary to-secondary p-6">
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 p-10 max-w-md w-full text-center">
           <div className="w-14 h-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
             <svg className="w-7 h-7 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -27,7 +27,7 @@ export default function ResetPasswordPage() {
           <p className="text-sm text-gray-500 mb-6">
             This reset link is missing a token. Please use the link from your email or request a new one.
           </p>
-          <Link href="/forgot-password" className="inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors">
+          <Link href="/forgot-password" className="inline-block px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors">
             Request new link
           </Link>
         </div>
@@ -75,12 +75,12 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-secondary to-secondary p-6">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+          <div className="bg-primary p-6 text-primary-foreground">
             <h1 className="text-2xl font-bold">Choose a new password</h1>
-            <p className="text-blue-100 text-sm mt-1">Must be at least 8 characters.</p>
+            <p className="text-primary-foreground text-sm mt-1">Must be at least 8 characters.</p>
           </div>
 
           <div className="p-6">
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
                 <p className="text-sm text-gray-500 mb-6">
                   Your password has been reset. Redirecting you to sign in...
                 </p>
-                <Link href="/login" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <Link href="/login" className="text-sm text-primary hover:text-primary font-medium">
                   Sign in now
                 </Link>
               </div>
@@ -117,7 +117,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={8}
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="At least 8 characters"
                   />
                 </div>
@@ -131,7 +131,7 @@ export default function ResetPasswordPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="Re-enter your password"
                   />
                 </div>
@@ -139,7 +139,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground py-2.5 px-4 rounded-lg font-medium hover:bg-primary/90 focus:ring-4 focus:ring-ring/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">

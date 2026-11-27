@@ -1,200 +1,129 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import Logo from "./Logo";
-import { Moon, Sun } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { Menu, X } from "lucide-react";
+import { LogoLockup } from "./Logo";
+import { clearUserLocalStorage } from "@/lib/userStorage";
+import { AccountMenu, ThemeToggle } from "@/components/shell";
+import { Button } from "@/components/ui/button";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
+/** Header for public pages (landing, pricing, auth, legal). The signed-in app uses AppShell. */
 export default function Header() {
-  const { data: session, status } = useSession();
+  const pathname = usePathname();
   const router = useRouter();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const [darkMode, setDarkMode] = useState(false);
+  const { data: session, status } = useSession();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  // Session status can differ between the server render and the first client render;
+  // render the neutral state until mounted to avoid a hydration mismatch.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => setMobileOpen(false), [pathname]);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("novapivots:dark-mode");
-    if (stored === "true") {
-      setDarkMode(true);
-      document.documentElement.classList.add("dark");
-    }
-  }, []);
+  if (pathname === "/app" || pathname?.startsWith("/app/")) return null;
 
-  function toggleDarkMode() {
-    const next = !darkMode;
-    setDarkMode(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("novapivots:dark-mode", String(next));
-  }
+  const signedIn = mounted && status === "authenticated" && !!session?.user;
+  const ready = mounted && status !== "loading";
 
   const handleSignOut = async () => {
-    setIsDropdownOpen(false);
-    setIsMobileMenuOpen(false);
+    // Remove this user's drafts and cached data so the next person on this browser can't see them.
+    clearUserLocalStorage();
     await signOut({ redirect: false });
     router.push("/");
   };
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [router]);
-
-  const userInitial = (session?.user as any)?.name?.[0] || (session?.user?.email?.[0] || "U").toUpperCase();
-  const userImage = (session?.user as any)?.image || null;
-
   return (
-    <header className="bg-white border-b border-gray-100 sticky top-0 z-50">
-      <div className="px-6 sm:px-10 lg:px-16 py-3 flex items-center justify-between w-full">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
-          <Logo size={32} />
-          <span className="text-xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-transparent bg-clip-text">
-            NovaPivots
-          </span>
-        </Link>
+    <TooltipProvider>
+      <header
+        data-slot="site-header"
+        className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
+      >
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" aria-label="novapivots home" className="rounded-md text-base">
+            <LogoLockup size={30} />
+          </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden sm:flex items-center gap-6">
-          {status === "loading" ? (
-            <span className="text-sm text-slate-500">Loading...</span>
-          ) : session?.user ? (
-            <>
-              <Link
-                href="/onboarding/layoff/dashboard"
-                className="text-sm font-medium text-gray-700 hover:text-gray-900 dark:text-gray-300 transition-colors"
-              >
-                Dashboard
-              </Link>
-
-              <button
-                onClick={toggleDarkMode}
-                className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                aria-label="Toggle dark mode"
-              >
-                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center gap-3 hover:opacity-80 transition-opacity"
-                  aria-label="User menu"
-                  aria-expanded={isDropdownOpen}
-                  aria-haspopup="true"
-                >
-                  {userImage ? (
-                    <img src={userImage} alt="" className="w-9 h-9 rounded-full object-cover shadow-sm" referrerPolicy="no-referrer" />
-                  ) : (
-                    <div className="w-9 h-9 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-semibold shadow-sm text-sm">
-                      {userInitial}
-                    </div>
-                  )}
-                </button>
-
-                {isDropdownOpen && (
-                  <div role="menu" aria-label="User options" className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-[100]">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-sm font-medium text-gray-900">{(session.user as any)?.name || "User"}</p>
-                      <p className="text-xs text-gray-500">{session.user?.email}</p>
-                    </div>
-                    <div className="py-2">
-                      <Link href="/onboarding/layoff/dashboard" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Dashboard</Link>
-                      <Link href="/profile" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Profile</Link>
-                      <Link href="/pricing" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Plans & Billing</Link>
-                      <Link href="/contact" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Contact & Feedback</Link>
-                      <button onClick={handleSignOut} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100 mt-2 pt-2">Sign out</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <Link href="/contact" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">Contact</Link>
-              <Link href="/login" className="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">Sign in</Link>
-              <Link href="/login?mode=register" className="px-4 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-lg text-sm font-medium hover:shadow-lg transition-all">
-                Get started
-              </Link>
-            </>
-          )}
-        </nav>
-
-        {/* Mobile right side */}
-        <div className="flex sm:hidden items-center gap-2">
-          {session?.user && (
-            userImage ? (
-              <img src={userImage} alt="" className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer" />
+          <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/pricing">Pricing</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/contact">Contact</Link>
+            </Button>
+            <ThemeToggle />
+            {!ready ? (
+              <span className="ml-2 h-8 w-24" aria-hidden="true" />
+            ) : signedIn ? (
+              <>
+                <Button asChild size="sm" className="ml-2">
+                  <Link href="/app">Open my plan</Link>
+                </Button>
+                <span className="ml-2">
+                  <AccountMenu
+                    user={{ name: session!.user!.name || session!.user!.email || "You", email: session!.user!.email ?? undefined }}
+                    onSignOut={handleSignOut}
+                  />
+                </span>
+              </>
             ) : (
-              <div className="w-8 h-8 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                {userInitial}
-              </div>
-            )
-          )}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
-            aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/login">Sign in</Link>
+                </Button>
+                <Button asChild size="sm" className="ml-1">
+                  <Link href="/login?mode=register">Build my plan</Link>
+                </Button>
+              </>
             )}
-          </button>
-        </div>
-      </div>
+          </nav>
 
-      {/* Mobile menu */}
-      {isMobileMenuOpen && (
-        <div className="sm:hidden border-t border-gray-100 bg-white">
-          {status !== "loading" && (
-            session?.user ? (
-              <div className="px-4 py-3 space-y-1">
-                <div className="pb-3 mb-2 border-b border-gray-100">
-                  <p className="text-sm font-medium text-gray-900">{(session.user as any)?.name || "User"}</p>
-                  <p className="text-xs text-gray-500">{session.user?.email}</p>
-                </div>
-                <Link href="/onboarding/layoff/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block py-2.5 text-sm font-medium text-gray-700">Dashboard</Link>
-                <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="block py-2.5 text-sm font-medium text-gray-700">Profile</Link>
-                <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="block py-2.5 text-sm font-medium text-gray-700">Contact & Feedback</Link>
-                <button onClick={handleSignOut} className="block w-full text-left py-2.5 text-sm font-medium text-red-600 border-t border-gray-100 mt-2 pt-4">
-                  Sign out
-                </button>
-              </div>
-            ) : (
-              <div className="px-4 py-3 space-y-2">
-                <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="block py-2.5 text-sm font-medium text-gray-700">Contact</Link>
-                <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block py-2.5 text-sm font-medium text-gray-700">Sign in</Link>
-                <Link
-                  href="/login?mode=register"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block w-full text-center mt-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-lg text-sm font-medium"
-                >
-                  Get started free
-                </Link>
-              </div>
-            )
-          )}
+          <div className="flex items-center gap-1 sm:hidden">
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+            >
+              {mobileOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+            </Button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {mobileOpen && (
+          <nav id="mobile-menu" aria-label="Mobile" className="border-t border-border bg-background px-4 py-3 sm:hidden">
+            <ul className="grid gap-1 text-sm font-medium">
+              <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/pricing">Pricing</Link></li>
+              <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/contact">Contact</Link></li>
+              {signedIn ? (
+                <>
+                  <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/app">Open my plan</Link></li>
+                  <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/profile">Settings</Link></li>
+                  <li>
+                    <button type="button" onClick={handleSignOut} className="block w-full rounded-md px-2 py-2.5 text-left text-destructive hover:bg-destructive-subtle">
+                      Sign out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/login">Sign in</Link></li>
+                  <li className="pt-1">
+                    <Button asChild className="w-full">
+                      <Link href="/login?mode=register">Build my plan</Link>
+                    </Button>
+                  </li>
+                </>
+              )}
+            </ul>
+          </nav>
+        )}
+      </header>
+    </TooltipProvider>
   );
 }

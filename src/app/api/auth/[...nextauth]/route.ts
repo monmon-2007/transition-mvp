@@ -2,12 +2,7 @@ import NextAuth, { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { sendWelcomeEmail } from "@/lib/emails";
-
-const backend = (
-  process.env.BACKEND_URL ||
-  process.env.BACKEND_LOGIN_URL ||
-  "http://localhost:4000"
-).replace(/\/$/, "");
+import { backendFetch } from "@/lib/backendClient";
 
 const providers: AuthOptions["providers"] = [
   CredentialsProvider({
@@ -17,15 +12,21 @@ const providers: AuthOptions["providers"] = [
       password: { label: "Password", type: "password" },
     },
     async authorize(credentials) {
-      if (!credentials) return null;
+      if (!credentials?.email || !credentials?.password) return null;
       try {
-        const res = await fetch(`${backend}/auth/login`, {
+        const res = await backendFetch("/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(credentials),
+          body: JSON.stringify({ email: credentials.email, password: credentials.password }),
         });
         if (!res.ok) return null;
-        return await res.json();
+        const data = await res.json();
+        if (data?.id === undefined || data?.id === null) return null;
+        return {
+          id: String(data.id),
+          email: data.email ?? credentials.email,
+          name: data.name ?? "",
+        };
       } catch (err) {
         console.error("Credentials authorize error:", err);
         return null;
@@ -64,66 +65,57 @@ const authOptions: AuthOptions = {
       if (account?.provider === "credentials") return true;
 
       // For Google (or other OAuth), register/link the user in the backend
-      if (account?.provider === "google" && user.email) {
+      if (account?.provider === "google") {
+        const email = user.email;
+        if (!email) return false;
         try {
-          const secret = process.env.INTERNAL_API_SECRET;
-          const backendUrl = (
-            process.env.BACKEND_URL || "http://localhost:8080"
-          ).replace(/\/$/, "");
-
-          const res = await fetch(`${backendUrl}/auth/social-login`, {
+          const res = await backendFetch("/auth/social-login", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(secret ? { "X-Internal-Secret": secret } : {}),
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               provider: "google",
               providerId: account.providerAccountId,
-              email: user.email,
+              email,
               name: user.name || "",
               image: user.image || "",
             }),
           });
 
-          if (res.ok) {
-            const data = await res.json();
-            // Store the backend user ID on the user object so jwt callback can pick it up
-            (user as any).backendId = String(data.id);
-            (user as any).accessToken = data.accessToken || data.token;
+          if (!res.ok) {
+            console.error("Backend social-login failed with status", res.status);
+            return false;
+          }
 
-            // Send welcome email for newly created OAuth users
-            if (data.created) {
-              sendWelcomeEmail(user.email!, user.name || "").catch((err: unknown) =>
-                console.error("OAuth welcome email failed:", err)
-              );
-            }
-          } else {
-            // If social-login endpoint doesn't exist yet, fall back to using
-            // the provider account ID. Log the error for debugging.
-            console.warn(
-              "Backend social-login returned",
-              res.status,
-              "— falling back to provider ID"
+          const data = await res.json();
+          if (data?.id === undefined || data?.id === null) {
+            console.error("Backend social-login returned no user id");
+            return false;
+          }
+          // Store the backend user ID on the user object so jwt callback can pick it up
+          (user as any).backendId = String(data.id);
+
+          // Send welcome email for newly created OAuth users
+          if (data.created) {
+            sendWelcomeEmail(email, user.name || "").catch((err: unknown) =>
+              console.error("OAuth welcome email failed:", err)
             );
-            (user as any).backendId = `google_${account.providerAccountId}`;
           }
         } catch (err) {
+          // Never sign in with an id the backend doesn't know about.
           console.error("Social login backend call failed:", err);
-          // Don't block sign-in — use a prefixed fallback ID
-          (user as any).backendId = `google_${account.providerAccountId}`;
+          return false;
         }
+        return true;
       }
 
-      return true;
+      // Any other provider is not supported.
+      return false;
     },
 
     async jwt({ token, user, account }: any) {
       if (user) {
-        // Prefer backend-assigned ID, then user.id (credentials), then sub (OAuth)
-        token.id = user.backendId || user.id;
-        token.accessToken =
-          user.accessToken || user.token || account?.access_token;
+        // Backend-assigned ID (OAuth) or the backend id returned by /auth/login.
+        token.id = String(user.backendId ?? user.id);
         token.name = user.name;
         token.picture = user.image;
         token.provider = account?.provider;
@@ -133,8 +125,8 @@ const authOptions: AuthOptions = {
 
     async session({ session, token }: any) {
       session.user = session.user || {};
-      (session.user as any).id = token.id || token.sub;
-      (session.user as any).accessToken = token.accessToken;
+      // Only a backend user id is ever exposed; never fall back to the OAuth sub.
+      (session.user as any).id = token.id ? String(token.id) : undefined;
       (session.user as any).name = token.name;
       (session.user as any).image = token.picture;
       (session.user as any).provider = token.provider;

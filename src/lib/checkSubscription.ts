@@ -1,13 +1,15 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
-import type { SubscriptionTier } from "@/lib/stripe";
-import { TIER_LIMITS } from "@/lib/stripe";
+import { TIER_LIMITS, isEntitledStatus, type SubscriptionTier } from "@/lib/subscriptionTiers";
+import { fetchPass } from "@/lib/pass";
 
 type SubscriptionInfo = {
   userId: string;
   plan: SubscriptionTier;
   status: string;
+  /** End of an active Transition Pass, if the user has one. */
+  passExpiresAt?: string | null;
 };
 
 /** Emails that get free Pro+ access (comma-separated in env var) */
@@ -33,14 +35,23 @@ export async function getSubscription(): Promise<SubscriptionInfo | null> {
     return { userId, plan: "pro_plus", status: "active" };
   }
 
+  // An active Transition Pass unlocks everything (same features as Pro+).
+  const pass = await fetchPass(userId);
+  if (pass.active) {
+    return { userId, plan: "pro_plus", status: "active", passExpiresAt: pass.expiresAt };
+  }
+
   try {
     const res = await backendFetch(`/api/users/${userId}/subscription`);
     if (res.ok) {
       const data = await res.json();
+      const plan: SubscriptionTier =
+        data.plan === "pro" || data.plan === "pro_plus" ? data.plan : "free";
       return {
         userId,
-        plan: (data.plan || "free") as SubscriptionTier,
-        status: data.status || "active",
+        plan,
+        // A missing status on a paid plan is treated as not entitled (fail closed).
+        status: data.status || (plan === "free" ? "active" : "unknown"),
       };
     }
   } catch {
@@ -63,7 +74,10 @@ export async function checkFeatureAccess(
   // If user has no subscription record yet (plan is "free" from default),
   // check if their backend record has a subscription_plan set.
   // Users without any subscription data are treated as free tier.
-  const limits = TIER_LIMITS[sub.plan];
+  // Paid limits apply only while the subscription is active or trialing;
+  // past_due / cancelled / unknown users fall back to the free tier.
+  const effectivePlan: SubscriptionTier = isEntitledStatus(sub.status) ? sub.plan : "free";
+  const limits = TIER_LIMITS[effectivePlan];
   if (limits[feature]) {
     return { allowed: true, userId: sub.userId };
   }

@@ -1,15 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import type { JobApplication } from "@/app/onboarding/layoff/shared/types";
+import type { JobApplication } from "@/lib/dashboard/types";
 import { Wand2 } from "lucide-react";
 
 type ColumnId = "saved" | "applied" | "interviewing" | "offer" | "rejected";
 
 const COLUMNS: { id: ColumnId; label: string; color: string; bg: string }[] = [
   { id: "saved", label: "Saved", color: "text-gray-600", bg: "bg-gray-50" },
-  { id: "applied", label: "Applied", color: "text-blue-600", bg: "bg-blue-50" },
-  { id: "interviewing", label: "Interview", color: "text-violet-600", bg: "bg-violet-50" },
+  { id: "applied", label: "Applied", color: "text-primary", bg: "bg-secondary" },
+  { id: "interviewing", label: "Interview", color: "text-primary", bg: "bg-secondary" },
   { id: "offer", label: "Offer", color: "text-emerald-600", bg: "bg-emerald-50" },
   { id: "rejected", label: "Rejected", color: "text-red-500", bg: "bg-red-50" },
 ];
@@ -58,7 +58,7 @@ export default function ApplicationKanban({
             key={column.id}
             className={`flex-shrink-0 w-56 rounded-xl border transition-colors ${
               isOver
-                ? "border-violet-300 bg-violet-50/50"
+                ? "border-border bg-secondary/50"
                 : "border-gray-200 bg-gray-50/50"
             }`}
             onDragOver={(e) => handleDragOver(e, column.id)}
@@ -88,7 +88,7 @@ export default function ApplicationKanban({
                   <p className="text-[11px] text-gray-500 truncate">{app.company}</p>
                   <div className="flex items-center gap-1 mt-1.5">
                     {app.tailored && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-violet-600 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] text-primary bg-secondary border border-border px-1.5 py-0.5 rounded-full">
                         <Wand2 className="w-2 h-2" /> Tailored
                       </span>
                     )}

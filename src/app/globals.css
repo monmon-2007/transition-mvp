@@ -1,88 +1,303 @@
 @import "tailwindcss";
 
+/* Dark mode is class-based only: <html class="dark">. No prefers-color-scheme flip. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ═══════════════════════════════════════════════════════════════════════════
+   Design tokens — "Wayfinder"
+   The first weeks after a layoff as a route you can see: map paper, forest
+   green for the path, and trail-marker orange ("signal") reserved for the
+   dates and actions that matter most. Dates are set in mono, like waypoints.
+   Components use the semantic names (bg-card, text-muted-foreground,
+   bg-primary, bg-signal …), never raw hex.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+.light {
+  color-scheme: light;
+
+  --radius: 0.625rem;
+
+  --background: #f4f1ea;            /* map paper */
+  --foreground: #1d2620;            /* forest ink */
+  --card: #fffdf8;
+  --card-foreground: var(--foreground);
+  --popover: #fffdf8;
+  --popover-foreground: var(--foreground);
+  --muted: #ece8de;
+  --muted-foreground: #586159;      /* 5.6:1 on background */
+  --border: #ddd7ca;
+  --input: #b9b2a2;
+
+  --primary: #1f4d3a;               /* forest (9.5:1 on paper) */
+  --primary-foreground: #f4f1ea;
+  --secondary: #e4ece5;             /* sage wash */
+  --secondary-foreground: #1f4d3a;
+  --accent: #e4ece5;
+  --accent-foreground: #1f4d3a;
+  --ring: #2f6b52;
+
+  --band: #1f4d3a;                  /* full-width brand bands (deep forest in both modes) */
+  --band-foreground: #f4f1ea;
+
+  --signal: #e8743b;                /* trail-marker orange: fills, markers */
+  --signal-foreground: #2a1206;
+  --signal-subtle: #fbe6d8;
+  --signal-text: #a8471a;           /* orange that's legible as text (5:1) */
+
+  --success: #2f7a4f;
+  --success-foreground: #f4f1ea;
+  --success-subtle: #e2efe5;
+  --warning: #93590f;
+  --warning-foreground: #fff8ec;
+  --warning-subtle: #f8edd6;
+  --destructive: #b4342c;
+  --destructive-foreground: #fff5f3;
+  --destructive-subtle: #f8e3df;
+  --info-subtle: #e4ece5;
+
+  --overlay: rgb(20 28 23 / 0.45);
+
+  --sidebar: #ece8de;
+  --sidebar-foreground: var(--foreground);
+
+  --elev-card: 0 1px 2px 0 rgb(31 45 36 / 0.06);
+  --elev-raised: 0 1px 3px 0 rgb(31 45 36 / 0.07), 0 6px 16px -4px rgb(31 45 36 / 0.08);
+  --elev-overlay: 0 4px 8px -2px rgb(31 45 36 / 0.08), 0 18px 44px -10px rgb(31 45 36 / 0.2);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #111915;            /* the trail at night */
+  --foreground: #e9eee9;
+  --card: #17211c;
+  --card-foreground: var(--foreground);
+  --popover: #1b2620;
+  --popover-foreground: var(--foreground);
+  --muted: #1f2a24;
+  --muted-foreground: #a1ada4;
+  --border: #2a362f;
+  --input: #415047;
+
+  --primary: #8fc7a8;               /* moss under moonlight */
+  --primary-foreground: #0f1f17;
+  --secondary: #213029;
+  --secondary-foreground: #d3e8da;
+  --accent: #22322a;
+  --accent-foreground: #d3e8da;
+  --ring: #8fc7a8;
+
+  --band: #183a2c;
+  --band-foreground: #e9eee9;
+
+  --signal: #f08a55;
+  --signal-foreground: #2a1206;
+  --signal-subtle: #382319;
+  --signal-text: #f4a77c;
+
+  --success: #7fcb9b;
+  --success-foreground: #0f1f17;
+  --success-subtle: #1c3326;
+  --warning: #e9b45a;
+  --warning-foreground: #2a1c05;
+  --warning-subtle: #33281a;
+  --destructive: #f08a80;
+  --destructive-foreground: #2a0d0a;
+  --destructive-subtle: #3a1f1c;
+  --info-subtle: #1e2e26;
+
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --sidebar: #141d18;
+  --sidebar-foreground: var(--foreground);
+
+  --elev-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --elev-raised: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 6px 16px -4px rgb(0 0 0 / 0.35);
+  --elev-overlay: 0 8px 16px -4px rgb(0 0 0 / 0.4), 0 20px 48px -8px rgb(0 0 0 / 0.55);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-info-subtle: var(--info-subtle);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-signal-subtle: var(--signal-subtle);
+  --color-signal-text: var(--signal-text);
+  --color-overlay: var(--overlay);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* New names on purpose: Tailwind's shadow-sm/md/lg stay untouched for legacy pages. */
+  --shadow-card: var(--elev-card);
+  --shadow-raised: var(--elev-raised);
+  --shadow-overlay: var(--elev-overlay);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-.dark {
-  --background: #0f172a;
-  --foreground: #e2e8f0;
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: #0f172a;
-    --foreground: #e2e8f0;
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    /* next/font defines --font-geist-* on <body> (layout.tsx), so the :root-level
+       --font-sans/--font-mono resolve before Geist exists. Re-declare them here
+       so body and everything inside it gets Geist. */
+    --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  /* One consistent keyboard focus ring everywhere; mouse clicks don't show it. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* Dark mode base overrides */
-.dark body,
-.dark {
-  background-color: #0f172a;
-  color: #e2e8f0;
-}
-
+/* ═══════════════════════════════════════════════════════════════════════════
+   LEGACY — remove during page redesign.
+   Existing pages hard-code bg-white / text-gray-* and rely on these
+   !important overrides for dark mode. Values now point at the tokens so they
+   match the new palette. Delete each rule once no page uses the class.
+   Design-system components never rely on these (they use semantic tokens),
+   and the shell's <header data-slot> is excluded.
+   ═══════════════════════════════════════════════════════════════════════════ */
 .dark .bg-white {
-  background-color: #1e293b !important;
+  background-color: var(--card) !important;
 }
 
 .dark .bg-gray-50,
 .dark .bg-gray-100 {
-  background-color: #334155 !important;
+  background-color: var(--muted) !important;
 }
 
 .dark .border-gray-200,
 .dark .border-gray-100 {
-  border-color: #334155 !important;
+  border-color: var(--border) !important;
 }
 
 .dark .text-gray-900 {
-  color: #f1f5f9 !important;
+  color: var(--foreground) !important;
 }
 
 .dark .text-gray-700 {
-  color: #cbd5e1 !important;
+  color: color-mix(in srgb, var(--foreground) 85%, var(--muted-foreground)) !important;
 }
 
-.dark .text-gray-600 {
-  color: #94a3b8 !important;
-}
-
+.dark .text-gray-600,
 .dark .text-gray-500 {
-  color: #94a3b8 !important;
+  color: var(--muted-foreground) !important;
 }
 
 .dark .text-gray-400 {
-  color: #64748b !important;
+  color: color-mix(in srgb, var(--muted-foreground) 80%, var(--background)) !important;
 }
 
-.dark header {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
+/* Same mapping for the slate grays some legacy pages use. */
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: var(--foreground) !important;
+}
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: color-mix(in srgb, var(--foreground) 85%, var(--muted-foreground)) !important;
+}
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: var(--muted-foreground) !important;
+}
+.dark .bg-slate-50,
+.dark .bg-slate-100 {
+  background-color: var(--muted) !important;
+}
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: var(--border) !important;
+}
+.dark .text-gray-800 {
+  color: var(--foreground) !important;
+}
+
+.dark header:not([data-slot]) {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
 }
 
 .dark .shadow-lg,
 .dark .shadow-xl {
   --tw-shadow-color: rgba(0, 0, 0, 0.3);
 }
+/* ═══ end LEGACY ═══ */
 
+/* LEGACY animations — still used by existing pages. Don't add new keyframes;
+   design-system components use at most short opacity/color transitions. */
 /* Hide scrollbar while keeping scroll functionality */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

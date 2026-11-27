@@ -5,7 +5,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-blue-600 font-semibold text-base">NovaPivots</Link>
+          <Link href="/" className="text-primary font-semibold text-base">NovaPivots</Link>
           <Link href="/login" className="text-sm text-gray-500 hover:text-gray-700 transition-colors">
             Back to sign in
           </Link>
@@ -54,7 +54,7 @@ export default function TermsPage() {
               You are responsible for the accuracy of the information you provide. Your data is stored securely and used only to provide the service. We do not sell your personal data to third parties.
             </p>
             <p className="mt-2">
-              You can request deletion of your account and associated data at any time by <Link href="/contact" className="text-blue-600 hover:text-blue-700">contacting us</Link>.
+              You can request deletion of your account and associated data at any time by <Link href="/contact" className="text-primary hover:text-primary">contacting us</Link>.
             </p>
           </section>
 
@@ -75,14 +75,14 @@ export default function TermsPage() {
           <section>
             <h2 className="text-base font-semibold text-gray-900 mb-3">7. Contact</h2>
             <p>
-              If you have questions about these terms, <Link href="/contact" className="text-blue-600 hover:text-blue-700">contact us</Link>.
+              If you have questions about these terms, <Link href="/contact" className="text-primary hover:text-primary">contact us</Link>.
             </p>
           </section>
 
         </div>
 
         <div className="mt-12 pt-8 border-t border-gray-200 flex gap-6 text-sm">
-          <Link href="/privacy" className="text-blue-600 hover:text-blue-700">Privacy Policy</Link>
+          <Link href="/privacy" className="text-primary hover:text-primary">Privacy Policy</Link>
           <Link href="/" className="text-gray-500 hover:text-gray-700">Home</Link>
         </div>
       </main>

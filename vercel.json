@@ -11,10 +11,6 @@
     {
       "path": "/api/cron/welcome-drip",
       "schedule": "0 14 * * *"
-    },
-    {
-      "path": "/api/cron/job-alerts",
-      "schedule": "0 15 * * *"
     }
   ]
 }

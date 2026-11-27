@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
+import { logDevEmailLink } from "@/lib/devEmail";
 
 async function sendVerificationEmail(email: string, token: string): Promise<void> {
   const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  const verifyUrl = `${appUrl}/verify-email?token=${token}`;
+  const verifyUrl = `${appUrl}/verify-email?token=${encodeURIComponent(token)}`;
   const resendKey = process.env.RESEND_API_KEY;
 
+  if (logDevEmailLink("Verify email", email, verifyUrl)) return;
   if (!resendKey) throw new Error("RESEND_API_KEY is not configured");
 
   const html = `
@@ -16,7 +19,7 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#2563eb,#4f46e5);padding:32px 40px;">
+          <td style="background:#1f4d3a;padding:32px 40px;">
             <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.02em;">NovaPivots</h1>
             <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:13px;">Your career transition companion</p>
           </td>
@@ -29,7 +32,7 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
               This link expires in <strong>24 hours</strong>.
             </p>
             <a href="${verifyUrl}"
-               style="display:inline-block;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.01em;">
+               style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-0.01em;">
               Verify my email
             </a>
             <p style="margin:28px 0 0;font-size:13px;color:#9ca3af;line-height:1.6;">
@@ -77,23 +80,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    const backend = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
-
-    const res = await fetch(`${backend}/auth/resend-verification`, {
+    const res = await backendFetch("/auth/resend-verification", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       return NextResponse.json({ error: data.error || "Failed to generate token" }, { status: res.status });
     }
 
-    await sendVerificationEmail(data.email, data.verificationToken);
+    // The backend omits the token when the account is unknown or already verified.
+    if (data.verificationToken) {
+      await sendVerificationEmail(data.email, data.verificationToken);
+    }
 
-    return NextResponse.json({ message: "Verification email sent" }, { status: 200 });
+    return NextResponse.json({ message: "If that account needs verifying, we sent a new link. Please check your inbox." }, { status: 200 });
   } catch (err: any) {
     console.error("Resend verification error:", err);
     return NextResponse.json({ error: "Failed to send verification email" }, { status: 500 });

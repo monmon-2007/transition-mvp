@@ -30,7 +30,7 @@ export default function LegalRightsPanel({ onClose }: { onClose: () => void }) {
 
   const tools: { id: Tool; label: string; description: string; icon: typeof Scale }[] = [
     { id: "wrongful", label: "Wrongful Termination Check", description: "Red-flag questionnaire to assess if your termination may be unlawful.", icon: AlertTriangle },
-    { id: "noncompete", label: "Non-Compete Enforceability", description: "See how enforceable your non-compete is in your state.", icon: Shield },
+    { id: "noncompete", label: "Non-Compete Enforceability", description: "How your state generally treats non-compete agreements.", icon: Shield },
     { id: "pto", label: "PTO Payout Calculator", description: "Calculate what you're owed for unused PTO.", icon: DollarSign },
     { id: "warn", label: "WARN Act Checker", description: "Check if your employer violated the WARN Act notice requirements.", icon: Building },
   ];
@@ -41,7 +41,7 @@ export default function LegalRightsPanel({ onClose }: { onClose: () => void }) {
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
           <div className="flex items-center gap-2">
-            <Scale className="w-5 h-5 text-indigo-500" />
+            <Scale className="w-5 h-5 text-primary" />
             <h2 className="font-bold text-gray-900">
               {activeTool ? tools.find((t) => t.id === activeTool)?.label : "Know Your Rights"}
             </h2>
@@ -75,16 +75,16 @@ export default function LegalRightsPanel({ onClose }: { onClose: () => void }) {
                     <button
                       key={tool.id}
                       onClick={() => setActiveTool(tool.id)}
-                      className="w-full flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50/30 transition-all text-left group"
+                      className="w-full flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-primary/40 hover:bg-secondary/30 transition-all text-left group"
                     >
-                      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex-shrink-0">
+                      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-secondary text-primary flex-shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-gray-900">{tool.label}</p>
                         <p className="text-xs text-gray-500 mt-0.5">{tool.description}</p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-indigo-400 transition-colors" />
+                      <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary transition-colors" />
                     </button>
                   );
                 })}
@@ -137,12 +137,12 @@ function WrongfulTermTool() {
             onClick={() => toggle(q.id)}
             className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
               answers[q.id]
-                ? "border-indigo-300 bg-indigo-50"
+                ? "border-border bg-secondary"
                 : "border-gray-200 hover:border-gray-300"
             }`}
           >
             <div className={`flex items-center justify-center w-5 h-5 rounded-md border flex-shrink-0 mt-0.5 ${
-              answers[q.id] ? "bg-indigo-600 border-indigo-600" : "border-gray-300"
+              answers[q.id] ? "bg-primary border-primary" : "border-gray-300"
             }`}>
               {answers[q.id] && <Check className="w-3 h-3 text-white" />}
             </div>
@@ -156,7 +156,7 @@ function WrongfulTermTool() {
 
       <button
         onClick={handleAssess}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-3 rounded-xl transition-colors"
+        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm py-3 rounded-xl transition-colors"
       >
         Assess my situation
       </button>
@@ -196,12 +196,12 @@ function NonCompeteTool() {
   return (
     <div>
       <p className="text-sm text-gray-500 mb-4">
-        Select your state to see how enforceable non-compete agreements are.
+        Select your state to see how its law generally treats non-compete agreements. How it applies to your agreement is a question for an employment lawyer.
       </p>
       <select
         value={state}
         onChange={(e) => setState(e.target.value)}
-        className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4"
+        className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring mb-4"
       >
         <option value="">Select your state...</option>
         {["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"]
@@ -220,7 +220,7 @@ function NonCompeteTool() {
           <div className="space-y-2">
             {info.keyFacts.map((fact, i) => (
               <div key={i} className="flex items-start gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 flex-shrink-0" />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
                 <p className="text-sm text-gray-600">{fact}</p>
               </div>
             ))}
@@ -267,7 +267,7 @@ function PTOTool() {
               value={salary}
               onChange={(e) => { setSalary(e.target.value); setResult(null); }}
               placeholder="120,000"
-              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-6 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>
@@ -279,7 +279,7 @@ function PTOTool() {
             value={days}
             onChange={(e) => { setDays(e.target.value); setResult(null); }}
             placeholder="12"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
         <div>
@@ -287,7 +287,7 @@ function PTOTool() {
           <select
             value={state}
             onChange={(e) => { setState(e.target.value); setResult(null); }}
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">Select...</option>
             {["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"]
@@ -299,7 +299,7 @@ function PTOTool() {
       <button
         onClick={handleCalc}
         disabled={!salary || !days || !state}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-medium text-sm py-3 rounded-xl transition-colors"
+        className="w-full bg-primary hover:bg-primary/90 disabled:opacity-40 text-primary-foreground font-medium text-sm py-3 rounded-xl transition-colors"
       >
         Calculate payout
       </button>
@@ -313,7 +313,7 @@ function PTOTool() {
             </div>
             <div>
               <p className="text-xs text-gray-500">Total PTO payout</p>
-              <p className="text-lg font-bold text-indigo-600">{formatCurrency(result.totalPayout)}</p>
+              <p className="text-lg font-bold text-primary">{formatCurrency(result.totalPayout)}</p>
             </div>
           </div>
           <div className={`rounded-lg p-3 ${result.isRequired ? "bg-emerald-50 border border-emerald-200" : "bg-amber-50 border border-amber-200"}`}>
@@ -359,7 +359,7 @@ function WARNTool() {
             value={companySize}
             onChange={(e) => { setCompanySize(e.target.value); setResult(null); }}
             placeholder="500"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
         <div>
@@ -370,7 +370,7 @@ function WARNTool() {
             value={layoffCount}
             onChange={(e) => { setLayoffCount(e.target.value); setResult(null); }}
             placeholder="100"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
         <div>
@@ -381,7 +381,7 @@ function WARNTool() {
             value={noticeDays}
             onChange={(e) => { setNoticeDays(e.target.value); setResult(null); }}
             placeholder="14"
-            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
       </div>
@@ -389,7 +389,7 @@ function WARNTool() {
       <button
         onClick={handleCheck}
         disabled={!companySize || !layoffCount || !noticeDays}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-medium text-sm py-3 rounded-xl transition-colors"
+        className="w-full bg-primary hover:bg-primary/90 disabled:opacity-40 text-primary-foreground font-medium text-sm py-3 rounded-xl transition-colors"
       >
         Check WARN Act
       </button>

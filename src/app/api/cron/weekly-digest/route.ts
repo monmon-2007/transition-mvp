@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
+import { isAuthorizedCron } from "@/lib/cronAuth";
 import { buildWeeklyDigestEmail, type WeeklyDigestData } from "@/lib/email/weeklyDigest";
 
 /**
@@ -9,9 +11,8 @@ import { buildWeeklyDigestEmail, type WeeklyDigestData } from "@/lib/email/weekl
  */
 export async function GET(request: NextRequest) {
   // Verify cron secret
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail closed: reject when CRON_SECRET is unset or doesn't match.
+  if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -24,20 +25,10 @@ export async function GET(request: NextRequest) {
   const fromEmail = process.env.FROM_EMAIL || "notifications@novapivots.com";
 
   try {
-    const backendUrl = process.env.BACKEND_URL;
-    if (!backendUrl) {
-      return NextResponse.json({ message: "Backend not configured — skipping", sent: 0 });
-    }
-
-    const backendSecret = process.env.BACKEND_INTERNAL_SECRET;
 
     // Query backend for all active users with their weekly stats
     // In production: GET /api/internal/weekly-digest-data
-    const res = await fetch(`${backendUrl}/api/internal/weekly-digest-data`, {
-      headers: {
-        "X-Internal-Secret": backendSecret || "",
-      },
-    });
+    const res = await backendFetch("/api/internal/weekly-digest-data");
 
     if (!res.ok) {
       return NextResponse.json({ message: "Backend query failed", sent: 0 });
@@ -79,7 +70,7 @@ export async function GET(request: NextRequest) {
         newContacts: user.newContacts,
         runwayMonths: user.runwayMonths,
         focusForNextWeek,
-        dashboardUrl: `${appUrl}/onboarding/layoff/dashboard`,
+        dashboardUrl: `${appUrl}/app`,
       });
 
       const emailRes = await fetch("https://api.resend.com/emails", {

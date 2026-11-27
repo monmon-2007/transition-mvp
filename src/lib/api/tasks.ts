@@ -25,11 +25,6 @@ export async function fetchTasks<T>(): Promise<T[] | null> {
       throw new Error("Please log in to access your tasks");
     }
 
-    if (response.status === 500 || response.status === 502) {
-      console.warn("Backend unavailable, treating as no tasks");
-      return null;
-    }
-
     if (!response.ok) {
       throw new Error(`Failed to fetch tasks: ${response.statusText}`);
     }
@@ -46,10 +41,11 @@ export async function fetchTasks<T>(): Promise<T[] | null> {
  * Save the current user's tasks to the backend.
  * User identity is determined server-side from the NextAuth session.
  */
-export async function saveTasks<T>(tasks: T[]): Promise<void> {
+export async function saveTasks<T>(tasks: T[], opts: { keepalive?: boolean } = {}): Promise<void> {
   try {
     const response = await fetch("/api/tasks", {
       method: "POST",
+      keepalive: opts.keepalive,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tasksJson: JSON.stringify(tasks) }),
     });

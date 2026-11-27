@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import type { NetworkContact } from "@/app/onboarding/layoff/shared/types";
+import type { NetworkContact } from "@/lib/dashboard/types";
 import { Plus, Clock, Mail, Calendar, StickyNote } from "lucide-react";
 import EmailTemplateLibrary from "@/components/EmailTemplateLibrary";
 
@@ -34,7 +34,7 @@ function NetworkTab({
         <h2 className="text-lg font-semibold text-gray-900">Network & Outreach</h2>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" /> Add contact
         </button>
@@ -47,22 +47,22 @@ function NetworkTab({
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">Name *</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Jane Smith"
-                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
             </div>
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">Company</label>
               <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} placeholder="Acme Corp"
-                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
             </div>
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">Relationship</label>
               <input value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} placeholder="Former manager"
-                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => { if (form.name) { onAdd(form.name, form.company, form.relationship); setForm({ name: "", company: "", relationship: "" }); setShowForm(false); } }}
-                className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
               >
                 Add contact
               </button>
@@ -83,7 +83,7 @@ function NetworkTab({
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" /> Add a contact
           </button>
@@ -117,7 +117,7 @@ function NetworkTab({
                         setTemplateContext({ contactName: contact.name });
                         setShowTemplates(true);
                       }}
-                      className="flex items-center gap-1 text-xs text-violet-600 hover:text-violet-700 font-medium transition-colors"
+                      className="flex items-center gap-1 text-xs text-primary hover:text-primary font-medium transition-colors"
                     >
                       <Mail className="w-3 h-3" /> Draft
                     </button>
@@ -142,7 +142,7 @@ function NetworkTab({
                         </p>
                       )}
                       {hasScheduledFollowUp && !isOverdue && (
-                        <p className="text-[10px] text-blue-600 font-medium flex items-center gap-0.5 justify-end">
+                        <p className="text-[10px] text-primary font-medium flex items-center gap-0.5 justify-end">
                           <Calendar className="w-2.5 h-2.5" /> {new Date(contact.nextFollowUp!).toLocaleDateString()}
                         </p>
                       )}
@@ -158,7 +158,7 @@ function NetworkTab({
                         type="date"
                         value={contact.nextFollowUp ? new Date(contact.nextFollowUp).toISOString().slice(0, 10) : ""}
                         onChange={(e) => onUpdate(contact.id, { nextFollowUp: e.target.value ? new Date(e.target.value).toISOString() : undefined })}
-                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-ring"
                       />
                       {contact.nextFollowUp && (
                         <button
@@ -177,7 +177,7 @@ function NetworkTab({
                           onUpdate(contact.id, { notes: e.target.value });
                         }
                       }}
-                      className="w-full text-xs text-gray-700 px-3 py-2 border border-gray-200 rounded-lg resize-none h-16 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full text-xs text-gray-700 px-3 py-2 border border-gray-200 rounded-lg resize-none h-16 focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 )}

@@ -22,10 +22,10 @@ const CATEGORY_CONFIG: Record<
 > = {
   strategy: {
     icon: Target,
-    bg: "bg-blue-50",
-    border: "border-blue-200",
-    text: "text-blue-900",
-    accent: "text-blue-600",
+    bg: "bg-secondary",
+    border: "border-border",
+    text: "text-secondary-foreground",
+    accent: "text-primary",
   },
   warning: {
     icon: AlertTriangle,
@@ -43,10 +43,10 @@ const CATEGORY_CONFIG: Record<
   },
   action: {
     icon: Zap,
-    bg: "bg-violet-50",
-    border: "border-violet-200",
-    text: "text-violet-900",
-    accent: "text-violet-600",
+    bg: "bg-secondary",
+    border: "border-border",
+    text: "text-secondary-foreground",
+    accent: "text-primary",
   },
 };
 
@@ -61,8 +61,8 @@ export default function CareerCoachCard({ state }: { state: UserState }) {
   return (
     <section>
       <div className="flex items-center gap-2 mb-4">
-        <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-100">
-          <Brain className="w-4 h-4 text-indigo-600" />
+        <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-secondary">
+          <Brain className="w-4 h-4 text-primary" />
         </div>
         <h2 className="text-lg font-bold text-gray-900">Your coach says</h2>
       </div>

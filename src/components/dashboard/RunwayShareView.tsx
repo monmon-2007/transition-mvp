@@ -63,7 +63,7 @@ export default function RunwayShareView({
     runway.components.forEach((c, i) => {
       params.set(`c${i}`, `${c.label}:${Math.round(c.amount)}`);
     });
-    const url = `${window.location.origin}/onboarding/layoff/runway?share=${btoa(params.toString())}`;
+    const url = `${window.location.origin}/app/money?share=${btoa(params.toString())}`;
     navigator.clipboard.writeText(url).then(() => {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);

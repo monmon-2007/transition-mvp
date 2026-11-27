@@ -9,6 +9,20 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   reactStrictMode: true,
+  // The signed-in app moved from /onboarding/layoff/* to /app/*. Keep old links
+  // (emails, bookmarks) working. Frozen features (applications, calendar, skills,
+  // network) go to the overview.
+  async redirects() {
+    return [
+      { source: "/onboarding/layoff/dashboard", destination: "/app", permanent: false },
+      { source: "/onboarding/layoff/tasks", destination: "/app/plan", permanent: false },
+      { source: "/onboarding/layoff/severance", destination: "/app/severance", permanent: false },
+      { source: "/onboarding/layoff/runway", destination: "/app/money", permanent: false },
+      { source: "/onboarding/layoff/resumes", destination: "/app/resume", permanent: false },
+      { source: "/onboarding/layoff/summary", destination: "/app/summary", permanent: false },
+      { source: "/onboarding/layoff/:frozen(applications|calendar|skills|network)", destination: "/app", permanent: false },
+    ];
+  },
 };
 
 // Validate critical env vars at build/startup

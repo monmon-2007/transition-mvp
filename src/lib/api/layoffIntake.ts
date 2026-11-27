@@ -87,11 +87,6 @@ export async function fetchLayoffIntake(): Promise<LayoffIntakeApiResponse | nul
       throw new Error("Please log in to access your layoff intake");
     }
 
-    if (response.status === 500 || response.status === 502) {
-      console.warn("Backend unavailable, treating as no intake");
-      return null;
-    }
-
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Fetch failed:", response.status, errorText);
@@ -113,6 +108,16 @@ export async function fetchLayoffIntake(): Promise<LayoffIntakeApiResponse | nul
  */
 export type IntakeStatus = "draft" | "quick-start" | "completed";
 
+/**
+ * Map a form value to the backend's merge contract:
+ * undefined → omitted (unchanged), null/"" → "" (clear), otherwise the value.
+ */
+function field<T>(value: T | null | undefined): T | "" | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || (value as unknown) === "") return "";
+  return value;
+}
+
 export async function saveLayoffIntake(
   data: LayoffIntakeData,
   status: IntakeStatus
@@ -122,58 +127,66 @@ export async function saveLayoffIntake(
   try {
     console.log("Saving layoff intake, status:", status);
 
+    // Backend merge contract: missing/undefined = leave unchanged, "" = clear.
+    // JSON.stringify drops undefined keys.
     const payload = {
       status,
-      employer: data.employer || null,
-      jobTitle: data.jobTitle || null,
-      employmentType: data.employmentType || null,
-      location: data.location || null,
-      lastWorkingDay: data.lastWorkingDay || null,
-      terminationDate: data.terminationDate || null,
-      severanceOffered: data.severanceOffered || null,
-      severanceDuration: data.severanceDuration ? JSON.stringify(data.severanceDuration) : null,
-      severancePaymentType: data.severancePaymentType || null,
-      finalPaycheckReceived: data.finalPaycheckReceived || null,
-      ptoPayoutExpected: data.ptoPayoutExpected || null,
-      healthActive: data.healthActive || null,
-      healthEndDate: data.healthEndDate || null,
-      hsaFsa: data.hsaFsa || null,
-      commuterBenefits: data.commuterBenefits || null,
-      equityType: data.equityType || null,
-      unvestedEquity: data.unvestedEquity || null,
-      lastVestingDate: data.lastVestingDate || null,
-      exerciseDeadline: data.exerciseDeadline || null,
-      tiedToVisa: data.tiedToVisa || null,
-      visaType: data.visaType || null,
-      visaDeadlines: data.visaDeadlines || null,
-      activelyLooking: data.activelyLooking || null,
-      desiredUrgency: data.desiredUrgency || null,
-      freeText: data.freeText || null,
-      uploadedDocumentsSummary: data.uploadedFiles ? JSON.stringify(data.uploadedFiles) : null,
+      employer: field(data.employer),
+      jobTitle: field(data.jobTitle),
+      employmentType: field(data.employmentType),
+      location: field(data.location),
+      lastWorkingDay: field(data.lastWorkingDay),
+      terminationDate: field(data.terminationDate),
+      severanceOffered: field(data.severanceOffered),
+      severanceDuration:
+        data.severanceDuration === undefined
+          ? undefined
+          : data.severanceDuration
+            ? JSON.stringify(data.severanceDuration)
+            : "",
+      severancePaymentType: field(data.severancePaymentType),
+      finalPaycheckReceived: field(data.finalPaycheckReceived),
+      ptoPayoutExpected: field(data.ptoPayoutExpected),
+      healthActive: field(data.healthActive),
+      healthEndDate: field(data.healthEndDate),
+      hsaFsa: field(data.hsaFsa),
+      commuterBenefits: field(data.commuterBenefits),
+      equityType: field(data.equityType),
+      unvestedEquity: field(data.unvestedEquity),
+      lastVestingDate: field(data.lastVestingDate),
+      exerciseDeadline: field(data.exerciseDeadline),
+      tiedToVisa: field(data.tiedToVisa),
+      visaType: field(data.visaType),
+      visaDeadlines: field(data.visaDeadlines),
+      activelyLooking: field(data.activelyLooking),
+      desiredUrgency: field(data.desiredUrgency),
+      freeText: field(data.freeText),
+      uploadedDocumentsSummary: data.uploadedFiles ? JSON.stringify(data.uploadedFiles) : undefined,
       // New fields
-      separationType: data.separationType || null,
-      rehireEligible: data.rehireEligible || null,
-      severanceAmount: data.severanceAmount || null,
-      severanceSignDeadline: data.severanceSignDeadline || null,
-      releaseRequired: data.releaseRequired || null,
-      bonusOwed: data.bonusOwed || null,
-      commissionOwed: data.commissionOwed || null,
-      cobraMentioned: data.cobraMentioned || null,
-      nonCompete: data.nonCompete || null,
-      nonCompeteDuration: data.nonCompeteDuration || null,
-      nonSolicit: data.nonSolicit || null,
-      returnEquipmentDeadline: data.returnEquipmentDeadline || null,
-      outplacementProvided: data.outplacementProvided || null,
-      outplacementDetails: data.outplacementDetails || null,
-      nonDisparagement: data.nonDisparagement || null,
-      confidentialityObligation: data.confidentialityObligation || null,
-      cobraContributionDetails: data.cobraContributionDetails || null,
-      proRatedBonus: data.proRatedBonus || null,
-      proRatedBonusAmount: data.proRatedBonusAmount || null,
-      hasEmergencyFund: data.hasEmergencyFund || null,
-      emergencyFundAmount: data.emergencyFundAmount || null,
-      governingLaw: data.governingLaw || null,
-      documentSummary: data.documentSummary || null,
+      separationType: field(data.separationType),
+      rehireEligible: field(data.rehireEligible),
+      severanceAmount: field(data.severanceAmount),
+      severanceSignDeadline: field(data.severanceSignDeadline),
+      releaseRequired: field(data.releaseRequired),
+      bonusOwed: field(data.bonusOwed),
+      commissionOwed: field(data.commissionOwed),
+      cobraMentioned: field(data.cobraMentioned),
+      nonCompete: field(data.nonCompete),
+      nonCompeteDuration: field(data.nonCompeteDuration),
+      nonSolicit: field(data.nonSolicit),
+      returnEquipmentDeadline: field(data.returnEquipmentDeadline),
+      outplacementProvided: field(data.outplacementProvided),
+      outplacementDetails: field(data.outplacementDetails),
+      nonDisparagement: field(data.nonDisparagement),
+      confidentialityObligation: field(data.confidentialityObligation),
+      cobraContributionDetails: field(data.cobraContributionDetails),
+      proRatedBonus: field(data.proRatedBonus),
+      proRatedBonusAmount: field(data.proRatedBonusAmount),
+      hasEmergencyFund: field(data.hasEmergencyFund),
+      emergencyFundAmount: field(data.emergencyFundAmount),
+      governingLaw: field(data.governingLaw),
+      // AI-generated and not editable in the form: only ever set, never cleared here.
+      documentSummary: data.documentSummary || undefined,
     // monthlyExpenses is not part of the intake form — saved separately
     };
 
@@ -277,11 +290,25 @@ export async function saveQuickStartIntake(
   fields: Partial<Record<string, string | number | null>>,
   quickStartPath: "severance" | "finances" | "job-search" | "explore" | "general-search"
 ): Promise<LayoffIntakeApiResponse> {
-  const payload = {
-    status: "quick-start",
-    quickStartPath,
-    ...fields,
-  };
+  // Never downgrade a completed intake to "quick-start". fetchLayoffIntake
+  // throws on real failures, so we never save blind after a failed load.
+  const existing = await fetchLayoffIntake();
+  const isCompleted = existing?.status === "completed";
+
+  // Under the backend merge contract null means "unchanged"; drop nulls so a
+  // quick-start never clears fields the user filled in elsewhere.
+  const cleanFields: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if (v !== null && v !== undefined && k !== "status") cleanFields[k] = v;
+  }
+
+  const payload: Record<string, string | number> = isCompleted
+    ? cleanFields
+    : { ...cleanFields, status: "quick-start", quickStartPath };
+
+  if (isCompleted && Object.keys(payload).length === 0) {
+    return existing!;
+  }
 
   const response = await fetch("/api/layoff-intake", {
     method: "POST",

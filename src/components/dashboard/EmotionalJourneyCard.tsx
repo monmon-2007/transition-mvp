@@ -27,7 +27,7 @@ const STAGE_COLORS: Record<GriefStage, { bg: string; border: string; text: strin
   shock:       { bg: "bg-slate-50",   border: "border-slate-200",   text: "text-slate-700",   dot: "bg-slate-400" },
   anger:       { bg: "bg-red-50",     border: "border-red-200",     text: "text-red-700",     dot: "bg-red-400" },
   bargaining:  { bg: "bg-amber-50",   border: "border-amber-200",   text: "text-amber-700",   dot: "bg-amber-400" },
-  sadness:     { bg: "bg-blue-50",    border: "border-blue-200",    text: "text-blue-700",    dot: "bg-blue-400" },
+  sadness:     { bg: "bg-secondary",    border: "border-border",    text: "text-primary",    dot: "bg-primary" },
   acceptance:  { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", dot: "bg-emerald-400" },
 };
 
@@ -112,7 +112,7 @@ export default function EmotionalJourneyCard({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-medium transition-colors ${
                     isActive
-                      ? "text-indigo-600 border-b-2 border-indigo-600"
+                      ? "text-primary border-b-2 border-primary"
                       : "text-gray-400 hover:text-gray-600"
                   }`}
                 >
@@ -183,18 +183,18 @@ export default function EmotionalJourneyCard({
             {/* Journal tab */}
             {activeTab === "journal" && (
               <div>
-                <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-4">
-                  <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">
+                <div className="bg-secondary border border-border rounded-xl p-4 mb-4">
+                  <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">
                     Today&apos;s prompt
                   </p>
-                  <p className="text-sm font-medium text-indigo-900">{dailyPrompt.prompt}</p>
+                  <p className="text-sm font-medium text-secondary-foreground">{dailyPrompt.prompt}</p>
                 </div>
 
                 <textarea
                   value={journalEntry}
                   onChange={(e) => { setJournalEntry(e.target.value); setJournalSaved(false); }}
                   placeholder="Write freely. This stays private..."
-                  className="w-full text-sm px-4 py-3 border border-gray-200 rounded-xl resize-none h-32 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="w-full text-sm px-4 py-3 border border-gray-200 rounded-xl resize-none h-32 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                 />
 
                 <div className="flex items-center justify-between mt-3">
@@ -205,7 +205,7 @@ export default function EmotionalJourneyCard({
                     className={`flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg transition-colors ${
                       journalSaved
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        : "bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40"
+                        : "bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
                     }`}
                   >
                     {journalSaved ? <Check className="w-3 h-3" /> : <PenLine className="w-3 h-3" />}
@@ -226,7 +226,7 @@ export default function EmotionalJourneyCard({
                   </p>
                   <button
                     onClick={() => setShowAddWin(true)}
-                    className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                    className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add win
                   </button>
@@ -238,7 +238,7 @@ export default function EmotionalJourneyCard({
                       value={winText}
                       onChange={(e) => setWinText(e.target.value)}
                       placeholder="What went well today?"
-                      className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3"
+                      className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring mb-3"
                     />
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                       {WIN_CATEGORIES.map((cat) => (
@@ -247,7 +247,7 @@ export default function EmotionalJourneyCard({
                           onClick={() => setWinCategory(cat.id)}
                           className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
                             winCategory === cat.id
-                              ? "bg-indigo-100 border-indigo-300 text-indigo-700"
+                              ? "bg-secondary border-border text-primary"
                               : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"
                           }`}
                         >
@@ -259,7 +259,7 @@ export default function EmotionalJourneyCard({
                       <button
                         onClick={addWin}
                         disabled={!winText.trim()}
-                        className="text-xs font-medium bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-40 transition-colors"
+                        className="text-xs font-medium bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 disabled:opacity-40 transition-colors"
                       >
                         Save win
                       </button>
@@ -339,7 +339,7 @@ export default function EmotionalJourneyCard({
                             <div className="px-4 pb-4 space-y-2">
                               {exercise.steps.map((step, i) => (
                                 <div key={i} className="flex items-start gap-2.5">
-                                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 text-[10px] font-bold flex-shrink-0 mt-0.5">
+                                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-secondary text-primary text-[10px] font-bold flex-shrink-0 mt-0.5">
                                     {i + 1}
                                   </span>
                                   <p className="text-sm text-gray-600 leading-relaxed">{step}</p>

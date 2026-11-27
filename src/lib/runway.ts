@@ -172,7 +172,7 @@ export function projectRunway(
     baseData.push({ month: m, remaining: Math.max(0, remaining) });
     remaining -= result.monthlyExpenses;
   }
-  scenarios.push({ label: "Current plan", color: "#6366f1", data: baseData });
+  scenarios.push({ label: "Current plan", color: "#1f4d3a", data: baseData });
 
   // Cut expenses scenario
   if (options?.cutExpensesPercent && options.cutExpensesPercent > 0) {
@@ -207,7 +207,7 @@ export function projectRunway(
       sevData.push({ month: m, remaining: Math.max(0, remaining) });
       remaining -= result.monthlyExpenses;
     }
-    scenarios.push({ label: "+ Negotiated severance", color: "#8b5cf6", data: sevData });
+    scenarios.push({ label: "+ Negotiated severance", color: "#e8743b", data: sevData });
   }
 
   return scenarios;

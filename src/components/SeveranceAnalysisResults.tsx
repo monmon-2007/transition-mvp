@@ -131,15 +131,15 @@ export default function SeveranceAnalysisResults({
 
       {/* What's Negotiable */}
       {negotiable.length > 0 && (
-        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-5">
+        <div className="bg-secondary border border-border rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Scale className="w-5 h-5 text-violet-600" />
+            <Scale className="w-5 h-5 text-primary" />
             <h3 className="font-semibold text-gray-900">What&apos;s Negotiable</h3>
           </div>
           <ul className="space-y-2">
             {negotiable.map((item, i) => (
               <li key={i} className="text-sm text-gray-700 flex items-start gap-2">
-                <span className="text-violet-400 mt-0.5 flex-shrink-0">&#8226;</span>
+                <span className="text-primary mt-0.5 flex-shrink-0">&#8226;</span>
                 {item}
               </li>
             ))}

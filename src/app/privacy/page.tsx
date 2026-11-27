@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-blue-600 font-semibold text-base">NovaPivots</Link>
+          <Link href="/" className="text-primary font-semibold text-base">NovaPivots</Link>
           <Link href="/login" className="text-sm text-gray-500 hover:text-gray-700 transition-colors">
             Back to sign in
           </Link>
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
               <li>Request deletion of your account and all associated data</li>
             </ul>
             <p className="mt-2">
-              To exercise these rights, <Link href="/contact" className="text-blue-600 hover:text-blue-700">contact us</Link>.
+              To exercise these rights, <Link href="/contact" className="text-primary hover:text-primary">contact us</Link>.
             </p>
           </section>
 
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-gray-200 flex gap-6 text-sm">
-          <Link href="/terms" className="text-blue-600 hover:text-blue-700">Terms of Service</Link>
+          <Link href="/terms" className="text-primary hover:text-primary">Terms of Service</Link>
           <Link href="/" className="text-gray-500 hover:text-gray-700">Home</Link>
         </div>
       </main>

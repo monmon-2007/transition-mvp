@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { checkFeatureAccess } from "@/lib/checkSubscription";
 import { z } from "zod";
+import { resumeContentToPlainText } from "@/lib/resumeText";
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 
@@ -58,7 +59,9 @@ export async function POST(request: NextRequest) {
       const firstError = parsed.error.issues[0]?.message || "Invalid input";
       return NextResponse.json({ error: firstError }, { status: 400 });
     }
-    const { resumeContent, jobDescription, companyName, roleName } = parsed.data;
+    const { jobDescription, companyName, roleName } = parsed.data;
+    // Builder resumes arrive as JSON; the AI needs plain text.
+    const resumeContent = resumeContentToPlainText(parsed.data.resumeContent);
 
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {

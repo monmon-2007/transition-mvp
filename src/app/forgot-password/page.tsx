@@ -33,12 +33,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-secondary to-secondary p-6">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+          <div className="bg-primary p-6 text-primary-foreground">
             <h1 className="text-2xl font-bold">Reset your password</h1>
-            <p className="text-blue-100 text-sm mt-1">
+            <p className="text-primary-foreground text-sm mt-1">
               Enter your email and we'll send you a reset link.
             </p>
           </div>
@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
                 <p className="text-sm text-gray-500 mb-6">
                   If an account exists for <strong>{email}</strong>, we've sent a password reset link. Check your spam folder if you don't see it.
                 </p>
-                <Link href="/login" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <Link href="/login" className="text-sm text-primary hover:text-primary font-medium">
                   Back to sign in
                 </Link>
               </div>
@@ -76,7 +76,7 @@ export default function ForgotPasswordPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground py-2.5 px-4 rounded-lg font-medium hover:bg-primary/90 focus:ring-4 focus:ring-ring/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
 
                 <p className="text-center text-sm text-slate-500">
                   Remember your password?{" "}
-                  <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+                  <Link href="/login" className="text-primary hover:text-primary font-medium">
                     Sign in
                   </Link>
                 </p>

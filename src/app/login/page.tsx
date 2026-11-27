@@ -7,12 +7,30 @@ import posthog from "posthog-js";
 
 type AuthMode = "signin" | "register";
 
+/**
+ * Only allow same-origin relative paths as post-login redirects
+ * (blocks "https://evil.com", "//evil.com", "/\\evil.com", "javascript:").
+ */
+function safeNextPath(raw: string | null | undefined, fallback = "/onboarding"): string {
+  if (!raw || typeof raw !== "string") return fallback;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  if (/[\u0000-\u001f\\]/.test(raw)) return fallback;
+  try {
+    const base = "http://same-origin.invalid";
+    const url = new URL(raw, base);
+    if (url.origin !== base) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function AuthPage() {
   const router = useRouter();
   const search = useSearchParams();
   const modeParam = search?.get("mode") as AuthMode | null;
   const [mode, setMode] = useState<AuthMode>("signin");
-  const next = mode === "register" ? "/onboarding" : search?.get("next") ?? "/onboarding";
+  const next = mode === "register" ? "/onboarding" : safeNextPath(search?.get("next"));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -26,7 +44,7 @@ export default function AuthPage() {
   // Redirect authenticated users away from login
   useEffect(() => {
     if (sessionStatus === "authenticated") {
-      const dest = search?.get("next") ?? "/onboarding";
+      const dest = safeNextPath(search?.get("next"));
       router.replace(dest);
     }
   }, [sessionStatus, router, search]);
@@ -183,23 +201,23 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-secondary to-secondary p-6">
       <div className="w-full max-w-md">
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 overflow-hidden">
           {/* Header with tabs */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+          <div className="bg-primary p-6 text-primary-foreground">
             <h1 className="text-2xl font-bold mb-6">
               {mode === "signin" ? "Welcome back" : "Create account"}
             </h1>
-            <div className="flex gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-1">
+            <div className="flex gap-2 bg-primary-foreground/10 backdrop-blur-sm rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => switchMode("signin")}
                 className={`flex-1 py-2 px-4 rounded-md font-medium transition-all ${
                   mode === "signin"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-white/80 hover:text-white"
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-primary-foreground/75 hover:text-primary-foreground"
                 }`}
               >
                 Sign In
@@ -209,8 +227,8 @@ export default function AuthPage() {
                 onClick={() => switchMode("register")}
                 className={`flex-1 py-2 px-4 rounded-md font-medium transition-all ${
                   mode === "register"
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-white/80 hover:text-white"
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-primary-foreground/75 hover:text-primary-foreground"
                 }`}
               >
                 Register
@@ -306,7 +324,7 @@ export default function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -320,17 +338,17 @@ export default function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="Enter your password"
                   />
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    <input type="checkbox" className="rounded border-slate-300 text-primary focus:ring-ring" />
                     <span className="text-slate-600">Remember me</span>
                   </label>
-                  <Link href="/forgot-password" className="text-sm text-blue-600 hover:text-blue-700 transition-colors">
+                  <Link href="/forgot-password" className="text-sm text-primary hover:text-primary transition-colors">
                     Forgot password?
                   </Link>
                 </div>
@@ -338,7 +356,7 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground py-2.5 px-4 rounded-lg font-medium hover:bg-primary/90 focus:ring-4 focus:ring-ring/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -364,7 +382,7 @@ export default function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="John Doe"
                   />
                 </div>
@@ -378,7 +396,7 @@ export default function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -393,7 +411,7 @@ export default function AuthPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={8}
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="At least 8 characters"
                   />
                 </div>
@@ -407,21 +425,21 @@ export default function AuthPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full border border-slate-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                     placeholder="Re-enter your password"
                   />
                 </div>
 
                 <div className="text-sm text-slate-600">
                   <label className="flex items-start gap-2 cursor-pointer">
-                    <input type="checkbox" required className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    <input type="checkbox" required className="mt-0.5 rounded border-slate-300 text-primary focus:ring-ring" />
                     <span>
                       I agree to the{" "}
-                      <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 font-medium">
+                      <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary font-medium">
                         Terms of Service
                       </a>{" "}
                       and{" "}
-                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 font-medium">
+                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary font-medium">
                         Privacy Policy
                       </a>
                     </span>
@@ -431,7 +449,7 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2.5 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-primary-foreground py-2.5 px-4 rounded-lg font-medium hover:bg-primary/90 focus:ring-4 focus:ring-ring/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -454,9 +472,9 @@ export default function AuthPage() {
         {/* Footer links */}
         <p className="text-center text-sm text-slate-500 mt-6">
           By signing up, you agree to our{" "}
-          <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">Terms of Service</a>
+          <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary">Terms of Service</a>
           {" "}and{" "}
-          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">Privacy Policy</a>.
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary">Privacy Policy</a>.
         </p>
       </div>
     </div>

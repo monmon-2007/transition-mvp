@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token");
@@ -7,11 +8,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Missing verification token" }, { status: 400 });
   }
 
-  const backend = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
-
   try {
-    const res = await fetch(`${backend}/auth/verify?token=${encodeURIComponent(token)}`);
-    const data = await res.json();
+    const res = await backendFetch(`/auth/verify?token=${encodeURIComponent(token)}`);
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       return NextResponse.json({ error: data.error || "Verification failed" }, { status: res.status });

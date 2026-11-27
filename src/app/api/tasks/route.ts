@@ -43,10 +43,6 @@ async function callBackend(method: "GET" | "POST", body?: string): Promise<Respo
   } catch (err: any) {
     console.error(`Backend ${method} request failed:`, err?.message || err);
 
-    if (method === "GET") {
-      return new NextResponse(null, { status: 204 });
-    }
-
     return NextResponse.json(
       { error: "Unable to reach backend service" },
       { status: 502 }
@@ -57,7 +53,22 @@ async function callBackend(method: "GET" | "POST", body?: string): Promise<Respo
 export async function GET(request: NextRequest) {
   const response = await callBackend("GET");
 
-  if (!response.ok && [404, 500, 502].includes(response.status)) {
+  // Only a genuine 404 means "nothing saved yet" (the backend itself answers 204).
+  // Any other failure must reach the client as an error so it never treats a
+  // failed load as "empty" and overwrites the user's real data.
+  if (response.status === 404) {
+    return new NextResponse(null, { status: 204 });
+  }
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    console.error(`Backend GET failed with ${response.status}:`, errorText.slice(0, 200));
+    return NextResponse.json(
+      { error: "Failed to load data" },
+      { status: response.status >= 500 ? 502 : response.status }
+    );
+  }
+
+  if (response.status === 204) {
     return new NextResponse(null, { status: 204 });
   }
 
@@ -84,6 +95,10 @@ export async function POST(request: NextRequest) {
         "content-type": "application/json",
       },
     });
+  }
+
+  if (response.status === 204) {
+    return new NextResponse(null, { status: 204 });
   }
 
   const responseBody = await response.arrayBuffer();

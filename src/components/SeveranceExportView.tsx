@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import type { FairnessResult } from "@/lib/severanceBenchmark";
+import { explainClauses, GENERAL_LAWYER_QUESTIONS } from "@/lib/severance/clauses";
 import type { LayoffIntakeApiResponse } from "@/lib/api/layoffIntake";
 import { Printer, Download } from "lucide-react";
 
@@ -20,13 +20,12 @@ function formatDate(dateStr: string | null | undefined): string {
 
 export default function SeveranceExportView({
   intake,
-  fairness,
   onClose,
 }: {
   intake: LayoffIntakeApiResponse;
-  fairness: FairnessResult | null;
   onClose: () => void;
 }) {
+  const lawyerQuestions = [...explainClauses(intake).flatMap((c) => c.questions), ...GENERAL_LAWYER_QUESTIONS];
   const printRef = useRef<HTMLDivElement>(null);
 
   function handlePrint() {
@@ -102,23 +101,15 @@ export default function SeveranceExportView({
             {intake.employer || "Employer"}{intake.jobTitle ? ` — ${intake.jobTitle}` : ""}
           </p>
 
-          {/* Fairness Score */}
-          {fairness && (
-            <div className="score-box" style={{ background: "#f3f4f6", borderRadius: 8, padding: 16, margin: "16px 0" }}>
-              <div className="rating" style={{ fontSize: 18, fontWeight: 700 }}>
-                {fairness.percentile}th percentile — {fairness.rating === "below" ? "Below Typical" : fairness.rating === "fair" ? "Fair" : fairness.rating === "above" ? "Above Typical" : "Well Above Typical"}
-              </div>
-              <div className="detail" style={{ fontSize: 13, color: "#6b7280", marginTop: 4 }}>
-                Package equals ~{fairness.userWeeks} weeks of pay vs. {fairness.medianWeeks}-week median for this profile.
-                Estimated annual salary basis: ${fairness.annualSalaryEstimate.toLocaleString()}.
-              </div>
-              {fairness.insights.map((insight, i) => (
-                <div key={i} className="insight" style={{ fontSize: 13, color: "#4b5563", margin: "6px 0", paddingLeft: 12, borderLeft: "2px solid #d1d5db" }}>
-                  {insight}
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Questions to discuss */}
+          <h2 style={{ fontSize: 16, marginTop: 28, marginBottom: 12, borderBottom: "1px solid #e5e7eb", paddingBottom: 6 }}>
+            Questions to discuss
+          </h2>
+          <ul style={{ fontSize: 13, color: "#374151", paddingLeft: 18, margin: "0 0 16px" }}>
+            {lawyerQuestions.map((q) => (
+              <li key={q} style={{ margin: "4px 0" }}>{q}</li>
+            ))}
+          </ul>
 
           {/* Key Terms */}
           <h2 style={{ fontSize: 16, marginTop: 28, marginBottom: 12, borderBottom: "1px solid #e5e7eb", paddingBottom: 6 }}>

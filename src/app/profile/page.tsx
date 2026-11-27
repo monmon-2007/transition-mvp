@@ -26,7 +26,7 @@ export default function ProfilePage() {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  const { plan, isPro, isProPlus, loading: subLoading, openPortal } = useSubscription();
+  const { plan, isPro, isProPlus, loading: subLoading, openPortal, hasPass, passExpiresAt } = useSubscription();
   const [portalLoading, setPortalLoading] = useState(false);
 
   useEffect(() => {
@@ -114,11 +114,11 @@ export default function ProfilePage() {
   const isOAuthUser = (session.user as any)?.provider === 'google';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-secondary via-white to-secondary">
       <div className="max-w-2xl mx-auto px-6 py-12">
         <Link
-          href="/onboarding/layoff/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium mb-6 transition-colors"
+          href="/app"
+          className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary font-medium mb-6 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Dashboard
         </Link>
@@ -129,7 +129,7 @@ export default function ProfilePage() {
             {userImage ? (
               <img src={userImage} alt="" className="w-20 h-20 rounded-full object-cover shadow-md" referrerPolicy="no-referrer" />
             ) : (
-              <div className="w-20 h-20 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-full flex items-center justify-center text-white text-3xl font-semibold shadow-md">
+              <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-3xl font-semibold shadow-md">
                 {userInitial}
               </div>
             )}
@@ -152,7 +152,7 @@ export default function ProfilePage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+                className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
               />
             </div>
             <div>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -193,17 +193,17 @@ export default function ProfilePage() {
             <div className="space-y-5">
               {/* Current plan card */}
               <div className={`relative overflow-hidden rounded-xl p-5 border ${
-                isProPlus ? 'bg-gradient-to-br from-violet-50 to-indigo-50 border-violet-200' :
-                isPro ? 'bg-gradient-to-br from-violet-50 to-indigo-50 border-violet-200' :
+                isProPlus ? 'bg-secondary border-border' :
+                isPro ? 'bg-secondary border-border' :
                 'bg-gray-50 border-gray-200'
               }`}>
                 {(isPro || isProPlus) && (
-                  <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-violet-200/20 -translate-y-16 translate-x-16" />
+                  <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-secondary/20 -translate-y-16 translate-x-16" />
                 )}
                 <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${
-                      isPro || isProPlus ? 'bg-gradient-to-br from-violet-500 to-indigo-500' : 'bg-gray-200'
+                      isPro || isProPlus ? 'bg-primary' : 'bg-gray-200'
                     }`}>
                       {isPro || isProPlus ? (
                         <Sparkles className="w-5 h-5 text-white" />
@@ -213,10 +213,12 @@ export default function ProfilePage() {
                     </div>
                     <div>
                       <p className="text-base font-bold text-gray-900">
-                        {isProPlus ? 'Pro+' : isPro ? 'Pro' : 'Free'} Plan
+                        {hasPass ? 'Transition Pass' : isProPlus ? 'Pro+ Plan' : isPro ? 'Pro Plan' : 'Free Plan'}
                       </p>
                       <p className="text-sm text-gray-500">
-                        {isProPlus ? '$29/month' : isPro ? '$12/month' : 'No charge'}
+                        {hasPass && passExpiresAt
+                          ? `Active until ${new Date(passExpiresAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · never renews`
+                          : isProPlus ? '$29/month' : isPro ? '$12/month' : 'No charge'}
                       </p>
                     </div>
                   </div>
@@ -240,12 +242,12 @@ export default function ProfilePage() {
                     { label: 'Application tracker', included: true },
                     { label: 'Financial runway calculator', included: true },
                     { label: 'Task management', included: true },
-                    { label: 'AI resume tailoring', included: isPro || isProPlus, plan: 'Pro' },
-                    { label: 'AI cover letters', included: isPro || isProPlus, plan: 'Pro' },
-                    { label: 'AI job match suggestions', included: isPro || isProPlus, plan: 'Pro' },
-                    { label: 'Severance analysis', included: isProPlus, plan: 'Pro+' },
-                    { label: 'Negotiation coaching', included: isProPlus, plan: 'Pro+' },
-                    { label: 'Salary benchmarking', included: isProPlus, plan: 'Pro+' },
+                    { label: 'AI resume tailoring', included: isPro || isProPlus, plan: 'Pass' },
+                    { label: 'AI cover letters', included: isPro || isProPlus, plan: 'Pass' },
+                    { label: 'AI job match suggestions', included: isPro || isProPlus, plan: 'Pass' },
+                    { label: 'Severance analysis', included: isProPlus, plan: 'Pass' },
+                    { label: 'Negotiation coaching', included: isProPlus, plan: 'Pass' },
+                    { label: 'Salary benchmarking', included: isProPlus, plan: 'Pass' },
                   ].map((feature) => (
                     <div key={feature.label} className="flex items-center gap-2 py-1">
                       {feature.included ? (
@@ -257,7 +259,7 @@ export default function ProfilePage() {
                         {feature.label}
                       </span>
                       {!feature.included && feature.plan && (
-                        <span className="text-[10px] font-bold text-violet-500 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="text-[10px] font-bold text-primary bg-secondary border border-border px-1.5 py-0.5 rounded-full leading-none">
                           {feature.plan}
                         </span>
                       )}
@@ -268,7 +270,14 @@ export default function ProfilePage() {
 
               {/* Actions */}
               <div className="flex flex-wrap gap-3 pt-2 border-t border-gray-100">
-                {isPro || isProPlus ? (
+                {hasPass ? (
+                  <Link
+                    href="/pricing"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    Add 90 more days
+                  </Link>
+                ) : isPro || isProPlus ? (
                   <button
                     onClick={async () => {
                       setPortalLoading(true);
@@ -284,18 +293,10 @@ export default function ProfilePage() {
                 ) : (
                   <Link
                     href="/pricing"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 rounded-lg shadow-lg shadow-violet-500/20 hover:shadow-violet-500/40 transition-all"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground bg-primary px-5 py-2.5 rounded-lg shadow-lg shadow-primary/10 hover:shadow-primary/10 transition-all"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    Upgrade to Pro — 7 days free
-                  </Link>
-                )}
-                {isPro && !isProPlus && (
-                  <Link
-                    href="/pricing"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-violet-700 border border-violet-200 px-4 py-2 rounded-lg hover:bg-violet-50 transition-colors"
-                  >
-                    Upgrade to Pro+
+                    Get the Transition Pass
                   </Link>
                 )}
               </div>
@@ -318,7 +319,7 @@ export default function ProfilePage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
-                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                 />
               </div>
               <div>
@@ -329,7 +330,7 @@ export default function ProfilePage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   minLength={8}
-                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                   placeholder="At least 8 characters"
                 />
               </div>
@@ -340,7 +341,7 @@ export default function ProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition"
+                  className="w-full border border-gray-300 px-4 py-2.5 rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition"
                 />
               </div>
               <button

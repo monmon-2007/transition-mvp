@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendFetch } from "@/lib/backendClient";
+import { isAuthorizedCron } from "@/lib/cronAuth";
 import { buildDeadlineReminderEmail, type DeadlineType } from "@/lib/email/deadlineReminder";
 
 /**
@@ -9,9 +11,8 @@ import { buildDeadlineReminderEmail, type DeadlineType } from "@/lib/email/deadl
  */
 export async function GET(request: NextRequest) {
   // Verify cron secret
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail closed: reject when CRON_SECRET is unset or doesn't match.
+  if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -27,17 +28,7 @@ export async function GET(request: NextRequest) {
     // Query backend for users with deadlines in the next 7 days
     // This requires a backend endpoint — for now, return a placeholder response
     // In production: GET /api/internal/users-with-deadlines?daysAhead=7
-    const backendUrl = process.env.BACKEND_URL;
-    if (!backendUrl) {
-      return NextResponse.json({ message: "Backend not configured — skipping", sent: 0 });
-    }
-
-    const backendSecret = process.env.BACKEND_INTERNAL_SECRET;
-    const res = await fetch(`${backendUrl}/api/internal/users-with-deadlines?daysAhead=7`, {
-      headers: {
-        "X-Internal-Secret": backendSecret || "",
-      },
-    });
+    const res = await backendFetch("/api/internal/users-with-deadlines?daysAhead=7");
 
     if (!res.ok) {
       return NextResponse.json({ message: "Backend query failed", sent: 0 });
@@ -62,7 +53,7 @@ export async function GET(request: NextRequest) {
         deadlineType: user.deadlineType,
         deadlineDate: user.deadlineDate,
         daysRemaining: user.daysRemaining,
-        dashboardUrl: `${appUrl}/onboarding/layoff/dashboard`,
+        dashboardUrl: `${appUrl}/app`,
       });
 
       const emailRes = await fetch("https://api.resend.com/emails", {

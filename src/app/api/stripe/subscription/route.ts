@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
+import { fetchPass } from "@/lib/pass";
 
 export async function GET() {
   const session = await getServerSession(authOptions as any) as any;
@@ -16,6 +17,12 @@ export async function GET() {
     .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (userEmail && whitelist.includes(userEmail.toLowerCase())) {
     return NextResponse.json({ plan: "pro_plus", status: "active" });
+  }
+
+  // An active Transition Pass grants full access until it expires.
+  const pass = await fetchPass(userId);
+  if (pass.active) {
+    return NextResponse.json({ plan: "pro_plus", status: "active", passExpiresAt: pass.expiresAt });
   }
 
   try {

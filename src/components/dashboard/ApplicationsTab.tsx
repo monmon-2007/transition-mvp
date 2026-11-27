@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from "react";
 import DOMPurify from "isomorphic-dompurify";
-import type { JobApplication, ResumeVersion, InterviewFeedback } from "@/app/onboarding/layoff/shared/types";
+import type { JobApplication, ResumeVersion, InterviewFeedback } from "@/lib/dashboard/types";
 import { Insight, getApplicationWarnings } from "@/lib/jobSearchInsights";
 import {
   Plus, AlertTriangle, Wand2, Loader2, LayoutGrid, List, FileText, Mail,
@@ -14,6 +14,7 @@ import { fetchJobSuggestions, type JobSuggestion, type JobSearchPreferences, get
 import JobSearchInsightCard from "./JobSearchInsightCard";
 import ApplicationKanban from "./ApplicationKanban";
 import { computeJDMatch, type JDMatchResult } from "@/lib/jdMatch";
+import { resumeContentToPlainText } from "@/lib/resumeText";
 import JDMatchScore from "@/components/JDMatchScore";
 import { analytics } from "@/lib/analytics";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -64,7 +65,7 @@ function ApplicationsTab({
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
-                isActive ? "text-violet-700" : "text-gray-500 hover:text-gray-700"
+                isActive ? "text-primary" : "text-gray-500 hover:text-gray-700"
               }`}
             >
               <span className="flex items-center gap-1.5">
@@ -72,7 +73,7 @@ function ApplicationsTab({
                 {tab.label}
                 {tab.badge !== null && (
                   <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                    isActive ? "bg-violet-100 text-violet-700" : "bg-gray-100 text-gray-500"
+                    isActive ? "bg-secondary text-primary" : "bg-gray-100 text-gray-500"
                   }`}>
                     {tab.badge}
                   </span>
@@ -80,7 +81,7 @@ function ApplicationsTab({
                 {tab.pro && <ProBadge />}
               </span>
               {isActive && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-600 rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
               )}
             </button>
           );
@@ -170,8 +171,8 @@ function PipelineView({
 
   const statusColors: Record<string, string> = {
     saved: "text-gray-500 bg-gray-50 border-gray-200",
-    applied: "text-blue-700 bg-blue-50 border-blue-200",
-    interviewing: "text-violet-700 bg-violet-50 border-violet-200",
+    applied: "text-primary bg-secondary border-border",
+    interviewing: "text-primary bg-secondary border-border",
     offer: "text-emerald-700 bg-emerald-50 border-emerald-200",
     rejected: "text-red-600 bg-red-50 border-red-200",
     withdrawn: "text-gray-400 bg-gray-50 border-gray-200",
@@ -182,7 +183,7 @@ function PipelineView({
   async function handleTailorForJob() {
     if (!selectedResume) return;
     if (!tailorJd.trim()) { setTailorError("Paste the job description first."); return; }
-    const content = selectedResume.sourceText;
+    const content = resumeContentToPlainText(selectedResume.sourceText);
     if (!content) { setTailorError("This resume has no text content available."); return; }
     setTailoring(true);
     setTailorError("");
@@ -219,7 +220,7 @@ function PipelineView({
   useEffect(() => {
     if (!tailorJd.trim() || !selectedResume?.sourceText) { setJdMatchResult(null); return; }
     const timer = setTimeout(() => {
-      setJdMatchResult(computeJDMatch(selectedResume.sourceText!, tailorJd));
+      setJdMatchResult(computeJDMatch(resumeContentToPlainText(selectedResume.sourceText), tailorJd));
     }, 300);
     return () => clearTimeout(timer);
   }, [tailorJd, selectedResume?.sourceText]);
@@ -232,7 +233,7 @@ function PipelineView({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resumeContent: selectedResume.sourceText,
+          resumeContent: resumeContentToPlainText(selectedResume.sourceText),
           jobDescription: tailorJd,
           companyName: form.company,
           roleName: form.role,
@@ -348,7 +349,7 @@ function PipelineView({
           )}
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" /> Add
           </button>
@@ -434,7 +435,7 @@ function PipelineView({
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" /> Add your first application
           </button>
@@ -479,7 +480,7 @@ function PipelineView({
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-gray-900 text-sm truncate">{app.role}</h3>
                       {app.tailored && (
-                        <span className="inline-flex items-center gap-0.5 bg-violet-100 text-violet-700 border border-violet-200 px-1.5 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0">
+                        <span className="inline-flex items-center gap-0.5 bg-secondary text-primary border border-border px-1.5 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0">
                           <Wand2 className="w-2.5 h-2.5" /> Tailored
                         </span>
                       )}
@@ -505,12 +506,12 @@ function PipelineView({
                   {app.dateApplied && <span>Applied {new Date(app.dateApplied).toLocaleDateString()}</span>}
                   {app.resumeVersion && <span>{app.resumeVersion}</span>}
                   {app.jobLink && (
-                    <a href={app.jobLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                    <a href={app.jobLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                       View posting →
                     </a>
                   )}
                   {isInterviewing && app.interviewDate && (
-                    <span className="flex items-center gap-1 text-violet-700 font-medium">
+                    <span className="flex items-center gap-1 text-primary font-medium">
                       <Calendar className="w-3 h-3" />
                       {new Date(app.interviewDate).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} at{" "}
                       {new Date(app.interviewDate).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
@@ -534,16 +535,16 @@ function PipelineView({
                 {isInterviewing && (
                   <>
                     <div className="flex items-center gap-2 mt-2">
-                      <Calendar className="w-3.5 h-3.5 text-violet-500 flex-shrink-0" />
+                      <Calendar className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                       <input
                         type="datetime-local"
                         value={app.interviewDate ? new Date(app.interviewDate).toISOString().slice(0, 16) : ""}
                         onChange={(e) => onUpdate(app.id, { interviewDate: e.target.value ? new Date(e.target.value).toISOString() : undefined })}
-                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-ring"
                       />
                       <button
                         onClick={() => setInterviewPrepApp(app)}
-                        className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg transition-colors"
+                        className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary bg-secondary border border-border px-2.5 py-1 rounded-lg transition-colors"
                       >
                         <GraduationCap className="w-3 h-3" />
                         Prep
@@ -692,7 +693,7 @@ function PipelineView({
                         setTimeout(() => setNotesSaved(null), 2000);
                       }
                     }}
-                    className="mt-2 w-full text-xs text-gray-700 px-3 py-2 border border-gray-200 rounded-lg resize-none h-20 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="mt-2 w-full text-xs text-gray-700 px-3 py-2 border border-gray-200 rounded-lg resize-none h-20 focus:outline-none focus:ring-2 focus:ring-ring"
                     autoFocus
                   />
                 )}
@@ -720,7 +721,7 @@ function PipelineView({
                     value={form.company}
                     onChange={(e) => setForm({ ...form, company: e.target.value })}
                     placeholder="Acme Corp"
-                    className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                     autoFocus
                   />
                 </div>
@@ -730,7 +731,7 @@ function PipelineView({
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
                     placeholder="Senior PM"
-                    className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
               </div>
@@ -740,7 +741,7 @@ function PipelineView({
                   value={form.jobLink}
                   onChange={(e) => setForm({ ...form, jobLink: e.target.value })}
                   placeholder="https://..."
-                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
               <div>
@@ -764,11 +765,11 @@ function PipelineView({
                 </select>
                 {form.tailored && (
                   <div className="mt-1 space-y-2">
-                    <p className="text-xs text-violet-600 flex items-center gap-1">
+                    <p className="text-xs text-primary flex items-center gap-1">
                       <Wand2 className="w-3 h-3" /> Tailored resume selected
                     </p>
                     {atsScore && (
-                      <div className="bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 rounded-lg p-3">
+                      <div className="bg-secondary border border-border rounded-lg p-3">
                         <div className="flex items-center gap-3 mb-2">
                           <p className="text-xs font-semibold text-gray-700">ATS Compatibility</p>
                           <div className="flex items-center gap-1.5">
@@ -822,7 +823,7 @@ function PipelineView({
                     <button
                       type="button"
                       onClick={() => setShowTailorPanel(true)}
-                      className="flex items-center gap-1.5 text-xs text-violet-600 hover:text-violet-800 font-medium transition-colors"
+                      className="flex items-center gap-1.5 text-xs text-primary hover:text-secondary-foreground font-medium transition-colors"
                     >
                       <Wand2 className="w-3.5 h-3.5" /> Tailor resume for this job <ProBadge />
                     </button>
@@ -831,26 +832,26 @@ function PipelineView({
                       <InlineUpgradePrompt feature="AI resume tailoring & cover letters" requiredPlan="pro" />
                     </div>
                   ) : (
-                    <div className="bg-violet-50 border border-violet-200 rounded-lg p-4">
-                      <p className="text-xs font-semibold text-violet-800 mb-2 flex items-center gap-2">
+                    <div className="bg-secondary border border-border rounded-lg p-4">
+                      <p className="text-xs font-semibold text-secondary-foreground mb-2 flex items-center gap-2">
                         Tailor &ldquo;{selectedResume.name}&rdquo; for this role <ProBadge />
                       </p>
                       <textarea
                         value={tailorJd}
                         onChange={(e) => setTailorJd(e.target.value)}
                         placeholder="Paste the job description here..."
-                        className="w-full text-xs px-3 py-2 border border-violet-200 rounded-lg resize-none h-28 focus:outline-none focus:ring-2 focus:ring-violet-500 mb-2"
+                        className="w-full text-xs px-3 py-2 border border-border rounded-lg resize-none h-28 focus:outline-none focus:ring-2 focus:ring-ring mb-2"
                       />
                       {jdMatchResult && <div className="mb-2"><JDMatchScore result={jdMatchResult} /></div>}
                       {tailorError && <p className="text-xs text-red-500 mb-2">{tailorError}</p>}
                       <div className="flex flex-wrap gap-2">
                         <button type="button" onClick={handleTailorForJob} disabled={tailoring}
-                          className="flex items-center gap-1.5 text-xs bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white font-medium px-3 py-1.5 rounded-lg transition-colors">
+                          className="flex items-center gap-1.5 text-xs bg-primary hover:bg-primary/90 disabled:opacity-60 text-primary-foreground font-medium px-3 py-1.5 rounded-lg transition-colors">
                           {tailoring ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
                           {tailoring ? "Tailoring..." : "Tailor resume"}
                         </button>
                         <button type="button" onClick={handleGenerateCoverLetter} disabled={generatingCoverLetter || !tailorJd.trim()}
-                          className="flex items-center gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium px-3 py-1.5 rounded-lg transition-colors">
+                          className="flex items-center gap-1.5 text-xs bg-primary hover:bg-primary/90 disabled:opacity-60 text-primary-foreground font-medium px-3 py-1.5 rounded-lg transition-colors">
                           {generatingCoverLetter ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
                           {generatingCoverLetter ? "Writing..." : "Cover letter"}
                           <ProBadge />
@@ -862,8 +863,8 @@ function PipelineView({
                         </button>
                       </div>
                       {coverLetterText && (
-                        <div className="mt-3 bg-white border border-blue-200 rounded-lg p-3">
-                          <p className="text-xs font-semibold text-blue-800 mb-2">Cover Letter</p>
+                        <div className="mt-3 bg-white border border-border rounded-lg p-3">
+                          <p className="text-xs font-semibold text-secondary-foreground mb-2">Cover Letter</p>
                           <textarea
                             value={coverLetterText}
                             onChange={(e) => setCoverLetterText(e.target.value)}
@@ -871,7 +872,7 @@ function PipelineView({
                             spellCheck
                           />
                           <button type="button" onClick={() => navigator.clipboard.writeText(coverLetterText)}
-                            className="text-xs text-blue-600 hover:text-blue-700 font-medium mt-1">
+                            className="text-xs text-primary hover:text-primary font-medium mt-1">
                             Copy to clipboard
                           </button>
                         </div>
@@ -883,7 +884,7 @@ function PipelineView({
 
               <div className="flex gap-2 pt-2 border-t border-gray-100">
                 <button onClick={handleAdd}
-                  className="flex-1 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors">
+                  className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2.5 rounded-lg transition-colors">
                   Add application
                 </button>
                 <button onClick={resetForm}
@@ -1022,7 +1023,7 @@ function DiscoverView({ onAdd }: {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div>
@@ -1051,16 +1052,16 @@ function DiscoverView({ onAdd }: {
 
           {/* Overlay CTA */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="bg-white/95 backdrop-blur-sm border border-violet-200 rounded-2xl p-6 text-center shadow-xl max-w-sm">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center mx-auto mb-3">
+            <div className="bg-white/95 backdrop-blur-sm border border-border rounded-2xl p-6 text-center shadow-xl max-w-sm">
+              <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center mx-auto mb-3">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
               <h3 className="text-base font-bold text-gray-900 mb-1">Unlock AI Job Matches</h3>
               <p className="text-xs text-gray-500 mb-4 leading-relaxed">
                 See which jobs match your resume best — with keyword scores, missing skills, and 1-click apply tracking.
               </p>
-              <a href="/pricing" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold shadow-lg shadow-violet-500/20 hover:shadow-violet-500/40 transition-all">
-                <Sparkles className="w-3.5 h-3.5" /> Try Pro free for 7 days
+              <a href="/pricing" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-primary/10 hover:shadow-primary/10 transition-all">
+                <Sparkles className="w-3.5 h-3.5" /> See the Transition Pass
               </a>
             </div>
           </div>
@@ -1073,7 +1074,7 @@ function DiscoverView({ onAdd }: {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="w-4 h-4 text-violet-500" />
+          <Sparkles className="w-4 h-4 text-primary" />
           <span className="text-sm font-medium text-gray-700">Finding jobs matched to your profile...</span>
         </div>
         {[1, 2, 3, 4, 5].map((i) => (
@@ -1086,7 +1087,7 @@ function DiscoverView({ onAdd }: {
   if (error && suggestions.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
-        <Sparkles className="w-8 h-8 text-violet-300 mx-auto mb-3" />
+        <Sparkles className="w-8 h-8 text-primary-foreground/80 mx-auto mb-3" />
         <h3 className="text-sm font-semibold text-gray-700 mb-1">Couldn&apos;t load suggestions</h3>
         <p className="text-sm text-gray-400">{error}</p>
       </div>
@@ -1096,7 +1097,7 @@ function DiscoverView({ onAdd }: {
   if (suggestions.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
-        <Sparkles className="w-8 h-8 text-violet-300 mx-auto mb-3" />
+        <Sparkles className="w-8 h-8 text-primary-foreground/80 mx-auto mb-3" />
         <h3 className="text-sm font-semibold text-gray-700 mb-1">No suggestions yet</h3>
         <p className="text-sm text-gray-400">Complete your profile to get personalized job matches.</p>
       </div>
@@ -1108,7 +1109,7 @@ function DiscoverView({ onAdd }: {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div>
@@ -1119,7 +1120,7 @@ function DiscoverView({ onAdd }: {
         <button
           onClick={() => setShowPrefs(!showPrefs)}
           className={`flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-lg border transition-colors ${
-            showPrefs ? "border-violet-300 bg-violet-50 text-violet-700" : "border-gray-200 text-gray-500 hover:text-gray-700"
+            showPrefs ? "border-border bg-secondary text-primary" : "border-gray-200 text-gray-500 hover:text-gray-700"
           }`}
         >
           <Settings2 className="w-4 h-4" />
@@ -1141,7 +1142,7 @@ function DiscoverView({ onAdd }: {
                 value={prefs.location}
                 onChange={(e) => setPrefs({ ...prefs, location: e.target.value })}
                 placeholder="e.g. New York, Remote, United States"
-                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
             <div>
@@ -1191,7 +1192,7 @@ function DiscoverView({ onAdd }: {
           <div className="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
             <button
               onClick={handleSavePrefs}
-              className="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Save & Refresh Jobs
@@ -1209,7 +1210,7 @@ function DiscoverView({ onAdd }: {
               {!showSaveSearch ? (
                 <button
                   onClick={() => setShowSaveSearch(true)}
-                  className="flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors"
+                  className="flex items-center gap-1.5 text-sm text-primary hover:text-primary font-medium transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Save search
@@ -1220,11 +1221,11 @@ function DiscoverView({ onAdd }: {
                     value={saveSearchName}
                     onChange={(e) => setSaveSearchName(e.target.value)}
                     placeholder="Search name..."
-                    className="text-sm px-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 w-40"
+                    className="text-sm px-3 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring w-40"
                     onKeyDown={(e) => e.key === "Enter" && handleSaveSearch()}
                     autoFocus
                   />
-                  <button onClick={handleSaveSearch} className="text-xs bg-violet-600 text-white px-3 py-1.5 rounded-lg font-medium hover:bg-violet-700">Save</button>
+                  <button onClick={handleSaveSearch} className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg font-medium hover:bg-primary/90">Save</button>
                   <button onClick={() => { setShowSaveSearch(false); setSaveSearchName(""); }} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
                 </div>
               )}
@@ -1240,7 +1241,7 @@ function DiscoverView({ onAdd }: {
                   <div key={s.id} className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
                     <button
                       onClick={() => handleLoadSearch(s)}
-                      className="flex-1 text-left text-sm font-medium text-gray-700 hover:text-violet-700 transition-colors"
+                      className="flex-1 text-left text-sm font-medium text-gray-700 hover:text-primary transition-colors"
                     >
                       {s.name}
                     </button>
@@ -1295,7 +1296,7 @@ function DiscoverView({ onAdd }: {
             <div
               key={job.id}
               className={`bg-white rounded-xl border transition-all ${
-                isExpanded ? "border-violet-200 shadow-md" : "border-gray-200 hover:border-violet-200 hover:shadow-sm"
+                isExpanded ? "border-border shadow-md" : "border-gray-200 hover:border-primary/40 hover:shadow-sm"
               }`}
             >
               {/* Job header */}
@@ -1310,7 +1311,7 @@ function DiscoverView({ onAdd }: {
                 <div className="flex-1 min-w-0">
                   <button
                     onClick={() => handleExpand(job)}
-                    className="text-sm font-semibold text-gray-900 hover:text-violet-700 truncate block text-left transition-colors"
+                    className="text-sm font-semibold text-gray-900 hover:text-primary truncate block text-left transition-colors"
                   >
                     {job.position}
                   </button>
@@ -1342,7 +1343,7 @@ function DiscoverView({ onAdd }: {
                     className={`text-xs font-medium px-3 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
                       isSaved
                         ? "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 cursor-default"
-                        : "bg-violet-600 text-white hover:bg-violet-700"
+                        : "bg-primary text-primary-foreground hover:bg-primary/90"
                     }`}
                   >
                     {isSaved ? (
@@ -1356,7 +1357,7 @@ function DiscoverView({ onAdd }: {
                       href={job.jobUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                      className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-secondary transition-all"
                       title="View on LinkedIn"
                     >
                       <ExternalLink className="w-4 h-4" />
@@ -1415,7 +1416,7 @@ function DiscoverView({ onAdd }: {
                   ) : (
                     <p className="text-sm text-gray-500 py-2 italic">
                       {detail?.error || "No description available."}{" "}
-                      <a href={job.jobUrl} target="_blank" rel="noopener noreferrer" className="text-violet-600 hover:underline">View on LinkedIn</a>
+                      <a href={job.jobUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">View on LinkedIn</a>
                     </p>
                   )}
                 </div>
@@ -1450,7 +1451,7 @@ function ToolsView() {
       label: "Compare Offers",
       description: "Side-by-side comparison of compensation packages to make informed decisions",
       icon: Scale,
-      color: "text-blue-600 bg-blue-50 border-blue-200",
+      color: "text-primary bg-secondary border-border",
       gated: false,
     },
     {
@@ -1458,7 +1459,7 @@ function ToolsView() {
       label: "Email Templates",
       description: "Professional templates for follow-ups, thank-yous, and negotiations",
       icon: Mail,
-      color: "text-violet-600 bg-violet-50 border-violet-200",
+      color: "text-primary bg-secondary border-border",
       gated: false,
     },
     {
@@ -1483,7 +1484,7 @@ function ToolsView() {
               key={tool.id}
               onClick={() => setActiveTool(tool.id)}
               className={`text-left bg-white border rounded-xl p-5 transition-all hover:shadow-sm hover:border-gray-300 ${
-                activeTool === tool.id ? "ring-2 ring-violet-200 border-violet-300" : "border-gray-200"
+                activeTool === tool.id ? "ring-2 ring-ring/30 border-border" : "border-gray-200"
               }`}
             >
               <div className={`w-10 h-10 rounded-lg border flex items-center justify-center mb-3 ${tool.color}`}>

@@ -6,7 +6,7 @@
  * the user's data and generates coaching insights.
  */
 
-import type { TimelinePhase } from "@/app/onboarding/layoff/shared/types";
+import type { TimelinePhase } from "@/lib/dashboard/types";
 import type { RiskLevel } from "./runway";
 
 export type CoachingInsight = {
@@ -31,7 +31,6 @@ export type UserState = {
   hasSeverance: boolean;
   hasResume: boolean;
   resumeCount: number;
-  fairnessRating?: string;
   recentApplicationDays?: number; // days since last application
   recentContactDays?: number;     // days since last contact added
 };
@@ -125,12 +124,12 @@ export function generateCoachingInsights(state: UserState): CoachingInsight[] {
     });
   }
 
-  // ── Severance negotiation ──
-  if (state.hasSeverance && state.fairnessRating === "below" && weeks < 3) {
+  // ── Severance review ──
+  if (state.hasSeverance && weeks < 3) {
     insights.push({
-      id: "severance-below",
-      title: "Your severance is below typical — negotiation could pay off",
-      body: "Your package scores below the median for your profile. Most initial severance offers aren't final. A professional, specific ask — even a brief email — rarely hurts and can yield thousands more. Check the Severance Review tool to draft a negotiation email.",
+      id: "severance-review",
+      title: "Understand your severance agreement before you sign",
+      body: "Go through what each term in your agreement means and collect questions for HR or an employment lawyer. Many lawyers offer flat-fee severance reviews.",
       category: "action",
       priority: 1,
     });

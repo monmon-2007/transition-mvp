@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { checkFeatureAccess } from "@/lib/checkSubscription";
 
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 
@@ -10,12 +11,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { role, existingSkills } = await req.json();
-  if (!role || typeof role !== "string") {
+  // AI feature: paid plans only (same tier as AI job matching).
+  const access = await checkFeatureAccess("aiJobMatch");
+  if (!access.allowed) {
+    return NextResponse.json(
+      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "AI skill suggestions require a Pro subscription" },
+      { status: 403 }
+    );
+  }
+
+  const body = await req.json().catch(() => null);
+  const role = typeof body?.role === "string" ? body.role.trim().slice(0, 200) : "";
+  if (!role) {
     return NextResponse.json({ error: "Role is required" }, { status: 400 });
   }
 
-  const existingList = Array.isArray(existingSkills) ? existingSkills.slice(0, 50) : [];
+  const existingList: string[] = Array.isArray(body?.existingSkills)
+    ? body.existingSkills
+        .filter((s: unknown): s is string => typeof s === "string")
+        .map((s: string) => s.slice(0, 100))
+        .slice(0, 50)
+    : [];
 
   const prompt = `You are a career advisor and tech market analyst. Given a target role and the candidate's existing skills, suggest the most in-demand skills they should learn based on current 2025-2026 job market trends.
 

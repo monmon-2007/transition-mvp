@@ -48,7 +48,7 @@ export default function CareerToolsPanel({
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-indigo-500" />
+            <Sparkles className="w-5 h-5 text-primary" />
             <h2 className="font-bold text-gray-900">Career Tools</h2>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -66,7 +66,7 @@ export default function CareerToolsPanel({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors ${
                   activeTab === tab.id
-                    ? "text-indigo-600 border-b-2 border-indigo-600"
+                    ? "text-primary border-b-2 border-primary"
                     : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -126,7 +126,7 @@ function LinkedInTab() {
                 <button
                   onClick={() => toggleComplete(s.id)}
                   className={`flex items-center justify-center w-5 h-5 rounded-md border flex-shrink-0 mt-0.5 transition-colors ${
-                    isDone ? "bg-emerald-600 border-emerald-600" : "border-gray-300 hover:border-indigo-400"
+                    isDone ? "bg-emerald-600 border-emerald-600" : "border-gray-300 hover:border-primary/40"
                   }`}
                 >
                   {isDone && <Check className="w-3 h-3 text-white" />}
@@ -198,12 +198,12 @@ function SubscriptionTab({ monthlyBurn }: { monthlyBurn?: number }) {
               onClick={() => toggleSub(id)}
               className={`flex items-center gap-2 p-2.5 rounded-lg border text-left text-sm transition-all ${
                 isSelected
-                  ? "border-indigo-300 bg-indigo-50"
+                  ? "border-border bg-secondary"
                   : "border-gray-200 hover:border-gray-300"
               }`}
             >
               <div className={`w-4 h-4 rounded-md border flex items-center justify-center flex-shrink-0 ${
-                isSelected ? "bg-indigo-600 border-indigo-600" : "border-gray-300"
+                isSelected ? "bg-primary border-primary" : "border-gray-300"
               }`}>
                 {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
               </div>
@@ -219,7 +219,7 @@ function SubscriptionTab({ monthlyBurn }: { monthlyBurn?: number }) {
       <button
         onClick={handleAudit}
         disabled={selected.size === 0}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-medium text-sm py-3 rounded-xl transition-colors"
+        className="w-full bg-primary hover:bg-primary/90 disabled:opacity-40 text-primary-foreground font-medium text-sm py-3 rounded-xl transition-colors"
       >
         Audit my subscriptions
       </button>
@@ -295,7 +295,7 @@ function PivotTab({ defaultRole }: { defaultRole?: string }) {
       <select
         value={roleCategory}
         onChange={(e) => setRoleCategory(e.target.value)}
-        className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4"
+        className="w-full text-sm px-3 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring mb-4"
       >
         {ROLE_CATEGORIES.filter((r) => availableCategories.includes(r.id)).map((r) => (
           <option key={r.id} value={r.id}>{r.label}</option>

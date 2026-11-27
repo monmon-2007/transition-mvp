@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Task, PhaseId, Status } from "@/app/onboarding/layoff/shared/types";
-import { PHASES } from "@/app/onboarding/layoff/shared/types";
-import { GUIDED_ACTIONS, daysUntil } from "@/app/onboarding/layoff/shared/utils";
+import { Task, PhaseId, Status } from "@/lib/dashboard/types";
+import { PHASES } from "@/lib/dashboard/types";
+import { GUIDED_ACTIONS, daysUntil } from "@/lib/dashboard/utils";
 import { DeadlineBadge } from "./DeadlineBadge";
 import { CheckCircle2, Circle, Clock, ChevronDown, ChevronUp, ArrowRight, StickyNote, AlertTriangle } from "lucide-react";
 
@@ -98,7 +98,7 @@ export function TaskCard({
             )}
             {/* Runway context line — shown only for key tasks when runway is known */}
             {!isInactive && runwayRiskLevel && RUNWAY_CONTEXT_LINES[task.id]?.[runwayRiskLevel] && (
-              <p className="text-xs text-blue-600 mt-1.5 leading-snug">
+              <p className="text-xs text-primary mt-1.5 leading-snug">
                 {RUNWAY_CONTEXT_LINES[task.id][runwayRiskLevel]}
               </p>
             )}
@@ -148,7 +148,7 @@ export function TaskCard({
               <div className="flex flex-col gap-2.5">
                 {guidedActions.map((action, i) => (
                   <div key={i} className="flex items-start gap-2.5">
-                    <div className={`w-5 h-5 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 ${action.href ? "bg-indigo-100 text-indigo-600" : "bg-blue-100 text-blue-600"}`}>
+                    <div className={`w-5 h-5 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 ${action.href ? "bg-secondary text-primary" : "bg-secondary text-primary"}`}>
                       {i + 1}
                     </div>
                     <div>
@@ -156,7 +156,7 @@ export function TaskCard({
                       {action.href ? (
                         <Link
                           href={action.href}
-                          className="text-sm font-semibold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 leading-snug"
+                          className="text-sm font-semibold text-primary hover:text-secondary-foreground flex items-center gap-1 leading-snug"
                         >
                           {action.label} <ArrowRight className="w-3 h-3 shrink-0" />
                         </Link>
@@ -168,7 +168,7 @@ export function TaskCard({
                       {!action.href && action.tab && (
                         <button
                           onClick={() => onNavigate(action.tab!)}
-                          className="mt-1.5 text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                          className="mt-1.5 text-xs text-primary hover:text-primary font-medium flex items-center gap-1"
                         >
                           {action.tab === "resumes" ? "Open resume builder" : action.tab === "applications" ? "Open applications" : "Open network tracker"} <ArrowRight className="w-3 h-3" />
                         </button>
@@ -210,7 +210,7 @@ export function TaskCard({
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Track your progress, questions, or blockers..."
-                className="w-full min-h-20 p-3 text-sm border border-gray-200 rounded-lg resize-y text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2"
+                className="w-full min-h-20 p-3 text-sm border border-gray-200 rounded-lg resize-y text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent mb-2"
                 autoFocus
               />
               <div className="flex gap-2">
@@ -218,7 +218,7 @@ export function TaskCard({
                   onClick={() => {
                     if (noteText.trim()) { onAddNote(noteText.trim()); setNoteText(""); setShowNoteInput(false); }
                   }}
-                  className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-3 py-1.5 rounded-lg transition-colors"
+                  className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-3 py-1.5 rounded-lg transition-colors"
                 >
                   Save note
                 </button>

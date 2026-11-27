@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { backendFetch } from "@/lib/backendClient";
+import { isAuthorizedCron } from "@/lib/cronAuth";
 import { sendJobAlertEmail } from "@/lib/emails";
 import { computeJDMatch } from "@/lib/jdMatch";
+import { resumeContentToPlainText } from "@/lib/resumeText";
 import { scrapeJobs } from "ts-jobspy";
 
 /**
@@ -46,9 +48,8 @@ function mapJobType(jobType: string): string | undefined {
 }
 
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail closed: reject when CRON_SECRET is unset or doesn't match.
+  if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -117,7 +118,7 @@ export async function GET(request: NextRequest) {
         if (newJobs.length === 0) continue;
 
         // Score against resume
-        const resumeText = entry.resumeContent || keyword;
+        const resumeText = resumeContentToPlainText(entry.resumeContent) || keyword;
         const scored = newJobs.map((job) => {
           const jdText = job.description || `${job.title} ${job.company}`;
           const match = computeJDMatch(resumeText, jdText);

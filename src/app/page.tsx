@@ -1,482 +1,300 @@
-'use client';
+import Link from "next/link";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CalendarClock,
+  FileText,
+  HeartPulse,
+  Plane,
+  ScrollText,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
+import PricingPlans from "@/components/pricing/PricingPlans";
+import { LogoLockup } from "@/components/Logo";
+import { TopoBackdrop } from "@/components/landing/Topo";
+import { TrackedLink } from "@/components/landing/TrackedLink";
+import { WaypointDate } from "@/components/deadlines/WaypointDate";
+import { Button } from "@/components/ui/button";
+import { PASS_DAYS, PASS_PRICE_USD } from "@/lib/pricing";
 
-import Link from 'next/link';
-import { useSession } from 'next-auth/react';
-import posthog from 'posthog-js';
-import AnimatedProductDemo from '@/components/AnimatedProductDemo';
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "NovaPivots",
+  url: "https://www.novapivots.com",
+  description:
+    "NovaPivots turns a layoff into a clear route: every severance, COBRA, unemployment, equity and visa deadline worked out from your own paperwork, plus plain-language severance explanations and job-search help.",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  offers: [
+    { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free deadline plan and calculators" },
+    {
+      "@type": "Offer",
+      price: String(PASS_PRICE_USD),
+      priceCurrency: "USD",
+      description: `Transition Pass: one-time payment for ${PASS_DAYS} days of severance help, AI resume tools and offer negotiation; no subscription`,
+    },
+  ],
+  featureList: [
+    "Deadline plan for severance, COBRA, unemployment, equity and visas",
+    "Plain-language severance clause explanations",
+    "Financial runway and COBRA-vs-Marketplace calculators",
+    "AI resume tailoring and cover letters",
+    "Offer comparison and negotiation help",
+  ],
+};
+
+const SAMPLE_TRAIL = [
+  { iso: "2026-03-06", title: "File for unemployment", note: "Most states pay from the week you file", signal: true },
+  { iso: "2026-03-20", title: "Severance review period ends", note: "21 days, from your agreement", signal: true },
+  { iso: "2026-04-29", title: "Pick COBRA or a Marketplace plan", note: "60 days from coverage ending", signal: false },
+  { iso: "2026-05-28", title: "Last day to exercise options", note: "90-day window, check your grant", signal: false },
+];
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Tell us what happened",
+    body: "Answer a few questions or upload your severance agreement. We pull out the dates and terms for you.",
+  },
+  {
+    n: "02",
+    title: "See every date, in order",
+    body: "Severance, health coverage, unemployment, equity, visa. Each date shows how it was worked out and where the rule comes from.",
+  },
+  {
+    n: "03",
+    title: "Walk the route",
+    body: "A short plan for this week, the money math for the months ahead, and help for the job search when you're ready.",
+  },
+];
+
+const FEATURES = [
+  { icon: CalendarClock, title: "Your deadline plan", body: "Every date that can cost you money if you miss it, worked out from fixed rules, not guesses." },
+  { icon: ScrollText, title: "Severance, in plain language", body: "What each clause in your agreement means, and the questions to take to HR or a lawyer." },
+  { icon: HeartPulse, title: "Health coverage", body: "COBRA or a Marketplace plan: both deadlines, side by side, before either one passes." },
+  { icon: Wallet, title: "Your runway", body: "How long your savings, severance and unemployment last, month by month." },
+  { icon: FileText, title: "Resume and cover letters", body: "Tailor your resume to each role and draft cover letters, without starting from scratch." },
+  { icon: BriefcaseBusiness, title: "When an offer comes", body: "Compare offers on total value and plan how to ask for more." },
+];
+
+const FOR_YOU_IF = [
+  { icon: BriefcaseBusiness, label: "You were laid off from a tech or corporate job" },
+  { icon: ScrollText, label: "You have a severance agreement to read" },
+  { icon: TrendingUp, label: "You have stock options or RSUs" },
+  { icon: Plane, label: "You're on a work visa" },
+];
 
 export default function Home() {
-  const { status } = useSession();
-  const ctaHref = status === 'authenticated' ? '/onboarding' : '/login?mode=register';
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "NovaPivots",
-    "url": "https://www.novapivots.com",
-    "description": "NovaPivots is a career transition tool that generates a personalized action plan for people who have been laid off or are changing careers. It covers severance review, benefits transition, financial runway, job search tracking, and AI-powered resume tailoring.",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "offers": [
-      {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD",
-        "description": "Free plan with core features"
-      },
-      {
-        "@type": "Offer",
-        "price": "12",
-        "priceCurrency": "USD",
-        "description": "Pro plan — AI resume tailoring, cover letters, and unlimited applications"
-      },
-      {
-        "@type": "Offer",
-        "price": "29",
-        "priceCurrency": "USD",
-        "description": "Pro+ plan — Everything in Pro plus severance analysis, negotiation coaching, and priority support"
-      }
-    ],
-    "audience": {
-      "@type": "Audience",
-      "audienceType": "People navigating layoffs, career transitions, or job searches"
-    },
-    "featureList": [
-      "Personalized layoff action plan",
-      "Severance and legal review checklist",
-      "Benefits and COBRA transition guide",
-      "Financial runway calculator",
-      "AI-powered resume tailoring",
-      "Job application tracker",
-      "Prioritized task list"
-    ],
-    "creator": {
-      "@type": "Organization",
-      "name": "NovaPivots",
-      "url": "https://www.novapivots.com"
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
 
-      {/* Launch Banner */}
-      <div className="relative z-20 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white text-center py-2.5 px-4 text-sm font-medium">
-        <span className="inline-flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          Start free — upgrade anytime for AI-powered career tools
-          <Link href="/pricing" className="underline underline-offset-2 font-semibold hover:text-white/80 transition-colors">
-            See plans →
-          </Link>
-        </span>
-      </div>
-
-      {/* ─── HERO ─── */}
-      <section className="relative px-4 sm:px-6 pt-16 sm:pt-24 pb-20 sm:pb-32 overflow-hidden">
-        {/* Background blobs */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-10 left-10 w-[500px] h-[500px] bg-violet-100 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob" />
-          <div className="absolute top-40 right-10 w-[400px] h-[400px] bg-indigo-100 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob animation-delay-2000" />
-          <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000" />
-        </div>
-
-        <div className="relative z-10 max-w-5xl mx-auto text-center">
-          {/* Social proof chip */}
-          <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 rounded-full px-4 py-1.5 mb-8">
-            <div className="flex -space-x-2">
-              {['bg-violet-400', 'bg-indigo-400', 'bg-purple-400'].map((bg, i) => (
-                <div key={i} className={`w-6 h-6 rounded-full ${bg} border-2 border-white`} />
-              ))}
+      {/* ─── Hero ─── */}
+      <section className="relative overflow-hidden border-b border-border/60">
+        <TopoBackdrop />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="mb-5 font-mono text-xs uppercase tracking-[0.16em] text-signal-text">
+              The first 30 days after a layoff
+            </p>
+            <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl">
+              Laid off? Here&apos;s your route through the next 30 days.
+            </h1>
+            <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+              Severance, COBRA, unemployment, equity and visa dates, worked out from your own paperwork and put in
+              order, with the source for every one.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <TrackedLink href="/login?mode=register" location="hero">
+                  Build my plan, free <ArrowRight aria-hidden />
+                </TrackedLink>
+              </Button>
+              <Button asChild size="lg" variant="ghost">
+                <Link href="#how-it-works">See how it works</Link>
+              </Button>
             </div>
-            <span className="text-sm font-medium text-violet-700">72 people joined this week</span>
+            <p className="mt-5 font-mono text-xs text-muted-foreground">No credit card · About 5 minutes · Private by default</p>
           </div>
 
-          {/* Headline */}
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-6 tracking-tight">
-            Stop spiraling.
-            <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600">Start moving.</span>
-          </h1>
-
-          <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto mb-4 leading-relaxed">
-            Whether you were laid off yesterday or you&apos;re quietly planning your next move —
-            get a structured plan that covers <strong className="text-gray-800">money, deadlines, resumes, and next steps</strong> in under 5 minutes.
-          </p>
-
-          <p className="text-sm text-gray-400 mb-10 max-w-xl mx-auto">
-            Not generic career advice. A plan built around <em>your</em> severance, <em>your</em> runway, <em>your</em> timeline.
-          </p>
-
-          {/* CTA */}
-          <Link
-            href={ctaHref}
-            onClick={() => posthog.capture('cta_clicked', { location: 'hero' })}
-            className="group relative inline-flex items-center gap-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-10 sm:px-14 py-4 sm:py-5 rounded-2xl text-lg sm:text-xl font-bold shadow-2xl shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.03] transition-all duration-300"
-          >
-            Build my plan
-            <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </Link>
-
-          <p className="text-xs text-gray-400 mt-4 flex items-center justify-center gap-4">
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-              No credit card
-            </span>
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-              3-minute setup
-            </span>
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-              Free plan available
-            </span>
-          </p>
-
-          {/* Animated product demo */}
-          <div className="mt-14 sm:mt-20">
-            <AnimatedProductDemo />
-          </div>
-        </div>
-      </section>
-
-      {/* ─── PAIN POINTS ─── */}
-      <section className="px-4 sm:px-6 py-16 sm:py-20 bg-gray-950">
-        <div className="max-w-4xl mx-auto">
-          <p className="text-center text-sm font-semibold text-violet-400 uppercase tracking-wider mb-4">Sound familiar?</p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {[
-              "I got laid off and don't know what to do first",
-              "I'm not sure if my severance offer is fair",
-              "I have no idea how long my savings will last",
-              "I'm applying everywhere but getting nowhere",
-              "I need to tailor my resume but it takes hours",
-              "I'm overwhelmed and can't focus on what matters",
-            ].map((pain) => (
-              <div key={pain} className="flex items-start gap-3 bg-white/5 border border-white/10 rounded-xl px-5 py-4">
-                <span className="text-red-400 mt-0.5 text-lg shrink-0">&ldquo;</span>
-                <p className="text-white/80 text-sm leading-relaxed">{pain}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-center mt-8 text-white/60 text-sm">
-            NovaPivots replaces the chaos with a clear, step-by-step plan.
-          </p>
-        </div>
-      </section>
-
-      {/* ─── HOW IT WORKS ─── */}
-      <section className="px-4 sm:px-6 py-16 sm:py-28">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider mb-3">How it works</p>
-            <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
-              Your plan in 3 minutes
-            </h2>
-            <p className="text-lg text-gray-500">Not 3 hours. Not 3 days. Three minutes.</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                step: '1',
-                title: 'Tell us your situation',
-                description: 'Answer a few questions about your employment, severance, finances, and goals. Upload docs if you have them — our AI reads them for you.',
-                gradient: 'from-violet-500 to-purple-500',
-              },
-              {
-                step: '2',
-                title: 'Get your personalized plan',
-                description: 'We generate a prioritized action plan — deadlines first, then finances, then job search. Every task is specific to your situation.',
-                gradient: 'from-purple-500 to-indigo-500',
-              },
-              {
-                step: '3',
-                title: 'Execute with confidence',
-                description: 'Track applications, tailor resumes with AI, monitor your runway, and check off tasks as you go. Update anytime.',
-                gradient: 'from-indigo-500 to-blue-500',
-              }
-            ].map(({ step, title, description, gradient }) => (
-              <div key={step} className="group relative">
-                <div className="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl hover:shadow-violet-100 hover:-translate-y-1 transition-all duration-300 h-full">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white text-lg font-bold mb-5 shadow-lg`}>
-                    {step}
+          {/* Sample trail */}
+          <figure className="relative rounded-2xl border border-border bg-card p-5 shadow-raised sm:p-6">
+            <figcaption className="mb-5 flex items-center justify-between">
+              <span className="font-display text-base font-semibold text-foreground">Your route</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Example</span>
+            </figcaption>
+            <ol className="relative space-y-4">
+              <span aria-hidden="true" className="absolute bottom-5 left-5 top-5 border-l-2 border-dotted border-input" />
+              {SAMPLE_TRAIL.map((step) => (
+                <li key={step.title} className="relative flex items-center gap-4">
+                  <WaypointDate
+                    iso={step.iso}
+                    size="sm"
+                    tone={step.signal ? "signal" : "default"}
+                    className="relative z-10 ring-4 ring-card"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">{step.title}</p>
+                    <p className="text-xs text-muted-foreground">{step.note}</p>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">{title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              ))}
+            </ol>
+          </figure>
         </div>
       </section>
 
-      {/* ─── FEATURES ─── */}
-      <section className="px-4 sm:px-6 py-16 sm:py-20 bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider mb-3">Everything you need</p>
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-4">
-              One tool for the entire transition
-            </h2>
-            <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-              Stop juggling spreadsheets, notes apps, and browser tabs. Everything lives here.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[
-              { icon: '⚖️', title: 'Severance Review', desc: 'Know what to negotiate, what to sign, and what deadlines matter. AI reads your docs and flags what most people miss.', tag: 'AI-powered' },
-              { icon: '💰', title: 'Financial Runway', desc: 'See exactly how many months your savings last. Add unemployment benefits, cut subscriptions, and watch the runway extend.', tag: null },
-              { icon: '📄', title: 'AI Resume Studio', desc: 'Build, tailor, and download resumes. Paste a job description and get a matched version in seconds — not hours.', tag: 'AI-powered' },
-              { icon: '📊', title: 'Application Tracker', desc: 'Kanban board for your job search. Track every application from saved to offer. Never lose track of a follow-up.', tag: null },
-              { icon: '🎯', title: 'Smart Task List', desc: 'Prioritized by urgency — visa deadlines surface before LinkedIn updates. Tasks adapt based on your timeline phase.', tag: null },
-              { icon: '🧠', title: 'Career Coach', desc: 'AI-generated coaching insights based on your actual progress. Salary benchmarks, interview prep, and pivot recommendations.', tag: 'AI-powered' },
-            ].map(({ icon, title, desc, tag }) => (
-              <div key={title} className="group bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:shadow-violet-100 hover:-translate-y-0.5 transition-all duration-200">
-                <div className="flex items-start justify-between mb-3">
-                  <span className="text-2xl">{icon}</span>
-                  {tag && (
-                    <span className="text-[10px] font-semibold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full">{tag}</span>
-                  )}
-                </div>
-                <h3 className="font-bold text-gray-900 mb-2">{title}</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── FOUNDER STORY ─── */}
-      <section className="px-4 sm:px-6 py-16 sm:py-20">
-        <div className="max-w-3xl mx-auto">
-          <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-
-            <div className="relative z-10">
-              <p className="text-white/60 text-sm font-semibold uppercase tracking-wider mb-6">Why this exists</p>
-
-              <blockquote className="text-white text-xl sm:text-2xl leading-relaxed mb-6 font-light">
-                &ldquo;I was laid off as a Senior Software Engineer. The first week was a blur — severance docs I didn&apos;t understand, COBRA deadlines I almost missed, and a LinkedIn feed full of &lsquo;stay positive!&rsquo; advice that didn&apos;t help.
-              </blockquote>
-
-              <p className="text-white/90 text-lg leading-relaxed mb-6">
-                <strong className="text-white">What actually helped was structure.</strong> A list of what to do first, what could wait, and what I was about to miss. I built NovaPivots so nobody has to figure that out alone.&rdquo;
-              </p>
-
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white font-bold">M</div>
-                <div>
-                  <p className="text-white font-semibold text-sm">Mina</p>
-                  <p className="text-white/60 text-xs">Founder, NovaPivots</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── WHO IT'S FOR ─── */}
-      <section className="px-4 sm:px-6 py-16 sm:py-20">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider mb-3">Built for</p>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-10">
-            Anyone navigating a career change
+      {/* ─── Sound familiar ─── */}
+      <section className="bg-band text-band-foreground">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            The first week is a blur. The deadlines don&apos;t wait.
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { icon: '💼', label: 'Recently laid off', desc: 'Get organized from day one' },
-              { icon: '🔄', label: 'Career switchers', desc: 'Plan your pivot strategically' },
-              { icon: '🔍', label: 'Active job seekers', desc: 'Track and optimize your search' },
-              { icon: '🎓', label: 'New graduates', desc: 'Start your career with structure' },
-            ].map(({ icon, label, desc }) => (
-              <div key={label} className="bg-white border border-gray-200 rounded-2xl p-5 hover:border-violet-300 hover:shadow-md transition-all">
-                <span className="text-3xl mb-3 block">{icon}</span>
-                <h3 className="font-bold text-gray-900 text-sm mb-1">{label}</h3>
-                <p className="text-xs text-gray-500">{desc}</p>
+              "I don't know what to do first.",
+              "I don't understand half of my severance agreement.",
+              "When does my health insurance actually end?",
+              "How long will my savings last?",
+              "Do I lose my stock options?",
+              "What happens to my visa?",
+            ].map((q) => (
+              <li key={q} className="rounded-xl border border-band-foreground/15 bg-band-foreground/5 px-5 py-4 text-[15px] leading-relaxed">
+                &ldquo;{q}&rdquo;
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ─── How it works ─── */}
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal-text">How it works</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          From a pile of paperwork to a route you can follow
+        </h2>
+        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+          <span aria-hidden="true" className="absolute left-6 right-6 top-6 hidden border-t-2 border-dotted border-input md:block" />
+          {STEPS.map((step, i) => (
+            <li key={step.n} className="relative">
+              <span
+                className={`relative z-10 flex size-12 items-center justify-center rounded-full font-mono text-sm font-medium ring-8 ring-background ${
+                  i === STEPS.length - 1 ? "bg-signal text-signal-foreground" : "bg-primary text-primary-foreground"
+                }`}
+              >
+                {step.n}
+              </span>
+              <h3 className="mt-5 font-display text-lg font-semibold text-foreground">{step.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ─── What you get ─── */}
+      <section className="border-y border-border/60 bg-muted/50">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Everything that matters, nothing that doesn&apos;t
+          </h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-xl border border-border bg-card p-6">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-display text-base font-semibold text-foreground">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── PRICING ─── */}
-      <section id="pricing" className="px-4 sm:px-6 py-16 sm:py-24">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider mb-3">Pricing</p>
-            <h2 className="text-3xl sm:text-5xl font-black text-gray-900 mb-4">
-              Simple plans, no surprises
-            </h2>
-            <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-              Start free. Upgrade when you need AI-powered tools to accelerate your search.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 items-start">
-            {/* Free */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-7 hover:shadow-lg transition-shadow">
-              <h3 className="text-lg font-bold text-gray-900 mb-1">Free</h3>
-              <p className="text-sm text-gray-500 mb-5">Get organized and start your plan</p>
-              <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-4xl font-black text-gray-900">$0</span>
-                <span className="text-gray-400 text-sm">/month</span>
-              </div>
-              <Link
-                href={ctaHref}
-                className="block w-full text-center py-2.5 rounded-xl border-2 border-gray-200 text-sm font-semibold text-gray-700 hover:border-violet-300 hover:text-violet-700 transition-colors mb-6"
-              >
-                Get started
-              </Link>
-              <ul className="space-y-3 text-sm text-gray-600">
-                {[
-                  'Personalized action plan',
-                  'Financial runway calculator',
-                  'Up to 10 job applications',
-                  '1 resume upload',
-                  'Task tracker',
-                  'Dark mode',
-                ].map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Pro — highlighted */}
-            <div className="rounded-2xl border-2 border-violet-500 bg-white p-7 shadow-xl shadow-violet-100 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                Most popular
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">Pro</h3>
-              <p className="text-sm text-gray-500 mb-5">AI-powered tools to land interviews faster</p>
-              <div className="flex items-baseline gap-1 mb-2">
-                <span className="text-4xl font-black text-gray-900">$12</span>
-                <span className="text-gray-400 text-sm">/month</span>
-              </div>
-              <p className="text-xs text-violet-600 font-medium mb-6">7-day free trial included</p>
-              <Link
-                href="/pricing"
-                onClick={() => posthog.capture('pricing_cta_clicked', { tier: 'pro' })}
-                className="block w-full text-center py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold shadow-lg shadow-violet-500/20 hover:shadow-violet-500/40 transition-all mb-6"
-              >
-                Start free trial
-              </Link>
-              <ul className="space-y-3 text-sm text-gray-600">
-                {[
-                  'Everything in Free',
-                  'AI resume tailoring (unlimited)',
-                  'AI cover letter generation',
-                  'AI job match suggestions',
-                  'Unlimited applications',
-                  'Unlimited resumes',
-                  'Interview feedback tracker',
-                  'Skill gap analysis',
-                ].map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Pro+ */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-7 hover:shadow-lg transition-shadow">
-              <h3 className="text-lg font-bold text-gray-900 mb-1">Pro+</h3>
-              <p className="text-sm text-gray-500 mb-5">Full coaching suite for high-stakes transitions</p>
-              <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-4xl font-black text-gray-900">$29</span>
-                <span className="text-gray-400 text-sm">/month</span>
-              </div>
-              <Link
-                href="/pricing"
-                onClick={() => posthog.capture('pricing_cta_clicked', { tier: 'pro_plus' })}
-                className="block w-full text-center py-2.5 rounded-xl border-2 border-violet-500 text-sm font-semibold text-violet-700 hover:bg-violet-50 transition-colors mb-6"
-              >
-                Get Pro+
-              </Link>
-              <ul className="space-y-3 text-sm text-gray-600">
-                {[
-                  'Everything in Pro',
-                  'AI severance analysis',
-                  'Offer negotiation coaching',
-                  'Negotiation email templates',
-                  'Salary benchmarking',
-                  'Priority support',
-                ].map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <svg className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+      {/* ─── Founder ─── */}
+      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24">
+        <figure>
+          <blockquote className="font-display text-2xl font-medium leading-snug tracking-tight text-foreground sm:text-[28px]">
+            &ldquo;I was laid off as a senior software engineer. The first week was severance documents I didn&apos;t
+            understand and COBRA deadlines I almost missed. What helped was structure: what to do first, what could
+            wait, and what I was about to miss. I built NovaPivots so nobody has to work that out alone.&rdquo;
+          </blockquote>
+          <figcaption className="mt-6 flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-full bg-secondary font-display font-semibold text-secondary-foreground">
+              M
+            </span>
+            <span>
+              <span className="block text-sm font-medium text-foreground">Mina</span>
+              <span className="block text-xs text-muted-foreground">Founder, NovaPivots</span>
+            </span>
+          </figcaption>
+        </figure>
       </section>
 
-      {/* ─── FINAL CTA ─── */}
-      <section className="px-4 sm:px-6 py-20 sm:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-white to-indigo-50 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl mx-auto text-center">
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 mb-6 leading-tight">
-            The hardest part is
-            <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-indigo-600">knowing where to start</span>
+      {/* ─── For you if ─── */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">NovaPivots is for you if</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {FOR_YOU_IF.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-sm text-foreground">
+              <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ─── Pricing ─── */}
+      <section id="pricing" className="scroll-mt-20 border-t border-border/60 px-4 py-20 sm:px-6 sm:py-24">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal-text">Pricing</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Pay once, for the weeks that matter
           </h2>
-          <p className="text-xl text-gray-500 mb-10 max-w-xl mx-auto">
-            We&apos;ll figure that out for you. Private and built around your actual situation.
-          </p>
-
-          <Link
-            href={ctaHref}
-            onClick={() => posthog.capture('cta_clicked', { location: 'bottom' })}
-            className="group relative inline-flex items-center gap-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-10 sm:px-14 py-5 sm:py-6 rounded-2xl text-xl sm:text-2xl font-bold shadow-2xl shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.03] transition-all duration-300"
-          >
-            Start my plan
-            <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </Link>
-
-          <p className="text-sm text-gray-400 mt-6">
-            Free plan available · No credit card required · Your data stays private
+          <p className="mt-4 text-lg text-muted-foreground">
+            Your deadline plan is free. The Transition Pass is a one-time payment, never a subscription.
           </p>
         </div>
+        <PricingPlans source="landing" />
       </section>
 
-      {/* Footer */}
-      <footer className="px-6 py-10 border-t border-gray-200">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-          <p>© 2025 NovaPivots. A tool to help you navigate what comes next.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/contact" className="hover:text-gray-600 transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-gray-600 transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-gray-600 transition-colors">Terms</Link>
+      {/* ─── Final CTA ─── */}
+      <section className="relative overflow-hidden bg-band text-band-foreground">
+        <TopoBackdrop className="text-band-foreground" />
+        <div className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-24">
+          <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
+            Start with the first date that matters.
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-band-foreground/80">
+            Five minutes now saves you from the deadline you didn&apos;t know about.
+          </p>
+          <Button asChild size="lg" className="mt-8 bg-signal text-signal-foreground hover:bg-signal/90">
+            <TrackedLink href="/login?mode=register" location="bottom">
+              Build my plan, free <ArrowRight aria-hidden />
+            </TrackedLink>
+          </Button>
+        </div>
+      </section>
+
+      {/* ─── Footer ─── */}
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="space-y-2">
+            <LogoLockup size={24} />
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+              NovaPivots gives general information, not legal or financial advice. © {new Date().getFullYear()} NovaPivots.
+            </p>
           </div>
+          <nav aria-label="Footer" className="flex gap-6 text-sm text-muted-foreground">
+            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <Link href="/contact" className="hover:text-foreground">Contact</Link>
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          </nav>
         </div>
       </footer>
-
-      <style jsx>{`
-        @keyframes blob {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-        }
-        .animate-blob { animation: blob 7s infinite; }
-        .animation-delay-2000 { animation-delay: 2s; }
-        .animation-delay-4000 { animation-delay: 4s; }
-      `}</style>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { backendFetch } from "@/lib/backendClient";
+import { isAuthorizedCron } from "@/lib/cronAuth";
 import { sendRunwayReminderEmail, sendJobMatchEmail } from "@/lib/emails";
 
 /**
@@ -11,9 +12,8 @@ import { sendRunwayReminderEmail, sendJobMatchEmail } from "@/lib/emails";
  * Protected by CRON_SECRET.
  */
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail closed: reject when CRON_SECRET is unset or doesn't match.
+  if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

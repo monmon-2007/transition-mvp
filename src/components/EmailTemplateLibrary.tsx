@@ -47,7 +47,7 @@ export default function EmailTemplateLibrary({
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-violet-500" />
+            <Mail className="w-4 h-4 text-primary" />
             <h2 className="font-bold text-gray-900">Email Templates</h2>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -60,7 +60,7 @@ export default function EmailTemplateLibrary({
           <button
             onClick={() => setActiveCategory(null)}
             className={`text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-              !activeCategory ? "bg-violet-100 text-violet-700" : "text-gray-500 hover:bg-gray-100"
+              !activeCategory ? "bg-secondary text-primary" : "text-gray-500 hover:bg-gray-100"
             }`}
           >
             All
@@ -70,7 +70,7 @@ export default function EmailTemplateLibrary({
               key={cat}
               onClick={() => setActiveCategory(cat)}
               className={`text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                activeCategory === cat ? "bg-violet-100 text-violet-700" : "text-gray-500 hover:bg-gray-100"
+                activeCategory === cat ? "bg-secondary text-primary" : "text-gray-500 hover:bg-gray-100"
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}
@@ -84,7 +84,7 @@ export default function EmailTemplateLibrary({
             <div className="p-6">
               <button
                 onClick={() => setSelectedTemplate(null)}
-                className="text-xs text-violet-600 hover:text-violet-700 font-medium mb-4"
+                className="text-xs text-primary hover:text-primary font-medium mb-4"
               >
                 ← Back to templates
               </button>
@@ -96,7 +96,7 @@ export default function EmailTemplateLibrary({
               )}
               <textarea
                 defaultValue={interpolateTemplate(selectedTemplate.body, context)}
-                className="w-full text-sm text-gray-700 font-mono leading-relaxed border border-gray-200 rounded-lg p-4 resize-none focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full text-sm text-gray-700 font-mono leading-relaxed border border-gray-200 rounded-lg p-4 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
                 style={{ minHeight: 300 }}
                 spellCheck
               />
@@ -106,7 +106,7 @@ export default function EmailTemplateLibrary({
                     const textarea = document.querySelector("textarea");
                     if (textarea) handleCopy(textarea.value);
                   }}
-                  className="flex items-center gap-1.5 text-sm font-medium bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? "Copied!" : "Copy to clipboard"}
@@ -119,7 +119,7 @@ export default function EmailTemplateLibrary({
                 <button
                   key={template.id}
                   onClick={() => setSelectedTemplate(template)}
-                  className="w-full text-left bg-white border border-gray-200 rounded-xl px-4 py-3 hover:border-violet-300 hover:bg-violet-50/30 transition-colors"
+                  className="w-full text-left bg-white border border-gray-200 rounded-xl px-4 py-3 hover:border-primary/40 hover:bg-secondary/30 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div>

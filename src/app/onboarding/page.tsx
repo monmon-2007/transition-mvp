@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { fetchLayoffIntake } from "@/lib/api/layoffIntake";
 import { Shield, Calculator, Search, Compass, ArrowRight, Loader2, Rocket } from "lucide-react";
-import SocialProofBanner from "@/components/SocialProofBanner";
 
 const CONCERNS = [
   {
@@ -14,10 +13,10 @@ const CONCERNS = [
     desc: "Upload your severance letter and get an instant breakdown of what you're being offered, key deadlines, and what's negotiable.",
     icon: Shield,
     href: "/onboarding/quick-start/severance",
-    gradient: "from-violet-500 to-indigo-600",
-    bgGradient: "from-violet-50 to-indigo-50",
-    iconBg: "bg-violet-100 text-violet-600 group-hover:bg-violet-600 group-hover:text-white",
-    ring: "ring-violet-200",
+    gradient: "from-primary to-primary",
+    bgGradient: "from-secondary to-secondary",
+    iconBg: "bg-secondary text-primary group-hover:bg-primary/90 group-hover:text-primary-foreground",
+    ring: "ring-ring/30",
   },
   {
     id: "finances" as const,
@@ -36,10 +35,10 @@ const CONCERNS = [
     desc: "Get the full toolkit: severance review, financial planning, legal rights, emotional support, and job search — all in one place.",
     icon: Search,
     href: "/onboarding/quick-start/job-search",
-    gradient: "from-blue-500 to-cyan-600",
-    bgGradient: "from-blue-50 to-cyan-50",
-    iconBg: "bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
-    ring: "ring-blue-200",
+    gradient: "from-primary to-cyan-600",
+    bgGradient: "from-secondary to-cyan-50",
+    iconBg: "bg-secondary text-primary group-hover:bg-primary/90 group-hover:text-primary-foreground",
+    ring: "ring-ring/30",
   },
   {
     id: "general-search" as const,
@@ -87,7 +86,7 @@ export default function Onboarding() {
       try {
         const intake = await fetchLayoffIntake();
         if (intake && (intake.status === "completed" || intake.status === "quick-start")) {
-          router.replace("/onboarding/layoff/dashboard");
+          router.replace("/app");
           return;
         }
       } catch {
@@ -101,18 +100,18 @@ export default function Onboarding() {
 
   if (checking && sessionStatus === "authenticated") {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-violet-400" />
+      <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-secondary/30 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30 flex items-center justify-center px-4 py-12">
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-secondary/30 flex items-center justify-center px-4 py-12">
       <div className="max-w-2xl w-full">
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-2xl mb-5 shadow-lg shadow-violet-200/50">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-5 shadow-lg shadow-primary/10">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -150,7 +149,6 @@ export default function Onboarding() {
 
         {/* Social proof */}
         <div className="mt-8">
-          <SocialProofBanner />
         </div>
 
         {/* Full intake option */}
@@ -158,7 +156,7 @@ export default function Onboarding() {
           <p className="text-sm text-gray-400 mb-2">Want to give us the full picture up front?</p>
           <a
             href="/onboarding/layoff"
-            className="inline-flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary font-medium transition-colors"
           >
             Complete the detailed intake form
             <ArrowRight className="w-3.5 h-3.5" />

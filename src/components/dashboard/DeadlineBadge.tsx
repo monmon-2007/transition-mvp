@@ -1,4 +1,4 @@
-import { daysUntil } from "@/app/onboarding/layoff/shared/utils";
+import { daysUntil } from "@/lib/dashboard/utils";
 import { AlertTriangle, Clock } from "lucide-react";
 
 export function DeadlineBadge({ deadline }: { deadline: string | undefined }) {

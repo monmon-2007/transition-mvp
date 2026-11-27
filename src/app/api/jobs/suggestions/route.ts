@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
 import { checkFeatureAccess } from "@/lib/checkSubscription";
 import { computeJDMatch } from "@/lib/jdMatch";
+import { resumeContentToPlainText } from "@/lib/resumeText";
 import { scrapeJobs } from "ts-jobspy";
 
 /* ─────────────────────────────────────────
@@ -285,7 +286,7 @@ export async function GET(req: NextRequest) {
 
     // Score each job against user's resume using FULL job descriptions
     const resumeText =
-      resumes.find((r: any) => r.content)?.content ||
+      resumeContentToPlainText(resumes.find((r: any) => r.content)?.content) ||
       `${jobTitle} ${intake?.employer || ""} ${location}`;
 
     const scored: JobSuggestion[] = salaryFiltered.map((job) => {

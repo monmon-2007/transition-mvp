@@ -15,6 +15,7 @@ import {
   type DocumentAnalysisResponse,
   type ExtractedLayoffData,
 } from "@/lib/api/documentAnalysis";
+import { userScopedKey } from "@/lib/userStorage";
 
 // Structured data model for the intake workflow
 type YesNoUnsure = "yes" | "no" | "unsure";
@@ -175,7 +176,7 @@ function CurrencyInput({
           setDisplay(formatForDisplay(display));
         }}
         placeholder={placeholder ?? "0"}
-        className="w-full pl-7 pr-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+        className="w-full pl-7 pr-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
       />
     </div>
   );
@@ -193,7 +194,13 @@ export default function LayoffOnboarding() {
   const [data, setData] = useState<Partial<LayoffIntakeData>>({ uploadedFiles: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Set when the saved intake could not be loaded. While set, the form is not
+  // shown and nothing is auto-saved, so a failed load can never overwrite data.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const userId = ((session?.user as any)?.id as string | undefined) ?? null;
+  const storageKey = userScopedKey(STORAGE_KEY, userId);
   const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const loadedStatusRef = useRef<string | null>(null);
   const initialLoadDoneRef = useRef(false);
@@ -220,6 +227,8 @@ export default function LayoffOnboarding() {
       try {
         setIsLoading(true);
         setError(null);
+        setLoadFailed(false);
+        initialLoadDoneRef.current = false;
 
         // Try to fetch from backend first
         // User identity is validated server-side via NextAuth session
@@ -228,7 +237,7 @@ export default function LayoffOnboarding() {
         if (backendData) {
           // Backend data exists with status completed - redirect to dashboard
           if (backendData.status === "completed") {
-            router.push("/onboarding/layoff/summary");
+            router.push("/app/summary");
             return;
           }
 
@@ -238,8 +247,8 @@ export default function LayoffOnboarding() {
           setData(intakeData);
           setFileMeta(intakeData.uploadedFiles || []);
         } else {
-          // No backend data - check localStorage for existing draft
-          const raw = localStorage.getItem(STORAGE_KEY);
+          // Genuinely no backend data - check this user's localStorage draft
+          const raw = storageKey ? localStorage.getItem(storageKey) : null;
           if (raw) {
             const parsed = JSON.parse(raw) as LayoffIntakeData;
             setData(parsed);
@@ -248,29 +257,22 @@ export default function LayoffOnboarding() {
         }
       } catch (err: any) {
         console.error("Error loading intake");
-        setError(err.message || "Failed to load your saved progress. Please try again.");
-
-        // Fallback to localStorage on error
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw) as LayoffIntakeData;
-            setData(parsed);
-            setFileMeta(parsed.uploadedFiles || []);
-          }
-        } catch {}
+        // Do NOT fall back to the local draft: the backend may hold a newer or
+        // completed intake, and autosaving the draft would overwrite it.
+        setError("We couldn't load your saved progress. Your data is safe — please try again.");
+        setLoadFailed(true);
       } finally {
         setIsLoading(false);
       }
     }
 
     loadIntake();
-  }, [session, sessionStatus, router]);
+  }, [userId, storageKey, sessionStatus, router, loadAttempt]);
 
   // Autosave on data changes (localStorage + debounced backend draft)
   useEffect(() => {
     // Don't autosave until initial data has loaded — prevents overwriting existing data with empty state
-    if (isLoading) return;
+    if (isLoading || loadFailed) return;
     if (!initialLoadDoneRef.current) {
       initialLoadDoneRef.current = true;
       // Skip the first autosave after load — the data hasn't actually changed yet
@@ -331,7 +333,7 @@ export default function LayoffOnboarding() {
 
     // Always save to localStorage (instant fallback)
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      if (storageKey) localStorage.setItem(storageKey, JSON.stringify(toSave));
     } catch {}
 
     // Debounced backend draft save (only if authenticated)
@@ -352,7 +354,7 @@ export default function LayoffOnboarding() {
         }
       }, 2000); // Debounce: save 2 seconds after last change
     }
-  }, [data, fileMeta, sessionStatus, isLoading]);
+  }, [data, fileMeta, sessionStatus, isLoading, loadFailed, storageKey]);
 
   // Cleanup draft save timeout on unmount
   useEffect(() => {
@@ -594,7 +596,7 @@ export default function LayoffOnboarding() {
 
     // Save to localStorage as backup
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(final));
+      if (storageKey) localStorage.setItem(storageKey, JSON.stringify(final));
     } catch {}
 
     // Save to backend
@@ -611,7 +613,7 @@ export default function LayoffOnboarding() {
       });
 
       // After completing intake, go to situation summary first
-      router.push("/onboarding/layoff/summary");
+      router.push("/app/summary");
     } catch (err: any) {
       console.error("Error saving intake");
       setError(err.message || "Failed to save your information. Please try again.");
@@ -648,17 +650,34 @@ export default function LayoffOnboarding() {
   // Show loading state while fetching data
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-secondary to-secondary flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto mb-4"></div>
           <p className="text-gray-600 text-lg">Loading your information...</p>
         </div>
       </div>
     );
   }
 
+  if (loadFailed) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-secondary to-secondary flex items-center justify-center px-4">
+        <div role="alert" className="text-center max-w-md">
+          <p className="text-gray-800 text-lg mb-4">{error}</p>
+          <button
+            type="button"
+            onClick={() => setLoadAttempt((n) => n + 1)}
+            className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-secondary to-secondary">
       <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         {/* Error notification */}
         {error && (
@@ -682,7 +701,7 @@ export default function LayoffOnboarding() {
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl mb-4 shadow-lg">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4 shadow-lg">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
@@ -703,7 +722,7 @@ export default function LayoffOnboarding() {
           </div>
           <div className="relative h-2 bg-slate-200 rounded-full overflow-hidden">
             <div 
-              className="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-500 ease-out rounded-full"
+              className="absolute top-0 left-0 h-full bg-primary transition-all duration-500 ease-out rounded-full"
               style={{ width: `${(step / 7) * 100}%` }}
             />
           </div>
@@ -715,9 +734,9 @@ export default function LayoffOnboarding() {
                 key={s}
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 ${
                   s < step
-                    ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md"
+                    ? "bg-primary text-primary-foreground shadow-md"
                     : s === step
-                    ? "bg-white border-2 border-blue-500 text-blue-600 shadow-md"
+                    ? "bg-white border-2 border-primary text-primary shadow-md"
                     : "bg-slate-200 text-slate-400"
                 }`}
               >
@@ -752,8 +771,8 @@ export default function LayoffOnboarding() {
                   onDrop={handleDrop}
                   className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
                     isDragging
-                      ? "border-blue-400 bg-blue-50"
-                      : "border-slate-300 hover:border-blue-400 hover:bg-slate-50"
+                      ? "border-primary bg-secondary"
+                      : "border-slate-300 hover:border-primary/40 hover:bg-slate-50"
                   }`}
                 >
                   <input
@@ -766,15 +785,15 @@ export default function LayoffOnboarding() {
                   />
                   
                   <div className="flex flex-col items-center">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center mb-4">
-                      <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-16 h-16 bg-secondary rounded-2xl flex items-center justify-center mb-4">
+                      <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                       </svg>
                     </div>
                     
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="mb-2 px-6 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg"
+                      className="mb-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg"
                     >
                       Choose Files
                     </button>
@@ -810,7 +829,7 @@ export default function LayoffOnboarding() {
                           placeholder="Label (e.g., Severance Letter)"
                           value={m.label ?? ""}
                           onChange={(e) => setFileLabel(i, e.target.value || null)}
-                          className="flex-shrink-0 w-48 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="flex-shrink-0 w-48 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                         />
 
                         <button
@@ -832,7 +851,7 @@ export default function LayoffOnboarding() {
                     <button
                       onClick={handleAnalyze}
                       disabled={isAnalyzing}
-                      className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md hover:shadow-lg"
+                      className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md hover:shadow-lg"
                     >
                       {isAnalyzing ? (
                         <span className="flex items-center justify-center gap-2">
@@ -854,17 +873,17 @@ export default function LayoffOnboarding() {
 
                 {/* Analysis Loading State */}
                 {isAnalyzing && (
-                  <div className="mt-4 p-6 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="mt-4 p-6 bg-secondary border border-border rounded-lg">
                     <div className="flex items-start gap-4">
                       <div className="flex-shrink-0">
-                        <svg className="animate-spin h-6 w-6 text-blue-600" viewBox="0 0 24 24">
+                        <svg className="animate-spin h-6 w-6 text-primary" viewBox="0 0 24 24">
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-medium text-blue-900 mb-1">Analyzing your documents...</h4>
-                        <p className="text-sm text-blue-700">Reading your files and extracting key layoff details. This may take 10-30 seconds.</p>
+                        <h4 className="font-medium text-secondary-foreground mb-1">Analyzing your documents...</h4>
+                        <p className="text-sm text-primary">Reading your files and extracting key layoff details. This may take 10-30 seconds.</p>
                       </div>
                     </div>
                   </div>
@@ -986,7 +1005,7 @@ export default function LayoffOnboarding() {
                       value={data.employer ?? ""}
                       onChange={(e) => update("employer", e.target.value || null)}
                       placeholder="e.g., Acme Corp"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -999,7 +1018,7 @@ export default function LayoffOnboarding() {
                       value={data.jobTitle ?? ""}
                       onChange={(e) => update("jobTitle", e.target.value || null)}
                       placeholder="e.g., Software Engineer"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1010,7 +1029,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.employmentType as EmploymentType) ?? "unsure"}
                       onChange={(e) => update("employmentType", e.target.value as EmploymentType)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Prefer not to say</option>
                       <option value="full-time">Full-time</option>
@@ -1029,7 +1048,7 @@ export default function LayoffOnboarding() {
                       value={data.location ?? ""}
                       onChange={(e) => update("location", e.target.value || null)}
                       placeholder="e.g., California or United Kingdom"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1041,7 +1060,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.lastWorkingDay ?? ""}
                       onChange={(e) => update("lastWorkingDay", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1053,7 +1072,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.terminationDate ?? ""}
                       onChange={(e) => update("terminationDate", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1064,7 +1083,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.separationType as string) ?? ""}
                       onChange={(e) => update("separationType", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="">Not sure / Not stated</option>
                       <option value="layoff">Layoff / Reduction in Force</option>
@@ -1082,7 +1101,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.rehireEligible as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("rehireEligible", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not stated / Unknown</option>
                       <option value="yes">Yes</option>
@@ -1111,7 +1130,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.severanceOffered as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("severanceOffered", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1126,7 +1145,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.severancePaymentType as any) ?? "unsure"}
                       onChange={(e) => update("severancePaymentType", e.target.value as any)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="lump-sum">Lump sum</option>
@@ -1149,7 +1168,7 @@ export default function LayoffOnboarding() {
                           })
                         }
                         placeholder="Duration"
-                        className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                       />
                       <select
                         value={(data.severanceDuration?.unit as any) ?? "weeks"}
@@ -1159,7 +1178,7 @@ export default function LayoffOnboarding() {
                             unit: e.target.value as any,
                           })
                         }
-                        className="w-32 px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                        className="w-32 px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                       >
                         <option value="weeks">Weeks</option>
                         <option value="months">Months</option>
@@ -1174,7 +1193,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.finalPaycheckReceived as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("finalPaycheckReceived", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1189,7 +1208,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.ptoPayoutExpected as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("ptoPayoutExpected", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1216,7 +1235,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.severanceSignDeadline ?? ""}
                       onChange={(e) => update("severanceSignDeadline", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1227,7 +1246,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.releaseRequired as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("releaseRequired", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure / Not stated</option>
                       <option value="yes">Yes — must sign a release</option>
@@ -1242,7 +1261,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.bonusOwed as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("bonusOwed", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1257,7 +1276,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.commissionOwed as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("commissionOwed", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1272,7 +1291,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.proRatedBonus as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("proRatedBonus", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1298,7 +1317,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.hasEmergencyFund as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("hasEmergencyFund", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Prefer not to say</option>
                       <option value="yes">Yes</option>
@@ -1340,7 +1359,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.healthActive as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("healthActive", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes</option>
@@ -1356,7 +1375,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.healthEndDate ?? ""}
                       onChange={(e) => update("healthEndDate", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1367,7 +1386,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.hsaFsa as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("hsaFsa", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="yes">Yes</option>
@@ -1382,7 +1401,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.commuterBenefits as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("commuterBenefits", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="yes">Yes</option>
@@ -1397,7 +1416,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.cobraMentioned as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("cobraMentioned", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="yes">Yes</option>
@@ -1414,19 +1433,19 @@ export default function LayoffOnboarding() {
                       value={data.cobraContributionDetails ?? ""}
                       onChange={(e) => update("cobraContributionDetails", e.target.value || null)}
                       placeholder="e.g., company covers 3 months at $2,343/mo"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
                 </div>
 
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                <div className="p-4 bg-secondary border border-border rounded-xl">
                   <div className="flex gap-3">
-                    <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                     </svg>
-                    <div className="text-sm text-blue-900">
+                    <div className="text-sm text-secondary-foreground">
                       <p className="font-medium mb-1">COBRA Information</p>
-                      <p className="text-blue-800">If your health insurance ends, you may be eligible for COBRA continuation coverage. We'll help you navigate these options.</p>
+                      <p className="text-secondary-foreground">If your health insurance ends, you may be eligible for COBRA continuation coverage. We'll help you navigate these options.</p>
                     </div>
                   </div>
                 </div>
@@ -1451,7 +1470,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.equityType as any) ?? "unsure"}
                       onChange={(e) => update("equityType", e.target.value as any)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="rsu">RSUs (Restricted Stock Units)</option>
@@ -1467,7 +1486,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.unvestedEquity as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("unvestedEquity", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="yes">Yes</option>
@@ -1483,7 +1502,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.lastVestingDate ?? ""}
                       onChange={(e) => update("lastVestingDate", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1495,7 +1514,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.exerciseDeadline ?? ""}
                       onChange={(e) => update("exerciseDeadline", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
                 </div>
@@ -1532,7 +1551,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.tiedToVisa as any) ?? "no"}
                       onChange={(e) => update("tiedToVisa", e.target.value as any)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="no">No</option>
                       <option value="yes">Yes</option>
@@ -1550,7 +1569,7 @@ export default function LayoffOnboarding() {
                           value={data.visaType ?? ""}
                           onChange={(e) => update("visaType", e.target.value || null)}
                           placeholder="e.g., H-1B, L-1, O-1"
-                          className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                          className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                         />
                       </div>
 
@@ -1563,7 +1582,7 @@ export default function LayoffOnboarding() {
                           onChange={(e) => update("visaDeadlines", e.target.value || null)}
                           placeholder="Describe any important dates or grace periods you're aware of..."
                           rows={3}
-                          className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow resize-none"
+                          className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow resize-none"
                         />
                       </div>
 
@@ -1602,7 +1621,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.activelyLooking as any) ?? "unsure"}
                       onChange={(e) => update("activelyLooking", e.target.value as any)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure yet</option>
                       <option value="yes">Yes, actively searching</option>
@@ -1617,7 +1636,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.desiredUrgency as any) ?? "normal"}
                       onChange={(e) => update("desiredUrgency", e.target.value as any)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="asap">Need help ASAP</option>
                       <option value="normal">Normal timeline</option>
@@ -1634,7 +1653,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.nonCompete as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("nonCompete", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure / Not mentioned</option>
                       <option value="yes">Yes</option>
@@ -1651,7 +1670,7 @@ export default function LayoffOnboarding() {
                       value={data.nonCompeteDuration ?? ""}
                       onChange={(e) => update("nonCompeteDuration", e.target.value || null)}
                       placeholder="e.g., 6 months, 1 year"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1662,7 +1681,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.nonSolicit as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("nonSolicit", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure / Not mentioned</option>
                       <option value="yes">Yes</option>
@@ -1678,7 +1697,7 @@ export default function LayoffOnboarding() {
                       type="date"
                       value={data.returnEquipmentDeadline ?? ""}
                       onChange={(e) => update("returnEquipmentDeadline", e.target.value || null)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1689,7 +1708,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.outplacementProvided as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("outplacementProvided", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure</option>
                       <option value="yes">Yes</option>
@@ -1706,7 +1725,7 @@ export default function LayoffOnboarding() {
                       value={data.outplacementDetails ?? ""}
                       onChange={(e) => update("outplacementDetails", e.target.value || null)}
                       placeholder="e.g., Randstad-RiseSmart — 3 months"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
 
@@ -1717,7 +1736,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.nonDisparagement as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("nonDisparagement", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure / Not mentioned</option>
                       <option value="yes">Yes</option>
@@ -1732,7 +1751,7 @@ export default function LayoffOnboarding() {
                     <select
                       value={(data.confidentialityObligation as YesNoUnsure) ?? "unsure"}
                       onChange={(e) => update("confidentialityObligation", e.target.value as YesNoUnsure)}
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow bg-white"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow bg-white"
                     >
                       <option value="unsure">Not sure / Not mentioned</option>
                       <option value="yes">Yes</option>
@@ -1749,7 +1768,7 @@ export default function LayoffOnboarding() {
                       value={data.governingLaw ?? ""}
                       onChange={(e) => update("governingLaw", e.target.value || null)}
                       placeholder="e.g., New York, California"
-                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                      className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
                 </div>
@@ -1763,7 +1782,7 @@ export default function LayoffOnboarding() {
                     onChange={(e) => update("freeText", e.target.value || null)}
                     placeholder="Share any concerns, questions, or additional context that might be helpful..."
                     rows={6}
-                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow resize-none"
+                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow resize-none"
                   />
                 </div>
 
@@ -1812,7 +1831,7 @@ export default function LayoffOnboarding() {
               {step < 7 ? (
                 <button
                   onClick={next}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg"
                 >
                   Continue
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

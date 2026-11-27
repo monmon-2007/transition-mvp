@@ -140,14 +140,14 @@ function FinancialRunwayCard({
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSave()}
                 placeholder="5,000"
-                className="w-full pl-8 pr-4 py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-8 pr-4 py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                 autoFocus
               />
             </div>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-60"
+              className="px-5 py-3 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium rounded-lg transition-colors disabled:opacity-60"
             >
               {saving ? "Saving\u2026" : "Calculate"}
             </button>
@@ -240,7 +240,7 @@ function FinancialRunwayCard({
         <div>
           <p className="text-sm text-gray-500 mb-4">
             No severance data found to calculate a runway. If you received a package, add the details in your{" "}
-            <a href="/onboarding/layoff/summary" className="text-blue-600 hover:underline">situation summary</a>.
+            <a href="/app/summary" className="text-primary hover:underline">situation summary</a>.
           </p>
         </div>
       )}

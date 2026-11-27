@@ -16,13 +16,13 @@ const CATEGORY_CONFIG = {
     labelColor: "text-red-600",
   },
   important: {
-    bg: "bg-gradient-to-r from-violet-50 to-indigo-50",
-    border: "border-violet-200",
-    iconBg: "bg-violet-100",
-    iconColor: "text-violet-600",
+    bg: "bg-secondary",
+    border: "border-border",
+    iconBg: "bg-secondary",
+    iconColor: "text-primary",
     icon: Target,
     label: "Today's Focus",
-    labelColor: "text-violet-600",
+    labelColor: "text-primary",
   },
   growth: {
     bg: "bg-gradient-to-r from-emerald-50 to-teal-50",
@@ -56,7 +56,7 @@ export default function TodaysFocusCard({ focus }: { focus: DailyFocus }) {
           <p className="text-sm text-gray-600 leading-relaxed">{focus.description}</p>
         </div>
         {focus.href && (
-          <ArrowRight className="w-4 h-4 text-gray-300 flex-shrink-0 mt-1 transition-all duration-300 group-hover:text-violet-500 group-hover:translate-x-1" />
+          <ArrowRight className="w-4 h-4 text-gray-300 flex-shrink-0 mt-1 transition-all duration-300 group-hover:text-primary group-hover:translate-x-1" />
         )}
       </div>
     </div>

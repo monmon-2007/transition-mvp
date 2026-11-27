@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { backendFetch } from "@/lib/backendClient";
+import { parsePositiveIntId } from "@/lib/validateId";
 
 /**
  * CRUD for saved job searches.
@@ -52,8 +53,8 @@ export async function DELETE(req: NextRequest) {
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+  const id = parsePositiveIntId(searchParams.get("id"));
+  if (!id) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
 
   try {
     const res = await backendFetch(`/api/saved-searches/${id}`, {
