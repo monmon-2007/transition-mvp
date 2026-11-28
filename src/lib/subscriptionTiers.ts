@@ -15,6 +15,8 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
   offerNegotiation: boolean;
   salaryBenchmark: boolean;
   prioritySupport: boolean;
+  /** Plan-by-plan Marketplace comparison (the free tier gets the summary). */
+  coverageComparison: boolean;
 }> = {
   free: {
     maxApplications: 10,
@@ -26,6 +28,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
     offerNegotiation: false,
     salaryBenchmark: false,
     prioritySupport: false,
+    coverageComparison: false,
   },
   pro: {
     maxApplications: Infinity,
@@ -37,6 +40,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
     offerNegotiation: false,
     salaryBenchmark: false,
     prioritySupport: false,
+    coverageComparison: false,
   },
   pro_plus: {
     maxApplications: Infinity,
@@ -48,6 +52,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
     offerNegotiation: true,
     salaryBenchmark: true,
     prioritySupport: true,
+    coverageComparison: true,
   },
 };
 

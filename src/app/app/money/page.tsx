@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useDashboard } from "@/lib/dashboard/DashboardContext";
 import FinancialRunwayCard from "@/components/dashboard/FinancialRunwayCard";
 import RunwayProjectionChart from "@/components/dashboard/RunwayProjectionChart";
-import HealthInsuranceCalculator from "@/components/dashboard/HealthInsuranceCalculator";
+import CoverageComparison from "@/components/money/CoverageComparison";
 import UnemploymentEstimator from "@/components/dashboard/UnemploymentEstimator";
 import RunwayShareView from "@/components/dashboard/RunwayShareView";
 import { saveMonthlyExpenses } from "@/lib/api/layoffIntake";
@@ -71,17 +71,15 @@ export default function RunwayPage() {
         <RunwayProjectionChart scenarios={scenarios} />
       )}
 
+      {/* Health coverage: the biggest monthly cost most people can change */}
+      <CoverageComparison defaultZip={intake.location?.match(/\b\d{5}\b/)?.[0]} />
+
       {/* Calculators */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <UnemploymentEstimator
-          defaultState={parseUsState(intake.location) ?? parseUsState(intake.governingLaw) ?? undefined}
-          defaultSalary={estimatedSalary}
-          onAddToRunway={(monthly, weeks) => setUiBenefit({ monthly, weeks })}
-        />
-        <HealthInsuranceCalculator
-          defaultIncome={estimatedSalary}
-        />
-      </div>
+      <UnemploymentEstimator
+        defaultState={parseUsState(intake.location) ?? parseUsState(intake.governingLaw) ?? undefined}
+        defaultSalary={estimatedSalary}
+        onAddToRunway={(monthly, weeks) => setUiBenefit({ monthly, weeks })}
+      />
 
       {/* Share modal */}
       {showShare && runway && (

@@ -58,6 +58,7 @@ export default function PrivacyPage() {
           <li><strong>Hosting and database</strong> providers that store and serve the app and your account data.</li>
           <li><strong>Anthropic</strong>, for the AI features described above.</li>
           <li><strong>Stripe</strong>, for payments.</li>
+          <li><strong>HealthCare.gov (the Centers for Medicare &amp; Medicaid Services)</strong>, when you use the health coverage comparison: we send your ZIP code, the ages in your household, expected income and tobacco use to get plan prices and tax-credit estimates. We don&apos;t save these answers.</li>
           <li><strong>Our email provider</strong>, for account and receipt emails.</li>
           <li><strong>Sentry</strong>, for error reports, and <strong>PostHog</strong>, for usage analytics if you accept analytics cookies.</li>
         </ul>
