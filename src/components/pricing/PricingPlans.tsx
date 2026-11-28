@@ -62,6 +62,10 @@ export default function PricingPlans({ source }: { source: "landing" | "pricing"
           />
         ))}
       </div>
+      <p className="text-center text-xs text-muted-foreground">
+        One-time payment, never a subscription. Full refund within 14 days.{" "}
+        <Link href="/refunds" className="underline hover:text-foreground">Refund policy</Link>
+      </p>
     </div>
   );
 }

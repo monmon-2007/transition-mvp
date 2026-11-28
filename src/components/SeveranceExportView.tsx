@@ -37,7 +37,7 @@ export default function SeveranceExportView({
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Severance Analysis — ${intake.employer || "Confidential"}</title>
+          <title>Severance agreement summary — ${intake.employer || "Confidential"}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; color: #1a1a2e; line-height: 1.6; }
             h1 { font-size: 22px; margin-bottom: 4px; }

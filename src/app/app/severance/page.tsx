@@ -286,14 +286,14 @@ export default function SeverancePage() {
           </div>
         </header>
         <main className="max-w-3xl mx-auto px-6 py-10">
-          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance Review</p>
+          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance explainer</p>
           <h1 className="text-2xl font-bold text-gray-900 mb-3 leading-snug">
             Understand your severance agreement
           </h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-6">
             See what each term in your agreement means, collect questions for HR or a lawyer, and draft a professional email if you decide to ask for more.
           </p>
-          <UpgradePrompt feature="Severance Review & Negotiation" requiredPlan="pro_plus" />
+          <UpgradePrompt feature="The severance explainer" requiredPlan="pro_plus" />
         </main>
       </div>
     );
@@ -312,7 +312,7 @@ export default function SeverancePage() {
           </div>
         </header>
         <main className="max-w-3xl mx-auto px-6 py-10">
-          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance Review</p>
+          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance explainer</p>
           <h1 className="text-2xl font-bold text-gray-900 mb-3 leading-snug">No severance package on file</h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-6">
             Based on your intake, you indicated that a severance package was not offered. If that has changed, you can update your intake and come back here.
@@ -365,7 +365,7 @@ export default function SeverancePage() {
       <main className="max-w-3xl mx-auto px-6 py-10 pb-24">
         {/* Intro */}
         <div className="mb-8">
-          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance Review</p>
+          <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-3">Severance explainer</p>
           <h1 className="text-2xl font-bold text-gray-900 mb-3 leading-snug">
             Before you sign, it may be worth asking.
           </h1>

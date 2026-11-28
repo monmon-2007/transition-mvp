@@ -55,6 +55,8 @@ export interface LayoffIntakeApiResponse {
   governingLaw: string | null;
   documentSummary: string | null;
   monthlyExpenses: number | null;
+  /** "yes" when the user consented to storing health coverage details. */
+  healthDataConsent: string | null;
   quickStartPath: string | null;
   createdAt: string;
   updatedAt: string;
@@ -185,6 +187,7 @@ export async function saveLayoffIntake(
       hasEmergencyFund: field(data.hasEmergencyFund),
       emergencyFundAmount: field(data.emergencyFundAmount),
       governingLaw: field(data.governingLaw),
+      healthDataConsent: field(data.healthDataConsent),
       // AI-generated and not editable in the form: only ever set, never cleared here.
       documentSummary: data.documentSummary || undefined,
     // monthlyExpenses is not part of the intake form — saved separately
@@ -276,6 +279,7 @@ export function apiResponseToIntakeData(apiData: LayoffIntakeApiResponse): Layof
     hasEmergencyFund: apiData.hasEmergencyFund as any,
     emergencyFundAmount: apiData.emergencyFundAmount,
     governingLaw: apiData.governingLaw,
+    healthDataConsent: apiData.healthDataConsent,
     documentSummary: apiData.documentSummary,
     createdAt: apiData.createdAt,
     updatedAt: apiData.updatedAt,

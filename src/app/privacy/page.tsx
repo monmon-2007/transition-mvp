@@ -1,101 +1,116 @@
-import Link from 'next/link';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactLine, LegalPage, Section } from "@/components/legal/LegalPage";
+
+export const metadata: Metadata = { title: "Privacy policy" };
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-primary font-semibold text-base">NovaPivots</Link>
-          <Link href="/login" className="text-sm text-gray-500 hover:text-gray-700 transition-colors">
-            Back to sign in
-          </Link>
-        </div>
-      </header>
+    <LegalPage
+      title="Privacy policy"
+      updated="November 27, 2026"
+      intro={
+        <p>
+          NovaPivots helps people after a layoff. To do that it handles sensitive information about your job, money,
+          health coverage and, if you tell us, your visa. This page explains what we collect, why, who it goes to, and
+          how to get it deleted. We don&apos;t sell your data, and we don&apos;t use it for advertising.
+        </p>
+      }
+    >
+      <Section title="What we collect">
+        <ul>
+          <li><strong>Account details:</strong> your name, email address and a password, which we store only as a one-way hash. If you sign in with Google, we receive your name, email address and profile picture.</li>
+          <li><strong>Your layoff details:</strong> what you enter or upload about your job and separation, such as employer, job title, dates, severance terms, bonus and equity, benefits, monthly expenses and savings, and work-visa status.</li>
+          <li><strong>Health coverage information:</strong> whether you have health coverage, when it ends, COBRA terms and HSA or FSA accounts. This counts as consumer health data in some states; see our <Link href="/privacy/health-data">consumer health data policy</Link>.</li>
+          <li><strong>Documents you upload:</strong> severance agreements, termination letters and resumes. See &ldquo;Documents and AI&rdquo; below for how these are handled.</li>
+          <li><strong>Resumes and job-search content</strong> you create or save.</li>
+          <li><strong>Payments:</strong> if you buy the Transition Pass, Stripe processes the payment. We receive a customer ID and whether the payment succeeded. We never see or store your card number.</li>
+          <li><strong>Usage and technical data:</strong> error reports, and, only if you accept analytics cookies, which pages and features you use.</li>
+        </ul>
+      </Section>
 
-      <main className="max-w-3xl mx-auto px-6 py-12 pb-20">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 mb-10">Last updated: April 2025</p>
+      <Section title="How we use it">
+        <ul>
+          <li>To build and show your deadline plan, calculators and action plan.</li>
+          <li>To provide the Transition Pass features you ask for, such as explaining your agreement or tailoring your resume.</li>
+          <li>To run your account: signing in, verification and password-reset emails, receipts and support.</li>
+          <li>To keep the service working and secure, and, with your consent, to understand how it&apos;s used so we can improve it.</li>
+        </ul>
+        <p>We don&apos;t sell or rent your personal data, share it for advertising, or use it to make decisions about you such as credit, insurance or employment.</p>
+      </Section>
 
-        <div className="prose prose-gray max-w-none space-y-8 text-sm text-gray-700 leading-relaxed">
+      <Section title="Documents and AI">
+        <p>
+          When you upload a document, we read its text and send that text to Anthropic&apos;s Claude API to pull out
+          dates and terms. We keep the extracted details and a short summary in your account. We don&apos;t keep the
+          uploaded file itself after it&apos;s processed.
+        </p>
+        <p>
+          Anthropic processes this content on our behalf. Under its commercial terms it doesn&apos;t use API content to
+          train its models, and it may keep content for a limited time for safety and abuse monitoring. Please
+          leave out information the feature doesn&apos;t need, such as Social Security or bank account numbers.
+        </p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">1. What data we collect</h2>
-            <p>We collect only what you provide to use the service:</p>
-            <ul className="mt-2 ml-4 space-y-1 list-disc">
-              <li>Account information: name, email address, and password (hashed, never stored in plain text)</li>
-              <li>Intake information: your employment situation, severance details, benefits status, and financial estimates</li>
-              <li>Job search data: applications, contacts, and resume content you create or upload</li>
-              <li>Usage data: which features you use, to help us improve the product</li>
-            </ul>
-            <p className="mt-2">
-              We do not collect payment information. The service is currently free.
-            </p>
-          </section>
+      <Section title="Who we share it with">
+        <p>Only with the service providers that run NovaPivots for us, each for that purpose alone:</p>
+        <ul>
+          <li><strong>Hosting and database</strong> providers that store and serve the app and your account data.</li>
+          <li><strong>Anthropic</strong>, for the AI features described above.</li>
+          <li><strong>Stripe</strong>, for payments.</li>
+          <li><strong>Our email provider</strong>, for account and receipt emails.</li>
+          <li><strong>Sentry</strong>, for error reports, and <strong>PostHog</strong>, for usage analytics if you accept analytics cookies.</li>
+        </ul>
+        <p>We may also disclose information if the law requires it, or to protect people&apos;s safety.</p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">2. How we use your data</h2>
-            <p>Your data is used exclusively to:</p>
-            <ul className="mt-2 ml-4 space-y-1 list-disc">
-              <li>Generate and display your personalized transition plan</li>
-              <li>Store your progress and preferences between sessions</li>
-              <li>Power AI-assisted features such as resume tailoring (content is sent to Anthropic&apos;s API for processing)</li>
-            </ul>
-            <p className="mt-2">
-              We do not sell, rent, or share your personal data with third parties for marketing purposes.
-            </p>
-          </section>
+      <Section title="Cookies">
+        <p>
+          We use cookies that are needed to keep you signed in. Analytics cookies are off unless you choose
+          &ldquo;Accept&rdquo; on the cookie banner, and you can decline them. We don&apos;t use advertising cookies or
+          track you across other websites.
+        </p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">3. AI processing</h2>
-            <p>
-              Some features send content to third-party AI services (currently Anthropic) to generate suggestions. When you use the resume tailoring feature, your resume content and job description are transmitted to Anthropic&apos;s API.
-            </p>
-            <p className="mt-2">
-              Do not include sensitive personal information (Social Security numbers, financial account numbers, etc.) in content submitted to AI features.
-            </p>
-          </section>
+      <Section title="How long we keep it">
+        <p>
+          We keep your account data while your account is open. When you ask us to delete your account, we delete
+          your data from our systems within 30 days, except records we must keep by law, such as payment records.
+          Uploaded files aren&apos;t kept after processing.
+        </p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">4. Data storage and security</h2>
-            <p>
-              Your data is stored in a secured database. Passwords are hashed before storage. We use industry-standard practices to protect your information, but no system is completely secure.
-            </p>
-          </section>
+      <Section title="Security">
+        <p>
+          Data travels over encrypted connections, passwords are hashed, and access to production systems is limited.
+          No system is perfectly secure. If a breach affects your information, we&apos;ll tell you and any authorities
+          the law requires, without unreasonable delay.
+        </p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">5. Your rights</h2>
-            <p>You can:</p>
-            <ul className="mt-2 ml-4 space-y-1 list-disc">
-              <li>Edit or update your information at any time within the product</li>
-              <li>Request a copy of your data</li>
-              <li>Request deletion of your account and all associated data</li>
-            </ul>
-            <p className="mt-2">
-              To exercise these rights, <Link href="/contact" className="text-primary hover:text-primary">contact us</Link>.
-            </p>
-          </section>
+      <Section title="Your choices and rights">
+        <ul>
+          <li>Edit most of your details at any time in the app.</li>
+          <li>Ask for a copy of your data, or ask us to correct or delete it.</li>
+          <li>Withdraw consent for analytics or for health data processing at any time.</li>
+        </ul>
+        <p>
+          Depending on where you live, you may have additional rights under state privacy laws. We&apos;ll answer
+          requests within 30 days, and we won&apos;t treat you differently for making one.
+        </p>
+        <ContactLine />
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">6. Cookies and tracking</h2>
-            <p>
-              We use session cookies required for authentication. We do not use advertising cookies or cross-site tracking.
-            </p>
-          </section>
+      <Section title="Children">
+        <p>NovaPivots is for adults. We don&apos;t knowingly collect information from anyone under 18.</p>
+      </Section>
 
-          <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-3">7. Changes to this policy</h2>
-            <p>
-              We may update this policy as the product evolves. We will update the date at the top of this page when changes are made. Continued use of the service constitutes acceptance of the updated policy.
-            </p>
-          </section>
-
-        </div>
-
-        <div className="mt-12 pt-8 border-t border-gray-200 flex gap-6 text-sm">
-          <Link href="/terms" className="text-primary hover:text-primary">Terms of Service</Link>
-          <Link href="/" className="text-gray-500 hover:text-gray-700">Home</Link>
-        </div>
-      </main>
-    </div>
+      <Section title="Changes">
+        <p>
+          If we change this policy, we&apos;ll update the date at the top. If a change materially affects how we use
+          information you&apos;ve already given us, we&apos;ll tell you by email before it takes effect.
+        </p>
+      </Section>
+    </LegalPage>
   );
 }

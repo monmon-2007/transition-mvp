@@ -245,7 +245,7 @@ export default function ProfilePage() {
                     { label: 'AI resume tailoring', included: isPro || isProPlus, plan: 'Pass' },
                     { label: 'AI cover letters', included: isPro || isProPlus, plan: 'Pass' },
                     { label: 'AI job match suggestions', included: isPro || isProPlus, plan: 'Pass' },
-                    { label: 'Severance analysis', included: isProPlus, plan: 'Pass' },
+                    { label: 'Severance explainer', included: isProPlus, plan: 'Pass' },
                     { label: 'Negotiation coaching', included: isProPlus, plan: 'Pass' },
                     { label: 'Salary benchmarking', included: isProPlus, plan: 'Pass' },
                   ].map((feature) => (

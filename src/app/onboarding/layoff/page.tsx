@@ -61,7 +61,8 @@ export type LayoffIntakeData = {
   hasEmergencyFund?: YesNoUnsure | null;
   emergencyFundAmount?: string | null;
 
-  // Benefits
+  // Benefits (stored only with consent: see /privacy/health-data)
+  healthDataConsent?: string | null;
   healthActive?: YesNoUnsure | null;
   healthEndDate?: string | null;
   cobraMentioned?: YesNoUnsure | null;
@@ -301,6 +302,7 @@ export default function LayoffOnboarding() {
       ptoPayoutExpected: (data.ptoPayoutExpected ?? null) as YesNoUnsure | null,
       bonusOwed: (data.bonusOwed ?? null) as YesNoUnsure | null,
       commissionOwed: (data.commissionOwed ?? null) as YesNoUnsure | null,
+      healthDataConsent: (data.healthDataConsent as string) ?? null,
       healthActive: (data.healthActive ?? null) as YesNoUnsure | null,
       healthEndDate: (data.healthEndDate ?? null) as string | null,
       cobraMentioned: (data.cobraMentioned ?? null) as YesNoUnsure | null,
@@ -564,6 +566,7 @@ export default function LayoffOnboarding() {
       ptoPayoutExpected: (data.ptoPayoutExpected as YesNoUnsure) ?? null,
       bonusOwed: (data.bonusOwed as YesNoUnsure) ?? null,
       commissionOwed: (data.commissionOwed as YesNoUnsure) ?? null,
+      healthDataConsent: (data.healthDataConsent as string) ?? null,
       healthActive: (data.healthActive as YesNoUnsure) ?? null,
       healthEndDate: (data.healthEndDate as string) ?? null,
       cobraMentioned: (data.cobraMentioned as YesNoUnsure) ?? null,
@@ -1351,7 +1354,28 @@ export default function LayoffOnboarding() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <label className="flex items-start gap-3 rounded-lg border border-border bg-secondary/60 p-4 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-4 accent-primary"
+                    checked={data.healthDataConsent === "yes"}
+                    onChange={(e) => update("healthDataConsent", e.target.checked ? "yes" : null)}
+                  />
+                  <span className="text-foreground">
+                    <strong className="font-medium">Use my health coverage details for my deadlines.</strong>{" "}
+                    I agree that NovaPivots may store my health coverage status and dates, COBRA, HSA and FSA details
+                    to work out my health coverage deadlines, as described in the{" "}
+                    <a href="/privacy/health-data" target="_blank" className="font-medium text-primary underline">
+                      consumer health data policy
+                    </a>
+                    . Optional: you can skip this and still use everything else, and withdraw it any time.
+                  </span>
+                </label>
+
+                <fieldset
+                  disabled={data.healthDataConsent !== "yes"}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-5 disabled:opacity-50"
+                >
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
                       Health Insurance Active?
@@ -1436,7 +1460,7 @@ export default function LayoffOnboarding() {
                       className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                     />
                   </div>
-                </div>
+                </fieldset>
 
                 <div className="p-4 bg-secondary border border-border rounded-xl">
                   <div className="flex gap-3">

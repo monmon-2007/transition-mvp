@@ -17,7 +17,7 @@ const FAQ = [
     a: 'Your deadline plan, the runway, unemployment and COBRA-vs-Marketplace calculators, and your action plan are free, with no time limit.',
   },
   {
-    q: 'Is the severance review legal advice?',
+    q: 'Is the severance explainer legal advice?',
     a: 'No. We explain what the terms in your agreement generally mean, pull out the deadlines, and give you questions to ask. Whether to sign is a decision to make with an employment lawyer if you want one; many offer flat-fee severance reviews.',
   },
   {

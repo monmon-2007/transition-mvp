@@ -47,7 +47,7 @@ export default function DocumentUploadHero({
       <div>
         <div className="flex items-center gap-2 mb-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-          <h2 className="font-semibold text-gray-900">Severance Analysis</h2>
+          <h2 className="font-semibold text-gray-900">Your agreement, explained</h2>
         </div>
         {analysis.summary?.shortSummary && (
           <p className="text-sm text-gray-600 mb-4">{analysis.summary.shortSummary}</p>
@@ -61,7 +61,7 @@ export default function DocumentUploadHero({
     <div>
       <h2 className="text-lg font-semibold text-gray-900 mb-1">Upload your severance letter</h2>
       <p className="text-sm text-gray-500 mb-4">
-        Get an instant breakdown of what you&apos;re being offered, key deadlines, and what&apos;s negotiable.
+        Pull out the money, the deadlines and the key terms, each explained in plain language.
       </p>
 
       <div

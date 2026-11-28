@@ -9,6 +9,7 @@ import { Upload, FileText, Loader2, ArrowRight, CheckCircle2, AlertTriangle } fr
 import { intakeFromExtractedFields } from "@/lib/severance/clauses";
 import SeveranceClauseExplainer from "@/components/severance/SeveranceClauseExplainer";
 import PrivacyBadge from "@/components/PrivacyBadge";
+import AiNotice from "@/components/AiNotice";
 
 export default function SeveranceQuickStart() {
   const router = useRouter();
@@ -85,7 +86,7 @@ export default function SeveranceQuickStart() {
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-2">Upload your severance letter</h1>
       <p className="text-gray-500 mb-8">
-        We&apos;ll instantly analyze it and show you what matters: money, deadlines, and what&apos;s negotiable.
+        We&apos;ll pull out the money, the deadlines and the key terms, and explain each one in plain language.
       </p>
 
       {!analysis ? (
@@ -180,12 +181,13 @@ export default function SeveranceQuickStart() {
           <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
             <div className="flex items-center gap-2 mb-4">
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              <h2 className="font-semibold text-gray-900">Analysis Complete</h2>
+              <h2 className="font-semibold text-gray-900">Here&apos;s what we found</h2>
             </div>
 
             {analysis.summary && (
               <p className="text-sm text-gray-600 mb-4">{analysis.summary.shortSummary}</p>
             )}
+            <AiNotice className="mb-4" />
 
             {/* Key findings grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

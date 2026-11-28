@@ -3,6 +3,7 @@
 import React from "react";
 import type { DocumentAnalysisResponse, ExtractedField } from "@/lib/api/documentAnalysis";
 import { DollarSign, Clock, Scale, AlertTriangle } from "lucide-react";
+import AiNotice from "@/components/AiNotice";
 
 function ConfidenceDot({ confidence }: { confidence: ExtractedField["confidence"] }) {
   if (!confidence) return null;
@@ -72,11 +73,11 @@ export default function SeveranceAnalysisResults({
 
   // Negotiable items
   const negotiable: string[] = [];
-  if (ef?.severanceAmount?.value) negotiable.push("Severance amount — counter-offers are common and often accepted");
-  if (ef?.nonCompeteMentioned?.value) negotiable.push(`Non-compete clause${ef.nonCompeteDuration?.value ? ` (${ef.nonCompeteDuration.value})` : ""} — request removal or narrower scope`);
-  if (ef?.releaseRequired?.value) negotiable.push("Release of claims — may justify a higher package");
-  if (ef?.cobraMentioned?.value) negotiable.push("COBRA contributions — ask for employer-paid months");
-  if (ef?.outplacementMentioned?.value) negotiable.push("Outplacement services — request extended duration or cash equivalent");
+  if (ef?.severanceAmount?.value) negotiable.push("Severance amount: some people ask whether it can be increased");
+  if (ef?.nonCompeteMentioned?.value === "true") negotiable.push(`Non-compete clause${ef.nonCompeteDuration?.value ? ` (${ef.nonCompeteDuration.value})` : ""} — request removal or narrower scope`);
+  if (ef?.releaseRequired?.value === "true") negotiable.push("Release of claims: ask a lawyer what you would be giving up");
+  if (ef?.cobraMentioned?.value === "true") negotiable.push("COBRA contributions — ask for employer-paid months");
+  if (ef?.outplacementMentioned?.value === "true") negotiable.push("Outplacement services — request extended duration or cash equivalent");
 
   // Watch out for
   const warnings: string[] = [...(analysis.warnings || [])];
@@ -88,6 +89,7 @@ export default function SeveranceAnalysisResults({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <AiNotice className="sm:col-span-2" />
       {/* Money on the Table */}
       {moneyItems.length > 0 && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
@@ -134,7 +136,7 @@ export default function SeveranceAnalysisResults({
         <div className="bg-secondary border border-border rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <Scale className="w-5 h-5 text-primary" />
-            <h3 className="font-semibold text-gray-900">What&apos;s Negotiable</h3>
+            <h3 className="font-semibold text-gray-900">Terms people often ask about</h3>
           </div>
           <ul className="space-y-2">
             {negotiable.map((item, i) => (

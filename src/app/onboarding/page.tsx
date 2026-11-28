@@ -10,7 +10,7 @@ const CONCERNS = [
   {
     id: "severance" as const,
     title: "Understand my severance",
-    desc: "Upload your severance letter and get an instant breakdown of what you're being offered, key deadlines, and what's negotiable.",
+    desc: "Upload your severance letter to pull out the money, the deadlines and the key terms, each explained in plain language.",
     icon: Shield,
     href: "/onboarding/quick-start/severance",
     gradient: "from-primary to-primary",
@@ -32,7 +32,7 @@ const CONCERNS = [
   {
     id: "job-search" as const,
     title: "I was laid off",
-    desc: "Get the full toolkit: severance review, financial planning, legal rights, emotional support, and job search — all in one place.",
+    desc: "Get the full toolkit: your deadline plan, severance explainer, money planning and job search help, all in one place.",
     icon: Search,
     href: "/onboarding/quick-start/job-search",
     gradient: "from-primary to-cyan-600",

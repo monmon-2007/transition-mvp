@@ -431,8 +431,8 @@ export default function DashboardPage() {
           {!isGeneralSearch && (
             <ToolCard
               icon={<Shield className="w-5 h-5" />}
-              title="Severance Review"
-              description="Review your severance agreement clause by clause."
+              title="Severance explainer"
+              description="See what each term in your agreement means, with questions to ask."
               href="/app/severance"
               accentFrom="from-rose-500"
               accentTo="to-pink-500"

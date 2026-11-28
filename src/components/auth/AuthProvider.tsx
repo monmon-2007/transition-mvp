@@ -39,7 +39,7 @@ export function useAuth() {
   return ctx;
 }
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/verify-email", "/forgot-password", "/reset-password", "/design", "/pricing"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/refunds", "/verify-email", "/forgot-password", "/reset-password", "/design", "/pricing"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));

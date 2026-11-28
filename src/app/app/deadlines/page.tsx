@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { CalendarClock, ExternalLink, ListChecks } from "lucide-react";
+import { CalendarClock, CalendarPlus, ExternalLink, ListChecks } from "lucide-react";
 import { useDashboard } from "@/lib/dashboard/DashboardContext";
-import { computeDeadlines, type DateBasis, type DeadlineItem } from "@/lib/deadlines";
+import { computeDeadlines, LEGAL_REVIEW, RULES_LAST_CHECKED, type DateBasis, type DeadlineItem } from "@/lib/deadlines";
 import { deadlineInputFromIntake } from "@/lib/deadlines/fromIntake";
+import { patchIntakeFields } from "@/lib/api/layoffIntake";
+import { Switch } from "@/components/ui/switch";
+import { buildDeadlinesIcs } from "@/lib/deadlines/ics";
 import { userScopedKey } from "@/lib/userStorage";
 import { UrgencyBadge, waypointTone } from "@/components/deadlines/UpcomingDeadlines";
 import { WaypointDate } from "@/components/deadlines/WaypointDate";
@@ -33,7 +36,24 @@ const BASIS_LABEL: Record<DateBasis, string> = {
 const toBool = (a: Answer) => (a === "yes" ? true : a === "no" ? false : null);
 
 export default function DeadlinesPage() {
-  const { intake } = useDashboard();
+  const { intake, refreshIntake } = useDashboard();
+  const [consentSaving, setConsentSaving] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
+  const healthConsent = intake?.healthDataConsent === "yes";
+
+  const setHealthConsent = async (on: boolean) => {
+    setConsentSaving(true);
+    setConsentError(null);
+    try {
+      // Withdrawing ("") makes the backend delete stored health coverage details.
+      await patchIntakeFields({ healthDataConsent: on ? "yes" : "" });
+      await refreshIntake();
+    } catch {
+      setConsentError("Couldn't save that. Please try again.");
+    } finally {
+      setConsentSaving(false);
+    }
+  };
   const { data: session } = useSession();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const storageKey = userScopedKey(STORAGE_BASE, userId);
@@ -73,6 +93,18 @@ export default function DeadlinesPage() {
     [intake, situation],
   );
   const dated = items.filter((i) => i.dueDate);
+
+  const downloadCalendar = () => {
+    const blob = new Blob([buildDeadlinesIcs(items)], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "novapivots-deadlines.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
   const undated = items.filter((i) => !i.dueDate);
   const hasSeparationDate = !!(intake?.terminationDate || intake?.lastWorkingDay);
 
@@ -83,11 +115,18 @@ export default function DeadlinesPage() {
         title="Your dates, in order"
         description="Every date here is worked out from fixed rules, and says where the rule comes from. Check each one against your own paperwork."
         actions={
+          <>
+          {dated.length > 0 && (
+            <Button onClick={downloadCalendar}>
+              <CalendarPlus aria-hidden /> Add to calendar
+            </Button>
+          )}
           <Button asChild variant="outline">
             <Link href="/app/plan">
               <ListChecks aria-hidden /> Action plan
             </Link>
           </Button>
+          </>
         }
       />
 
@@ -134,7 +173,9 @@ export default function DeadlinesPage() {
 
           <p className="text-xs leading-relaxed text-muted-foreground">
             This is general information, not legal advice. Deadlines can differ by plan, state and agreement;
-            when your documents give a different date, go by your documents.
+            when your documents give a different date, go by your documents. Rules last checked{" "}
+            {new Date(`${RULES_LAST_CHECKED}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}
+            {LEGAL_REVIEW ? `, reviewed by an employment lawyer on ${LEGAL_REVIEW}` : ""}.
           </p>
         </div>
 
@@ -162,6 +203,31 @@ export default function DeadlinesPage() {
                 </RadioGroup>
               </fieldset>
               <p className="text-xs text-muted-foreground">Saved on this device only.</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Health coverage details</CardTitle>
+              <CardDescription>
+                Lets us date your COBRA, Marketplace and FSA deadlines.{" "}
+                <Link href="/privacy/health-data" className="underline">How we handle it</Link>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <label className="flex items-center justify-between gap-3 text-sm text-foreground">
+                <span>{healthConsent ? "Stored with your consent" : "Not stored"}</span>
+                <Switch
+                  checked={healthConsent}
+                  disabled={consentSaving}
+                  onCheckedChange={setHealthConsent}
+                  aria-label="Allow NovaPivots to store health coverage details"
+                />
+              </label>
+              {healthConsent && (
+                <p className="text-xs text-muted-foreground">Turning this off deletes the health details we hold.</p>
+              )}
+              {consentError && <p className="text-xs text-destructive">{consentError}</p>}
             </CardContent>
           </Card>
         </aside>
@@ -218,12 +284,20 @@ function DeadlineCard({ item }: { item: DeadlineItem }) {
             <span className="font-medium text-foreground">Applies if:</span> {item.appliesIf}
           </p>
         )}
+        {item.notice && (
+          <Alert variant="warning">
+            <AlertDescription>{item.notice}</AlertDescription>
+          </Alert>
+        )}
         <p className="text-foreground">{item.whatToDo}</p>
         <details className="group rounded-md bg-muted/50 px-3 py-2">
           <summary className="cursor-pointer text-sm font-medium text-foreground">How we worked this out</summary>
           <div className="mt-2 space-y-2 text-muted-foreground">
             <p>{item.howCalculated}</p>
             <p><span className="font-medium text-foreground">Check:</span> {item.confirm}</p>
+            {item.source.citation && (
+              <p><span className="font-medium text-foreground">Rule:</span> <span className="font-mono text-xs">{item.source.citation}</span></p>
+            )}
             {item.source.url && (
               <a
                 href={item.source.url}

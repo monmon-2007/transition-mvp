@@ -42,7 +42,16 @@ export default function SeveranceClauseExplainer({ intake }: { intake: Partial<L
         <AlertDescription>
           This is general information, not legal advice. Whether to sign, and how any clause applies to you,
           depends on your situation and your state. An employment lawyer can review the agreement with you;
-          many offer flat-fee severance reviews.
+          many offer flat-fee severance reviews. Your state or local bar&apos;s referral service can help you find one:{" "}
+          <a
+            href="https://www.americanbar.org/groups/legal_services/flh-home/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium underline"
+          >
+            find legal help (American Bar Association)
+          </a>
+          .
         </AlertDescription>
       </Alert>
 

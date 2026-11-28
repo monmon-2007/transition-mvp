@@ -177,3 +177,61 @@ describe("deadlineInputFromIntake", () => {
     expect(input.age40Plus).toBeNull();
   });
 });
+
+describe("rule sources and notices", () => {
+  it("cites a statute or regulation for every rule-based item", () => {
+    const items = computeDeadlines(
+      {
+        terminationDate: "2026-02-27", releaseRequired: true, age40Plus: true, groupLayoff: false,
+        severanceReceivedDate: "2026-02-27", equityType: "ISOs", visaType: "H-1B", hasFsa: true,
+      },
+      TODAY,
+    );
+    for (const item of items) {
+      if (item.source.url) expect(item.source.citation, item.id).toBeTruthy();
+    }
+  });
+
+  it("warns that the visa grace period may be eliminated", () => {
+    const item = byId(computeDeadlines({ terminationDate: "2026-02-27", visaType: "H-1B" }, TODAY), "immigration-grace-period")!;
+    expect(item.notice).toMatch(/proposed/i);
+  });
+
+  it("records when the rules were last checked", async () => {
+    const { RULES_LAST_CHECKED } = await import("./index");
+    expect(RULES_LAST_CHECKED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("date edge cases", () => {
+  it("handles leap days", () => {
+    const items = computeDeadlines({ terminationDate: "2028-02-29", healthCoverageEnds: "2028-02-29" }, new Date(2028, 1, 29));
+    expect(byId(items, "health-cobra-election")!.dueDate).toBe("2028-04-29");
+  });
+
+  it("crosses the new year", () => {
+    const items = computeDeadlines(
+      { terminationDate: "2026-12-31", severanceReceivedDate: "2026-12-31", releaseRequired: true, age40Plus: true, groupLayoff: false },
+      new Date(2026, 11, 31),
+    );
+    expect(byId(items, "severance-review-period")!.dueDate).toBe("2027-01-21");
+  });
+
+  it("counts from a coverage end date that falls mid-month", () => {
+    const items = computeDeadlines({ terminationDate: "2026-03-10", healthCoverageEnds: "2026-03-15" }, TODAY);
+    expect(byId(items, "health-marketplace")!.dueDate).toBe("2026-05-14");
+  });
+
+  it("counts the review period from a receipt date after the last day", () => {
+    const items = computeDeadlines(
+      { terminationDate: "2026-02-27", severanceReceivedDate: "2026-03-05", releaseRequired: true, age40Plus: true, groupLayoff: false },
+      TODAY,
+    );
+    expect(byId(items, "severance-review-period")!.dueDate).toBe("2026-03-26");
+  });
+
+  it("ignores unparseable dates instead of guessing", () => {
+    const items = computeDeadlines({ terminationDate: "sometime in March", exerciseDeadline: "90 days" }, TODAY);
+    expect(items.every((i) => i.dueDate === null)).toBe(true);
+  });
+});

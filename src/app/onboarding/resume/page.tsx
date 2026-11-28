@@ -18,6 +18,7 @@ import { analytics } from '@/lib/analytics';
 import { useSubscription } from '@/hooks/useSubscription';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { resumeContentToPlainText } from "@/lib/resumeText";
+import AiNotice from "@/components/AiNotice";
 
 // Type Definitions
 interface PersonalInfo {
@@ -2425,6 +2426,7 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
             <p className="text-xs text-gray-500">
               {resume ? `Tailoring: ${resume.name}` : 'No resume selected'}
             </p>
+            <AiNotice className="mt-1.5">The tailored version is written by AI. Check every line is true before you send it.</AiNotice>
           </div>
         </div>
 

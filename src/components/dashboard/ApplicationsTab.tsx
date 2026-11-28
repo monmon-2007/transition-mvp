@@ -19,6 +19,7 @@ import JDMatchScore from "@/components/JDMatchScore";
 import { analytics } from "@/lib/analytics";
 import { useSubscription } from "@/hooks/useSubscription";
 import UpgradePrompt, { ProBadge, InlineUpgradePrompt } from "@/components/UpgradePrompt";
+import AiNotice from "@/components/AiNotice";
 
 const SalaryInsightCard = React.lazy(() => import("./SalaryInsightCard"));
 const InterviewPrepPanel = React.lazy(() => import("@/components/InterviewPrepPanel"));
@@ -864,7 +865,8 @@ function PipelineView({
                       </div>
                       {coverLetterText && (
                         <div className="mt-3 bg-white border border-border rounded-lg p-3">
-                          <p className="text-xs font-semibold text-secondary-foreground mb-2">Cover Letter</p>
+                          <p className="text-xs font-semibold text-secondary-foreground mb-1">Cover Letter</p>
+                          <AiNotice className="mb-2">Drafted by AI. Edit it in your own voice and check every claim before sending.</AiNotice>
                           <textarea
                             value={coverLetterText}
                             onChange={(e) => setCoverLetterText(e.target.value)}

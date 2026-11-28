@@ -37,7 +37,9 @@ export type DeadlineItem = {
   confirm: string;
   /** Set when the item only applies in some situations we couldn't confirm. */
   appliesIf?: string;
-  source: { label: string; url: string };
+  /** Shown prominently when the rule itself is changing or disputed. */
+  notice?: string;
+  source: DeadlineSource;
   daysLeft: number | null;
   urgency: Urgency;
 };
@@ -65,40 +67,70 @@ export type DeadlineInput = {
   returnEquipmentDeadline?: string | null;
 };
 
-export const SOURCES = {
+export type DeadlineSource = {
+  label: string;
+  url: string;
+  /** The statute or regulation the rule comes from. */
+  citation?: string;
+};
+
+/**
+ * When these rules were last checked against their sources. Update it, and the rule
+ * tests, whenever a rule is re-verified. Not a legal review: see LEGAL_REVIEW.
+ */
+export const RULES_LAST_CHECKED = "2026-11-27";
+/** Set to the date of an employment lawyer's sign-off once it happens. */
+export const LEGAL_REVIEW: string | null = null;
+
+/**
+ * DHS proposed on Sep 11, 2026 to eliminate the 60-day grace period (comments closed
+ * Nov 10, 2026). Not final as of RULES_LAST_CHECKED. Revisit when a final rule is
+ * published: if adopted, change the visa rule and its effective date.
+ */
+export const VISA_GRACE_NOTICE =
+  "The Department of Homeland Security proposed in September 2026 to end this grace period. It isn't final, but rules and enforcement can change quickly, so talk to an immigration attorney before relying on this date.";
+
+export const SOURCES: Record<string, DeadlineSource> = {
   owbpa: {
     label: "EEOC: Understanding waivers in severance agreements",
     url: "https://www.eeoc.gov/laws/guidance/understanding-waivers-discrimination-claims-employee-severance-agreements",
+    citation: "29 U.S.C. § 626(f); 29 C.F.R. § 1625.22",
   },
   cobra: {
     label: "U.S. Department of Labor: An employee's guide to COBRA",
     url: "https://www.dol.gov/agencies/ebsa/laws-and-regulations/laws/cobra",
+    citation: "29 U.S.C. § 1165(a)(1) (election); § 1162(3) (first payment)",
   },
   marketplace: {
     label: "HealthCare.gov: Special Enrollment Period after losing coverage",
     url: "https://www.healthcare.gov/coverage-outside-open-enrollment/special-enrollment-period/",
+    citation: "45 C.F.R. § 155.420(c)(2), (d)(1)",
   },
   unemployment: {
     label: "CareerOneStop (U.S. DOL): Find your state's unemployment office",
     url: "https://www.careeronestop.org/LocalHelp/UnemploymentBenefits/find-unemployment-benefits.aspx",
+    citation: "State unemployment insurance law (varies by state)",
   },
   iso: {
     label: "IRS Topic 427: Stock options",
     url: "https://www.irs.gov/taxtopics/tc427",
+    citation: "26 U.S.C. § 422(a)(2)",
   },
   visaGrace: {
     label: "USCIS: Options for nonimmigrant workers following termination",
     url: "https://www.uscis.gov/working-in-the-united-states/options-for-nonimmigrant-workers-following-termination-of-employment",
+    citation: "8 C.F.R. § 214.1(l)(2)",
   },
   fsa: {
     label: "IRS Publication 969: Flexible spending arrangements",
     url: "https://www.irs.gov/publications/p969",
+    citation: "Your plan document; IRS Publication 969",
   },
   agreement: {
     label: "Your separation documents",
     url: "",
   },
-} as const;
+};
 
 /** Visas covered by the 60-day grace period in 8 CFR 214.1(l)(2). */
 const GRACE_PERIOD_VISA = /\b(h-?1b1?|l-?1[ab]?|o-?1[ab]?|e-?[123]|tn)\b/i;
@@ -305,6 +337,7 @@ export function computeDeadlines(input: DeadlineInput, today: Date = new Date())
         `We counted 60 days from ${separationText}.`,
       whatToDo: "Talk to an immigration attorney early. A new employer's petition, a change of status, or departure must happen within this window.",
       confirm: "Check your I-94 expiration date: if it's earlier, it's your real deadline.",
+      notice: VISA_GRACE_NOTICE,
       source: SOURCES.visaGrace,
     });
   } else if (input.onWorkVisa) {
