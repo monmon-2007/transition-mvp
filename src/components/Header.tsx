@@ -41,7 +41,7 @@ export default function Header() {
         data-slot="site-header"
         className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
       >
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label="novapivots home" className="rounded-md text-base">
             <LogoLockup size={30} />
           </Link>
