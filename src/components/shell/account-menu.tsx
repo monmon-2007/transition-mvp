@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CreditCard, LifeBuoy, LogOut, Settings } from "lucide-react";
+import { Bell, CreditCard, LifeBuoy, LogOut, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +42,11 @@ export function AccountMenu({ user, onSignOut }: { user: ShellUser; onSignOut?: 
           <DropdownMenuItem asChild>
             <Link href="/profile">
               <Settings aria-hidden="true" /> Settings
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/app/settings/reminders">
+              <Bell aria-hidden="true" /> Reminders
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
