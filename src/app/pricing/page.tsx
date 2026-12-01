@@ -1,32 +1,34 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { analytics } from '@/lib/analytics';
-import { PASS_DAYS, PASS_PRICE_USD } from '@/lib/pricing';
+import { LAWYER_ANCHOR, PASS_DAYS, PASS_PRICE_USD, REFUND_WINDOW_DAYS } from '@/lib/pricing';
 import PricingPlans from '@/components/pricing/PricingPlans';
+import Testimonials from '@/components/pricing/Testimonials';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const FAQ = [
   {
     q: 'Is this a subscription?',
-    a: `No. The Transition Pass is a single $${PASS_PRICE_USD} payment for ${PASS_DAYS} days of access. It never renews and we never charge your card again. If you need more time, you can buy another pass and it adds ${PASS_DAYS} days.`,
+    a: `No. The Transition Pass is a single $${PASS_PRICE_USD} payment for ${PASS_DAYS} days of access. It never renews and we never charge your card again.`,
+  },
+  {
+    q: 'What if it isn’t right for me?',
+    a: `For ${REFUND_WINDOW_DAYS} days after you buy, you can refund the full amount with one click on your profile page. No questions asked. The money goes back to the card you paid with; banks usually show it in 5–10 business days.`,
   },
   {
     q: 'What stays free?',
-    a: 'Your deadline plan, the runway, unemployment and COBRA-vs-Marketplace calculators, and your action plan are free, with no time limit.',
+    a: 'Your deadline plan, the money calculators and a free preview of your own agreement: every date it contains and two clauses explained in full.',
   },
   {
-    q: 'Is the severance explainer legal advice?',
-    a: 'No. We explain what the terms in your agreement generally mean, pull out the deadlines, and give you questions to ask. Whether to sign is a decision to make with an employment lawyer if you want one; many offer flat-fee severance reviews.',
-  },
-  {
-    q: 'I already have a monthly plan. What happens to it?',
-    a: 'Nothing changes. Your plan keeps working until you cancel it from your billing page, and it already includes everything in the pass.',
+    q: 'Is this legal advice?',
+    a: 'No. NovaPivots is not a law firm. We quote your agreement, explain what each kind of clause generally covers, and give you questions to ask. A lawyer can tell you what it means for you; the brief helps you use that time well.',
   },
   {
     q: 'What happens to my data?',
-    a: 'We never sell your information. To delete your account and data, email us from the contact page.',
+    a: 'We never sell it. You can download everything we hold about you, or delete it all, from your profile at any time.',
   },
 ];
 
@@ -52,11 +54,18 @@ export default function PricingPage() {
             Pay once, for the weeks that matter
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your deadline plan is free. The Transition Pass adds severance and job-search help for {PASS_DAYS} days, with no subscription.
+            Your deadline plan is free. The Transition Pass explains your own agreement, clause by clause, for {PASS_DAYS} days, with no subscription.
           </p>
         </header>
 
         <PricingPlans source="pricing" />
+
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">
+          {LAWYER_ANCHOR}{' '}
+          <Link href="/trust" className="underline hover:text-foreground">How we work</Link>
+        </p>
+
+        <Testimonials className="mt-20" />
 
         <section aria-labelledby="faq-heading" className="mx-auto mt-20 max-w-3xl">
           <h2 id="faq-heading" className="mb-8 text-center text-2xl font-semibold text-foreground">

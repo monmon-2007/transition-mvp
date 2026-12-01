@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
+import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { backendFetch } from "@/lib/backendClient";
 import { parseUserId } from "@/lib/validateId";
-import type Stripe from "stripe";
-
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
+import { founderEmail, sendPlainEmail } from "@/lib/severance/mail";
+import { claimEvent, completeEvent, handlePassEvent, type Deps } from "./handlers";
 
 /**
- * Write the subscription to the backend. Throws on failure so the handler
- * returns 500 and Stripe retries the event instead of silently losing it.
+ * Stripe webhook. Verifies the signature, claims the event id in the backend (idempotency:
+ * a redelivered event is acknowledged without being handled twice), handles it and marks it
+ * processed. Returns 500 on failures Stripe should retry.
+ *
+ * Configure in Stripe: checkout.session.completed, checkout.session.async_payment_succeeded,
+ * refund.created, refund.updated, refund.failed, charge.refunded, charge.dispute.created, and
+ * (for legacy monthly plans) customer.subscription.* and invoice.payment_failed.
  */
+
+/** Write the legacy monthly subscription to the backend. Throws on failure so Stripe retries. */
 async function putSubscription(rawUserId: string | undefined, body: Record<string, string>) {
   const userId = parseUserId(rawUserId);
   if (!userId) {
-    // Not retryable: the metadata will never become valid.
     console.error("Stripe webhook: missing or invalid userId in metadata:", rawUserId);
     return;
   }
@@ -28,37 +34,67 @@ async function putSubscription(rawUserId: string | undefined, body: Record<strin
   }
 }
 
-/**
- * Grant a Transition Pass for a paid one-time checkout. Idempotent: the backend ignores a
- * checkout session it has already applied, so Stripe retries can't extend a pass twice.
- */
-async function grantPass(session: Stripe.Checkout.Session) {
-  const userId = parseUserId(session.metadata?.userId);
-  const days = Number(session.metadata?.days);
-  if (!userId || !Number.isInteger(days) || days < 1) {
-    console.error("Stripe webhook: invalid pass metadata on", session.id);
-    return; // not retryable
-  }
-  const res = await backendFetch(`/api/users/${userId}/pass`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ days, checkoutSessionId: session.id }),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Backend pass grant failed (${res.status}): ${text.slice(0, 200)}`);
-  }
-}
-
 function idOf(value: string | { id: string } | null | undefined): string | undefined {
   if (!value) return undefined;
   return typeof value === "string" ? value : value.id;
 }
 
+async function handleSubscriptionEvent(stripe: Stripe, event: Stripe.Event) {
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.mode !== "subscription") return;
+      const userId = session.metadata?.userId;
+      const plan = session.metadata?.plan;
+      if (userId && plan) {
+        const subscriptionId = idOf(session.subscription as never);
+        let status = "active";
+        if (subscriptionId) status = (await stripe.subscriptions.retrieve(subscriptionId)).status;
+        await putSubscription(userId, {
+          stripeCustomerId: idOf(session.customer as never) ?? "",
+          stripeSubscriptionId: subscriptionId ?? "",
+          plan,
+          status,
+        });
+      }
+      return;
+    }
+    case "customer.subscription.created":
+    case "customer.subscription.updated": {
+      const subscription = event.data.object as Stripe.Subscription;
+      if (subscription.metadata?.userId) {
+        await putSubscription(subscription.metadata.userId, {
+          stripeCustomerId: idOf(subscription.customer as never) ?? "",
+          stripeSubscriptionId: subscription.id,
+          plan: subscription.metadata?.plan || "pro",
+          status: subscription.status,
+        });
+      }
+      return;
+    }
+    case "customer.subscription.deleted": {
+      const subscription = event.data.object as Stripe.Subscription;
+      if (subscription.metadata?.userId) await putSubscription(subscription.metadata.userId, { plan: "free", status: "canceled" });
+      return;
+    }
+    case "invoice.payment_failed": {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId =
+        idOf((invoice as unknown as { subscription?: string }).subscription) ||
+        idOf(invoice.parent?.subscription_details?.subscription as never);
+      if (subscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+        if (subscription.metadata?.userId) await putSubscription(subscription.metadata.userId, { status: "past_due" });
+      }
+      return;
+    }
+  }
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const signature = req.headers.get("stripe-signature");
-
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
   if (!signature || !webhookSecret) {
     return NextResponse.json({ error: "Missing signature or webhook secret" }, { status: 400 });
   }
@@ -79,87 +115,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
+  const backend = (path: string, init?: RequestInit & { headers?: Record<string, string> }) => backendFetch(path, init);
+  let claim: "handle" | "skip" | "busy";
   try {
-    switch (event.type) {
-      case "checkout.session.completed":
-      case "checkout.session.async_payment_succeeded": {
-        const session = event.data.object as Stripe.Checkout.Session;
-        // One-time Transition Pass: grant only once the money has actually arrived.
-        if (session.mode === "payment") {
-          if (session.metadata?.product === "pass" && session.payment_status === "paid") {
-            await grantPass(session);
-          }
-          break;
-        }
-        if (event.type !== "checkout.session.completed") break;
-        const userId = session.metadata?.userId;
-        const plan = session.metadata?.plan;
-        if (userId && plan) {
-          const subscriptionId = idOf(session.subscription as any);
-          // Use the real Stripe status (e.g. "trialing" for trial plans).
-          let status = "active";
-          if (subscriptionId) {
-            const sub = await stripe.subscriptions.retrieve(subscriptionId);
-            status = sub.status;
-          }
-          await putSubscription(userId, {
-            stripeCustomerId: idOf(session.customer as any) ?? "",
-            stripeSubscriptionId: subscriptionId ?? "",
-            plan,
-            status,
-          });
-        }
-        break;
-      }
+    claim = await claimEvent(backend, event);
+  } catch (err) {
+    console.error("Webhook claim failed:", err);
+    return NextResponse.json({ error: "Webhook handling failed" }, { status: 500 });
+  }
+  if (claim === "skip") return NextResponse.json({ received: true, duplicate: true });
+  if (claim === "busy") return NextResponse.json({ error: "Event is being handled" }, { status: 409 });
 
-      case "customer.subscription.created":
-      case "customer.subscription.updated": {
-        const subscription = event.data.object as Stripe.Subscription;
-        const userId = subscription.metadata?.userId;
-        if (userId) {
-          const plan = subscription.metadata?.plan || "pro";
-          await putSubscription(userId, {
-            stripeCustomerId: idOf(subscription.customer as any) ?? "",
-            stripeSubscriptionId: subscription.id,
-            plan,
-            // Pass Stripe's status through; access is granted only for active/trialing.
-            status: subscription.status,
-          });
-        }
-        break;
-      }
-
-      case "customer.subscription.deleted": {
-        const subscription = event.data.object as Stripe.Subscription;
-        const userId = subscription.metadata?.userId;
-        if (userId) {
-          await putSubscription(userId, {
-            plan: "free",
-            status: "canceled",
-          });
-        }
-        break;
-      }
-
-      case "invoice.payment_failed": {
-        const invoice = event.data.object as Stripe.Invoice;
-        // In newer Stripe versions, subscription is accessed via parent.subscription_details
-        const subscriptionId =
-          idOf((invoice as any).subscription) ||
-          idOf(invoice.parent?.subscription_details?.subscription as any);
-        if (subscriptionId) {
-          const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-          const userId = subscription.metadata?.userId;
-          if (userId) {
-            await putSubscription(userId, { status: "past_due" });
-          }
-        }
-        break;
-      }
-    }
+  const deps: Deps = {
+    backend,
+    retrieveCharge: (id) => stripe.charges.retrieve(id),
+    sendEmail: sendPlainEmail,
+    founderEmail,
+  };
+  try {
+    const handled = await handlePassEvent(deps, event);
+    if (!handled) await handleSubscriptionEvent(stripe, event);
+    await completeEvent(backend, event.id, true);
   } catch (err) {
     console.error("Webhook handler error:", err);
-    // 500 so Stripe retries the event; handlers are idempotent PUTs.
+    await completeEvent(backend, event.id, false, err instanceof Error ? err.message : String(err));
+    // 500 so Stripe retries; handlers are idempotent.
     return NextResponse.json({ error: "Webhook handling failed" }, { status: 500 });
   }
 

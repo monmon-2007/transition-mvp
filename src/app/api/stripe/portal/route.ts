@@ -5,7 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import { backendFetch } from "@/lib/backendClient";
 
 export async function POST() {
-  const session = await getServerSession(authOptions as any) as any;
+  const session = (await getServerSession(authOptions as never)) as { user?: { id?: string; email?: string; name?: string } } | null;
   const userId = session?.user?.id;
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

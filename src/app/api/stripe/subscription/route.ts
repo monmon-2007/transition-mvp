@@ -5,7 +5,7 @@ import { backendFetch } from "@/lib/backendClient";
 import { fetchPass } from "@/lib/pass";
 
 export async function GET() {
-  const session = await getServerSession(authOptions as any) as any;
+  const session = (await getServerSession(authOptions as never)) as { user?: { id?: string; email?: string; name?: string } } | null;
   const userId = session?.user?.id;
   const userEmail = session?.user?.email;
   if (!userId) {
