@@ -9,27 +9,39 @@ function getAppUrl(): string {
   return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
+/**
+ * The one Resend sender for user-facing email from Next.js. Without RESEND_API_KEY the
+ * message is logged in development and skipped in production. No tracking pixels.
+ */
+export async function sendEmail(to: string, subject: string, html: string, text?: string): Promise<boolean> {
   const key = getResendKey();
   if (!key) {
-    console.error("RESEND_API_KEY not set — skipping email");
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`\n[dev email] ${subject} → ${to}\n  ${(text ?? html.replace(/<[^>]+>/g, " ")).replace(/\s+\n/g, "\n").trim()}\n`);
+    } else {
+      console.error("RESEND_API_KEY not set — skipping email:", subject);
+    }
     return false;
   }
 
-  const res = await fetch(RESEND_API_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
-  });
-
-  if (!res.ok) {
-    console.error("Resend error:", await res.text());
+  try {
+    const res = await fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(text ? { text } : {}) }),
+    });
+    if (!res.ok) {
+      console.error("Resend error:", res.status, await res.text().catch(() => ""));
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Email send failed:", err);
     return false;
   }
-  return true;
 }
 
 function wrapEmail(content: string): string {

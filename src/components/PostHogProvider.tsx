@@ -39,6 +39,8 @@ if (typeof window !== "undefined" && POSTHOG_KEY !== "phc_PLACEHOLDER_REPLACE_WI
     person_profiles: "identified_only",
     capture_pageview: false, // We track manually below
     capture_pageleave: true,
+    // No session replay anywhere: the free tools promise that nothing you type leaves the browser.
+    disable_session_recording: true,
     opt_out_capturing_by_default: consent !== "accepted",
     // Also scrub URLs on automatically captured events (pageleave, autocapture).
     sanitize_properties: (properties: Record<string, any>) => {

@@ -16,7 +16,7 @@ export type DailyFocus = {
 const PHASE_NUDGES: Record<TimelinePhase, DailyFocus> = {
   stabilize: {
     title: "File for unemployment insurance",
-    description: "This is free money you're entitled to. Most states let you file online in 15 minutes.",
+    description: "The state decides eligibility, so file even if you received severance. Most states let you file online.",
     href: "/app/plan",
     category: "urgent",
   },
@@ -56,7 +56,7 @@ const DAY_NUDGES: Record<number, DailyFocus> = {
   },
   7: {
     title: "Review your health insurance options",
-    description: "You typically have 60 days to elect COBRA. Compare it with ACA marketplace plans — you might save significantly.",
+    description: "You typically have 60 days to elect COBRA. Compare it with Marketplace plans before the window closes.",
     href: "/app/money",
     category: "urgent",
   },

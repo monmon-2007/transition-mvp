@@ -36,12 +36,10 @@ import { createApplication as apiCreateApplication } from "@/lib/api/application
 import { apiAppToLocal } from "@/lib/dashboard/types";
 
 // Lazy-load modals and heavy components
-const LegalRightsPanel = React.lazy(() => import("@/components/LegalRightsPanel"));
 const CareerToolsPanel = React.lazy(() => import("@/components/CareerToolsPanel"));
 const JobSuggestionsCard = React.lazy(() => import("@/components/dashboard/JobSuggestionsCard"));
 
 export default function DashboardPage() {
-  const [showLegalRights, setShowLegalRights] = React.useState(false);
   const [showCareerTools, setShowCareerTools] = React.useState(false);
   const {
     intake,
@@ -444,8 +442,8 @@ export default function DashboardPage() {
             />
           )}
           {!isGeneralSearch && (
-            <button
-              onClick={() => setShowLegalRights(true)}
+            <Link
+              href="/app/deadlines#final-pay"
               className="group relative overflow-hidden bg-white border border-gray-200 rounded-2xl p-5 transition-all duration-300 hover:border-amber-300 hover:shadow-amber-100 hover:shadow-xl hover:-translate-y-1 text-left"
             >
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -454,9 +452,9 @@ export default function DashboardPage() {
                   <Scale className="w-5 h-5" />
                 </div>
               </div>
-              <h3 className="font-bold text-gray-900 mb-1 group-hover:text-gray-800">Know Your Rights</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">Wrongful termination, non-compete, PTO, and WARN Act tools.</p>
-            </button>
+              <h3 className="font-bold text-gray-900 mb-1 group-hover:text-gray-800">Pay, PTO and layoff notice</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">Your state&apos;s rules for the last paycheck, unused vacation and advance notice, with sources.</p>
+            </Link>
           )}
           <button
             onClick={() => setShowCareerTools(true)}
@@ -490,7 +488,6 @@ export default function DashboardPage() {
 
       {/* Lazy-loaded modals */}
       <Suspense fallback={null}>
-        {showLegalRights && <LegalRightsPanel onClose={() => setShowLegalRights(false)} />}
         {showCareerTools && (
           <CareerToolsPanel
             onClose={() => setShowCareerTools(false)}
