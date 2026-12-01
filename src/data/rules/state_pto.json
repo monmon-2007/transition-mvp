@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "description": "Whether earned, unused vacation or PTO is paid out at separation. 'mandatory' ships only where a primary source and both vendor tables agree. Sick leave generally isn't paid out unless it's pooled with vacation.",
+    "statuses": ["mandatory", "default_unless_forfeiture", "policy", "none", "verify", "conditional"],
+    "sources": {
+      "paycor": {
+        "label": "Paycor, PTO Payout Laws by State (updated November 7, 2025)",
+        "url": "https://www.paycor.com/resource-center/articles/pto-payout-laws-by-state/",
+        "vendor": "Paycor",
+        "tier": "secondary",
+        "verifiedOn": "2026-11-28"
+      }
+    },
+    "crossCheck": "Yearly against Paycor and ADP; Illinois stays 'verify' until 820 ILCS 115/5 is read."
+  },
+  "states": {
+    "AL": { "status": "policy", "source": "paycor" },
+    "AK": { "status": "policy", "source": "paycor" },
+    "AZ": { "status": "policy", "source": "paycor" },
+    "AR": { "status": "policy", "source": "paycor" },
+    "CA": {
+      "status": "mandatory", "tier": "primary", "citation": "Cal. Lab. Code § 227.3",
+      "sourceLabel": "California Labor Commissioner (DLSE), Paydays FAQ", "sourceUrl": "https://www.dir.ca.gov/dlse/faq_paydays.htm", "verifiedOn": "2026-11-27"
+    },
+    "CO": {
+      "status": "mandatory", "tier": "primary", "citation": "C.R.S. § 8-4-101(14)(a)(III); CDLE INFO #3E",
+      "sourceLabel": "Colorado Department of Labor and Employment, INFO #3E", "sourceUrl": "https://cdle.colorado.gov/sites/cdle/files/info_%233e_payment_of_earned_vacation_upon_separation_of_employment_05.29.24.pdf", "verifiedOn": "2026-11-27"
+    },
+    "CT": { "status": "policy", "source": "paycor" },
+    "DE": { "status": "policy", "source": "paycor" },
+    "DC": { "status": "policy", "source": "paycor" },
+    "FL": { "status": "none", "source": "paycor" },
+    "GA": { "status": "policy", "source": "paycor" },
+    "HI": { "status": "policy", "source": "paycor" },
+    "ID": { "status": "policy", "source": "paycor" },
+    "IL": { "status": "verify", "source": "paycor", "conflict": "ADP lists payout as required; Paycor lists it as depending on policy.", "localOverride": "Chicago has its own paid-leave ordinance that payroll guides say can require payout of some unused leave." },
+    "IN": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "IA": { "status": "policy", "source": "paycor" },
+    "KS": { "status": "policy", "source": "paycor" },
+    "KY": { "status": "policy", "source": "paycor" },
+    "LA": { "status": "conditional", "conditions": "for vacation that has been earned and is due under the employer's policy", "source": "paycor" },
+    "ME": { "status": "conditional", "conditions": "for private employers with 11 or more employees", "source": "paycor" },
+    "MD": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "MA": {
+      "status": "mandatory", "tier": "primary", "citation": "M.G.L. c. 149, § 148",
+      "sourceLabel": "Massachusetts General Laws, chapter 149, section 148", "sourceUrl": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section148", "verifiedOn": "2026-11-27"
+    },
+    "MI": { "status": "policy", "source": "paycor" },
+    "MN": { "status": "policy", "source": "paycor" },
+    "MS": { "status": "policy", "source": "paycor" },
+    "MO": { "status": "policy", "source": "paycor" },
+    "MT": { "status": "conditional", "conditions": "for vacation pay (other PTO banks follow the employer's policy)", "source": "paycor" },
+    "NE": { "status": "conditional", "conditions": "for earned vacation", "source": "paycor" },
+    "NV": { "status": "policy", "source": "paycor" },
+    "NH": { "status": "policy", "source": "paycor" },
+    "NJ": { "status": "policy", "source": "paycor" },
+    "NM": { "status": "conditional", "conditions": "because a state court treated earned vacation as wages", "source": "paycor" },
+    "NY": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "NC": {
+      "status": "default_unless_forfeiture", "tier": "primary", "citation": "N.C. Gen. Stat. §§ 95-25.7, 95-25.12, 95-25.13",
+      "sourceLabel": "North Carolina General Statutes sections 95-25.7 and 95-25.12", "sourceUrl": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_95/GS_95-25.12.html", "verifiedOn": "2026-11-28"
+    },
+    "ND": { "status": "conditional", "conditions": "when the separation is involuntary", "source": "paycor" },
+    "OH": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "OK": { "status": "policy", "source": "paycor" },
+    "OR": { "status": "policy", "source": "paycor" },
+    "PA": { "status": "policy", "source": "paycor" },
+    "RI": { "status": "conditional", "conditions": "after one year of service", "source": "paycor" },
+    "SC": { "status": "policy", "source": "paycor" },
+    "SD": { "status": "none", "source": "paycor" },
+    "TN": { "status": "policy", "source": "paycor" },
+    "TX": {
+      "status": "policy", "tier": "primary", "citation": "Texas Payday Law (Tex. Lab. Code ch. 61); TWC form WH-2-2a",
+      "sourceLabel": "Texas Workforce Commission, Final Pay", "sourceUrl": "https://efte.twc.texas.gov/final_pay.html", "verifiedOn": "2026-11-27"
+    },
+    "UT": { "status": "policy", "source": "paycor" },
+    "VT": { "status": "policy", "source": "paycor" },
+    "VA": { "status": "policy", "source": "paycor" },
+    "WA": { "status": "policy", "source": "paycor" },
+    "WV": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "WI": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "WY": { "status": "policy", "source": "paycor" }
+  }
+}

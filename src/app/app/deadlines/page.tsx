@@ -3,37 +3,30 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { CalendarClock, CalendarPlus, ExternalLink, ListChecks } from "lucide-react";
+import { CalendarClock, CalendarPlus, ListChecks, Printer } from "lucide-react";
 import { useDashboard } from "@/lib/dashboard/DashboardContext";
-import { computeDeadlines, LEGAL_REVIEW, RULES_LAST_CHECKED, type DateBasis, type DeadlineItem } from "@/lib/deadlines";
+import { computeDeadlines, legalReviewCovers, LEGAL_REVIEW, RULES_LAST_CHECKED } from "@/lib/deadlines";
+import { parseDate } from "@/lib/deadlines/dates";
 import { deadlineInputFromIntake } from "@/lib/deadlines/fromIntake";
 import { patchIntakeFields } from "@/lib/api/layoffIntake";
-import { Switch } from "@/components/ui/switch";
-import { buildDeadlinesIcs } from "@/lib/deadlines/ics";
+import { deadlineInputFromPlan, planInputsKey, usePlanInputs, type PlanInputs } from "@/lib/planInputs";
+import { longDate } from "@/lib/rules/format";
 import { userScopedKey } from "@/lib/userStorage";
-import { UrgencyBadge, waypointTone } from "@/components/deadlines/UpcomingDeadlines";
-import { WaypointDate } from "@/components/deadlines/WaypointDate";
+import { parseUsState } from "@/lib/usStates";
+import { AgreementPrompt } from "@/components/deadlines/AgreementPrompt";
+import { useReminderSync } from "@/components/deadlines/useReminderSync";
+import { DeadlineList, downloadDeadlinesIcs } from "@/components/deadlines/DeadlineList";
+import { SituationCards } from "@/components/rules/RuleCards";
+import { SituationForm } from "@/components/rules/SituationForm";
+import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { RadioGroup, RadioGroupOption } from "@/components/ui/radio-group";
 import { EmptyState } from "@/components/ui/empty-state";
 
-type Answer = "yes" | "no" | "unsure";
-type Situation = { age40Plus: Answer; groupLayoff: Answer };
-const DEFAULT_SITUATION: Situation = { age40Plus: "unsure", groupLayoff: "unsure" };
-const STORAGE_BASE = "career-transition:deadline-situation";
-
-const BASIS_LABEL: Record<DateBasis, string> = {
-  document: "From your documents",
-  calculated: "Calculated",
-  estimated: "Estimated, confirm",
-  undated: "No fixed date",
-};
-
-const toBool = (a: Answer) => (a === "yes" ? true : a === "no" ? false : null);
+/** Where the two situation answers lived before they moved into the plan inputs. */
+const LEGACY_SITUATION_BASE = "career-transition:deadline-situation";
 
 export default function DeadlinesPage() {
   const { intake, refreshIntake } = useDashboard();
@@ -54,59 +47,48 @@ export default function DeadlinesPage() {
       setConsentSaving(false);
     }
   };
+
   const { data: session } = useSession();
   const userId = (session?.user as { id?: string } | undefined)?.id;
-  const storageKey = userScopedKey(STORAGE_BASE, userId);
+  // Extra answers (situation, 401(k) loan, grants, ...) stay in this browser, scoped to the user.
+  const { inputs: plan, update, loaded } = usePlanInputs(userId ? planInputsKey(userId) : null);
 
-  // Two answers the intake doesn't ask yet. Kept on this device until they move into the intake.
-  const [situation, setSituation] = useState<Situation>(DEFAULT_SITUATION);
+  // One-time move of the old "40+ / group layoff" answers into the plan inputs.
   useEffect(() => {
-    if (!storageKey) return;
+    const legacyKey = userScopedKey(LEGACY_SITUATION_BASE, userId);
+    if (!loaded || !legacyKey) return;
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) setSituation({ ...DEFAULT_SITUATION, ...JSON.parse(saved) });
+      const saved = localStorage.getItem(legacyKey);
+      if (!saved) return;
+      const old = JSON.parse(saved) as { age40Plus?: string; groupLayoff?: string };
+      const toBool = (a?: string) => (a === "yes" ? true : a === "no" ? false : null);
+      const patch: Partial<PlanInputs> = {};
+      if (plan.age40Plus === undefined) patch.age40Plus = toBool(old.age40Plus);
+      if (plan.groupLayoff === undefined) patch.groupLayoff = toBool(old.groupLayoff);
+      update(patch);
+      localStorage.removeItem(legacyKey);
     } catch {
       /* ignore bad or unavailable storage */
     }
-  }, [storageKey]);
+  }, [loaded, userId, plan.age40Plus, plan.groupLayoff, update]);
 
-  const update = (patch: Partial<Situation>) => {
-    const next = { ...situation, ...patch };
-    setSituation(next);
-    if (storageKey) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        /* storage unavailable */
-      }
-    }
-  };
-
-  const items = useMemo(
-    () =>
-      computeDeadlines(
-        deadlineInputFromIntake(intake, {
-          age40Plus: toBool(situation.age40Plus),
-          groupLayoff: toBool(situation.groupLayoff),
-        }),
-      ),
-    [intake, situation],
-  );
-  const dated = items.filter((i) => i.dueDate);
-
-  const downloadCalendar = () => {
-    const blob = new Blob([buildDeadlinesIcs(items)], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "novapivots-deadlines.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
-  const undated = items.filter((i) => !i.dueDate);
+  const baseInput = useMemo(() => {
+    const base = deadlineInputFromIntake(intake);
+    // Fall back to the intake's location for state rules until the user picks a state.
+    return { ...base, workState: parseUsState(intake?.location) ?? parseUsState(intake?.governingLaw) ?? null };
+  }, [intake]);
+  const items = useMemo(() => computeDeadlines(deadlineInputFromPlan(plan, baseInput)), [plan, baseInput]);
+  const separation = parseDate(baseInput.terminationDate ?? baseInput.lastWorkingDay) ?? parseDate(plan.terminationDate);
+  const cardPlan = useMemo(() => ({ ...plan, workState: plan.workState ?? baseInput.workState }), [plan, baseInput.workState]);
   const hasSeparationDate = !!(intake?.terminationDate || intake?.lastWorkingDay);
+  // Keep reminder emails and the calendar feed in step when these dates change.
+  useReminderSync(items, { enabled: !!userId && !!intake, healthConsent });
+
+  useEffect(() => {
+    const openAll = () => document.querySelectorAll("details").forEach((d) => d.setAttribute("open", ""));
+    window.addEventListener("beforeprint", openAll);
+    return () => window.removeEventListener("beforeprint", openAll);
+  }, []);
 
   return (
     <div>
@@ -116,22 +98,25 @@ export default function DeadlinesPage() {
         description="Every date here is worked out from fixed rules, and says where the rule comes from. Check each one against your own paperwork."
         actions={
           <>
-          {dated.length > 0 && (
-            <Button onClick={downloadCalendar}>
-              <CalendarPlus aria-hidden /> Add to calendar
+            {items.some((i) => i.dueDate) && (
+              <Button onClick={() => downloadDeadlinesIcs(items)}>
+                <CalendarPlus aria-hidden /> Add to calendar
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => window.print()} className="print:hidden">
+              <Printer aria-hidden /> Print
             </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link href="/app/plan">
-              <ListChecks aria-hidden /> Action plan
-            </Link>
-          </Button>
+            <Button asChild variant="outline" className="print:hidden">
+              <Link href="/app/plan">
+                <ListChecks aria-hidden /> Action plan
+              </Link>
+            </Button>
           </>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="min-w-0 space-y-6">
           {!hasSeparationDate && (
             <Alert variant="warning">
               <AlertDescription>
@@ -155,54 +140,43 @@ export default function DeadlinesPage() {
               }
             />
           ) : (
-            <>
-              {dated.length > 0 && (
-                <section aria-labelledby="dated-heading" className="space-y-3">
-                  <h2 id="dated-heading" className="text-sm font-medium text-muted-foreground">Coming up</h2>
-                  <Trail items={dated} as="ol" />
-                </section>
-              )}
-              {undated.length > 0 && (
-                <section aria-labelledby="undated-heading" className="space-y-3">
-                  <h2 id="undated-heading" className="text-sm font-medium text-muted-foreground">Good to know</h2>
-                  <Trail items={undated} as="ul" />
-                </section>
-              )}
-            </>
+            <DeadlineList items={items} />
+          )}
+
+          <div className="print:hidden">
+            <AgreementPrompt items={items} />
+          </div>
+
+          {loaded && (
+            <section aria-labelledby="situation-cards-heading" className="space-y-4">
+              <h2 id="situation-cards-heading" className="text-sm font-medium text-muted-foreground">Rules for your situation</h2>
+              <SituationCards
+                plan={cardPlan}
+                update={update}
+                separation={separation}
+                base={{ equityType: intake?.equityType, visaType: intake?.visaType, groupLayoff: baseInput.groupLayoff }}
+              />
+            </section>
           )}
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            This is general information, not legal advice. Deadlines can differ by plan, state and agreement;
-            when your documents give a different date, go by your documents. Rules last checked{" "}
-            {new Date(`${RULES_LAST_CHECKED}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}
-            {LEGAL_REVIEW ? `, reviewed by an employment lawyer on ${LEGAL_REVIEW}` : ""}.
+            This is general information, not legal advice. Deadlines can differ by plan, state and agreement; when your documents give a different
+            date, go by your documents. Rules last checked {longDate(RULES_LAST_CHECKED)}.
+            {legalReviewCovers("deadlines") && LEGAL_REVIEW
+              ? ` Reviewed by ${LEGAL_REVIEW.reviewer} (${LEGAL_REVIEW.licensedIn.join(", ")}) on ${longDate(LEGAL_REVIEW.date)}.`
+              : ""}
           </p>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 print:hidden">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Make these dates exact</CardTitle>
-              <CardDescription>Two answers change your severance timeline.</CardDescription>
+              <CardDescription>These answers change your severance, health and pay timelines.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-5">
-              <fieldset className="space-y-2">
-                <legend className="mb-1 text-sm font-medium text-foreground">Are you 40 or older?</legend>
-                <RadioGroup value={situation.age40Plus} onValueChange={(v) => update({ age40Plus: v as Answer })}>
-                  <RadioGroupOption value="yes" label="Yes" />
-                  <RadioGroupOption value="no" label="No" />
-                  <RadioGroupOption value="unsure" label="Prefer not to say" />
-                </RadioGroup>
-              </fieldset>
-              <fieldset className="space-y-2">
-                <legend className="mb-1 text-sm font-medium text-foreground">Were others laid off at the same time?</legend>
-                <RadioGroup value={situation.groupLayoff} onValueChange={(v) => update({ groupLayoff: v as Answer })}>
-                  <RadioGroupOption value="yes" label="Yes, a group layoff" />
-                  <RadioGroupOption value="no" label="No, just me" />
-                  <RadioGroupOption value="unsure" label="Not sure" />
-                </RadioGroup>
-              </fieldset>
-              <p className="text-xs text-muted-foreground">Saved on this device only.</p>
+            <CardContent className="space-y-3">
+              {loaded && <SituationForm plan={cardPlan} update={update} mode="extra" />}
+              <p className="text-xs text-muted-foreground">Saved only in this browser, and cleared when you sign out.</p>
             </CardContent>
           </Card>
 
@@ -224,93 +198,12 @@ export default function DeadlinesPage() {
                   aria-label="Allow NovaPivots to store health coverage details"
                 />
               </label>
-              {healthConsent && (
-                <p className="text-xs text-muted-foreground">Turning this off deletes the health details we hold.</p>
-              )}
+              {healthConsent && <p className="text-xs text-muted-foreground">Turning this off deletes the health details we hold.</p>}
               {consentError && <p className="text-xs text-destructive">{consentError}</p>}
             </CardContent>
           </Card>
         </aside>
       </div>
     </div>
-  );
-}
-
-/**
- * Deadlines drawn as a trail: a dotted line runs down the left edge, and each
- * deadline hangs off it at its waypoint date.
- */
-function Trail({ items, as: List }: { items: DeadlineItem[]; as: "ol" | "ul" }) {
-  return (
-    <List className="relative space-y-3">
-      <span
-        aria-hidden="true"
-        className="absolute bottom-6 left-6 top-6 border-l-2 border-dotted border-input"
-      />
-      {items.map((item) => (
-        <li key={item.id} className="relative flex gap-4">
-          <WaypointDate iso={item.dueDate} tone={waypointTone(item)} className="relative z-10 ring-4 ring-background" />
-          <div className="min-w-0 flex-1">
-            <DeadlineCard item={item} />
-          </div>
-        </li>
-      ))}
-    </List>
-  );
-}
-
-function DeadlineCard({ item }: { item: DeadlineItem }) {
-  return (
-    <Card>
-      <CardHeader>
-        <div className="col-span-2 flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
-            <CardTitle className="text-base">{item.title}</CardTitle>
-            {item.dueDate && (
-              <CardDescription className="mt-1 font-mono text-xs tabular-nums">
-                {new Date(`${item.dueDate}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}
-              </CardDescription>
-            )}
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-1.5">
-            <Badge variant="outline">{BASIS_LABEL[item.basis]}</Badge>
-            {item.dueDate && <UrgencyBadge item={item} />}
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
-        {item.appliesIf && (
-          <p className="text-muted-foreground">
-            <span className="font-medium text-foreground">Applies if:</span> {item.appliesIf}
-          </p>
-        )}
-        {item.notice && (
-          <Alert variant="warning">
-            <AlertDescription>{item.notice}</AlertDescription>
-          </Alert>
-        )}
-        <p className="text-foreground">{item.whatToDo}</p>
-        <details className="group rounded-md bg-muted/50 px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">How we worked this out</summary>
-          <div className="mt-2 space-y-2 text-muted-foreground">
-            <p>{item.howCalculated}</p>
-            <p><span className="font-medium text-foreground">Check:</span> {item.confirm}</p>
-            {item.source.citation && (
-              <p><span className="font-medium text-foreground">Rule:</span> <span className="font-mono text-xs">{item.source.citation}</span></p>
-            )}
-            {item.source.url && (
-              <a
-                href={item.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-              >
-                {item.source.label} <ExternalLink className="size-3.5" aria-hidden />
-              </a>
-            )}
-          </div>
-        </details>
-      </CardContent>
-    </Card>
   );
 }

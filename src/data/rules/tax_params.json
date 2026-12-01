@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "description": "Federal figures by tax or payment year. Refresh each January (Pub 15, IRS return due dates, AMT) and each October–November (HSA and FSA limits).",
+    "latestWithholdingYear": 2026
+  },
+  "years": {
+    "2026": {
+      "withholding": {
+        "supplementalRate": 0.22,
+        "supplementalMandatoryRate": 0.37,
+        "supplementalMandatoryThreshold": 1000000,
+        "socialSecurityRate": 0.062,
+        "socialSecurityWageBase": 184500,
+        "medicareRate": 0.0145,
+        "additionalMedicareRate": 0.009,
+        "additionalMedicareThreshold": 200000,
+        "sourceLabel": "IRS Publication 15 (2026)",
+        "sourceUrl": "https://www.irs.gov/publications/p15",
+        "citation": "sections on supplemental wages, Social Security and Medicare",
+        "tier": "primary",
+        "verifiedOn": "2026-11-27"
+      },
+      "returnDue": {
+        "date": "2027-04-15",
+        "extended": "2027-10-15",
+        "published": false,
+        "note": "Calendar-computed; confirm against the IRS each January.",
+        "verifiedOn": "2026-11-27"
+      },
+      "amt": {
+        "exemptionSingle": 90100,
+        "exemptionJoint": 140200,
+        "phaseoutSingle": 500000,
+        "phaseoutJoint": 1000000,
+        "sourceLabel": "IRS, tax inflation adjustments for tax year 2026",
+        "sourceUrl": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+        "tier": "primary",
+        "verifiedOn": "2026-11-27"
+      },
+      "hsa": {
+        "selfOnly": 4400,
+        "family": 8750,
+        "sourceLabel": "IRS Publication 969",
+        "sourceUrl": "https://www.irs.gov/publications/p969",
+        "tier": "primary",
+        "verifiedOn": "2026-11-27"
+      },
+      "fsa": {
+        "health": 3400,
+        "carryover": 680,
+        "dependentCare": 7500,
+        "sourceLabel": "EY summary of Rev. Proc. 2025-32",
+        "sourceUrl": "https://taxnews.ey.com/news/2025-2076",
+        "vendor": "EY",
+        "tier": "secondary",
+        "verifiedOn": "2026-11-27"
+      }
+    }
+  }
+}

@@ -1,91 +1,63 @@
 /**
- * State unemployment insurance benefit data.
+ * Unemployment benefit estimate for the runway calculator.
  *
- * Sources: DOL, state workforce agency websites (2024-2025).
- * Note: These are approximations. Actual benefits depend on
- * base period wages, eligibility, and state-specific rules.
+ * Figures come from DOL's Significant Provisions of State UI Laws (July 2026) via
+ * src/lib/rules/unemployment.ts. Where we keep a simple replacement-rate formula, the
+ * estimate is capped at DOL's maximum; elsewhere we show DOL's minimum-to-maximum range
+ * and send people to the state. The state decides eligibility and amounts.
  */
 
-export type StateUIData = {
-  maxWeekly: number;         // Maximum weekly benefit amount
-  maxWeeks: number;          // Maximum weeks of benefits
-  replacementRate: number;   // Typical % of prior wages replaced (0-1)
-  waitingWeek: boolean;      // Whether there's an unpaid waiting week
-};
+import { baseMaxWba, uiRow, uiStateName, uiStates } from "@/lib/rules/unemployment";
+import { usd } from "@/lib/rules/format";
 
-// Major states — covers ~80% of US workforce
-export const STATE_UI: Record<string, StateUIData> = {
-  AL: { maxWeekly: 315, maxWeeks: 26, replacementRate: 0.33, waitingWeek: true },
-  AZ: { maxWeekly: 320, maxWeeks: 26, replacementRate: 0.33, waitingWeek: true },
-  CA: { maxWeekly: 450, maxWeeks: 26, replacementRate: 0.45, waitingWeek: true },
-  CO: { maxWeekly: 742, maxWeeks: 26, replacementRate: 0.55, waitingWeek: true },
-  CT: { maxWeekly: 724, maxWeeks: 26, replacementRate: 0.50, waitingWeek: false },
-  DC: { maxWeekly: 444, maxWeeks: 26, replacementRate: 0.50, waitingWeek: true },
-  FL: { maxWeekly: 275, maxWeeks: 12, replacementRate: 0.25, waitingWeek: true },
-  GA: { maxWeekly: 365, maxWeeks: 26, replacementRate: 0.33, waitingWeek: false },
-  HI: { maxWeekly: 765, maxWeeks: 26, replacementRate: 0.55, waitingWeek: true },
-  IL: { maxWeekly: 632, maxWeeks: 26, replacementRate: 0.47, waitingWeek: true },
-  MA: { maxWeekly: 1015, maxWeeks: 30, replacementRate: 0.55, waitingWeek: true },
-  MD: { maxWeekly: 430, maxWeeks: 26, replacementRate: 0.38, waitingWeek: false },
-  MI: { maxWeekly: 362, maxWeeks: 20, replacementRate: 0.33, waitingWeek: true },
-  MN: { maxWeekly: 820, maxWeeks: 26, replacementRate: 0.50, waitingWeek: false },
-  NC: { maxWeekly: 350, maxWeeks: 12, replacementRate: 0.30, waitingWeek: true },
-  NJ: { maxWeekly: 830, maxWeeks: 26, replacementRate: 0.55, waitingWeek: true },
-  NY: { maxWeekly: 504, maxWeeks: 26, replacementRate: 0.40, waitingWeek: true },
-  OH: { maxWeekly: 580, maxWeeks: 26, replacementRate: 0.45, waitingWeek: true },
-  OR: { maxWeekly: 733, maxWeeks: 26, replacementRate: 0.55, waitingWeek: true },
-  PA: { maxWeekly: 594, maxWeeks: 26, replacementRate: 0.45, waitingWeek: true },
-  TX: { maxWeekly: 577, maxWeeks: 26, replacementRate: 0.40, waitingWeek: false },
-  VA: { maxWeekly: 378, maxWeeks: 26, replacementRate: 0.33, waitingWeek: true },
-  WA: { maxWeekly: 999, maxWeeks: 26, replacementRate: 0.55, waitingWeek: true },
+/** Rough share of prior weekly wages replaced, for states where we keep a formula. */
+const REPLACEMENT_RATES: Record<string, number> = {
+  AL: 0.33, AZ: 0.33, CA: 0.45, CO: 0.55, CT: 0.5, DC: 0.5, FL: 0.25, GA: 0.33, HI: 0.55, IL: 0.47, MA: 0.55, MD: 0.38,
+  MI: 0.33, MN: 0.5, NC: 0.3, NJ: 0.55, NY: 0.4, OH: 0.45, OR: 0.55, PA: 0.45, TX: 0.4, VA: 0.33, WA: 0.55,
 };
 
 export type UIEstimate = {
-  weeklyBenefit: number;
-  totalWeeks: number;
-  totalBenefit: number;
-  monthlyEquivalent: number;
-  waitingWeek: boolean;
+  state: string;
+  stateName: string;
+  /** Formula estimate capped at DOL's maximum (without dependents); null where we only show DOL's range. */
+  weeklyBenefit: number | null;
+  /** DOL's minimum and maximum weekly benefit (without dependents' allowances). */
+  weeklyRange: [number, number];
+  minWeeks: number;
+  maxWeeks: number;
+  /** weeklyBenefit × maxWeeks, if you qualify for the full duration. */
+  totalBenefit: number | null;
+  monthlyEquivalent: number | null;
+  waiting: "unpaid" | "none" | "paid_later";
   note: string;
 };
 
-/**
- * Estimate unemployment benefits for a given state and salary.
- * Returns null if the state is not in our data.
- */
-export function estimateUnemployment(
-  stateCode: string,
-  annualSalary: number,
-): UIEstimate | null {
-  const state = STATE_UI[stateCode.toUpperCase()];
-  if (!state) return null;
-
-  const weeklyWage = annualSalary / 52;
-  const rawBenefit = weeklyWage * state.replacementRate;
-  const weeklyBenefit = Math.min(Math.round(rawBenefit), state.maxWeekly);
-  const effectiveWeeks = state.waitingWeek ? state.maxWeeks - 1 : state.maxWeeks;
-  const totalBenefit = weeklyBenefit * effectiveWeeks;
-  const monthlyEquivalent = Math.round((weeklyBenefit * 52) / 12);
-
-  let note = `Up to $${weeklyBenefit}/week for ${state.maxWeeks} weeks in your state.`;
-  if (state.waitingWeek) {
-    note += " There is a 1-week unpaid waiting period.";
-  }
-  if (state.maxWeeks < 20) {
-    note += " Your state has shorter-than-average benefit duration.";
-  }
-
+export function estimateUnemployment(stateCode: string, annualSalary: number | null | undefined): UIEstimate | null {
+  const code = stateCode.toUpperCase();
+  const row = uiRow(code);
+  if (!row) return null;
+  const max = baseMaxWba(row);
+  const rate = REPLACEMENT_RATES[code];
+  const weeklyBenefit = rate && annualSalary && annualSalary > 0 ? Math.min(Math.round((annualSalary / 52) * rate), max) : null;
+  const maxWeeks = row.weeks[1];
+  const note =
+    weeklyBenefit !== null
+      ? `Estimate: about ${Math.round(rate * 100)}% of your prior weekly wage, capped at DOL's maximum of ${usd(max)} a week. Your state's formula decides the real amount.`
+      : `We don't estimate ${uiStateName(code)}'s formula yet. DOL lists ${usd(row.wbaMin[0])} to ${usd(max)} a week; your state's calculator gives your figure.`;
   return {
+    state: code,
+    stateName: uiStateName(code),
     weeklyBenefit,
-    totalWeeks: state.maxWeeks,
-    totalBenefit,
-    monthlyEquivalent,
-    waitingWeek: state.waitingWeek,
+    weeklyRange: [row.wbaMin[0], max],
+    minWeeks: row.weeks[0],
+    maxWeeks,
+    totalBenefit: weeklyBenefit !== null ? weeklyBenefit * maxWeeks : null,
+    monthlyEquivalent: weeklyBenefit !== null ? Math.round((weeklyBenefit * 52) / 12) : null,
+    waiting: row.waiting,
     note,
   };
 }
 
-export const STATE_OPTIONS = Object.keys(STATE_UI).sort().map((code) => ({
-  value: code,
-  label: code,
-}));
+export const STATE_OPTIONS = uiStates()
+  .map((code) => ({ value: code, label: uiStateName(code).replace(/^the /, "") }))
+  .sort((a, b) => a.label.localeCompare(b.label));

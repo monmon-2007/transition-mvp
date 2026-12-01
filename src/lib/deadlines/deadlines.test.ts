@@ -103,21 +103,34 @@ describe("computeDeadlines", () => {
     expect(cobra.basis).toBe("estimated");
   });
 
-  it("estimates a 90-day option window and uses a stated one when known", () => {
-    const estimated = byId(computeDeadlines({ terminationDate: "2026-02-27", equityType: "ISOs" }, TODAY), "equity-exercise")!;
-    expect(estimated.dueDate).toBe("2026-05-28");
-    expect(estimated.basis).toBe("estimated");
+  it("estimates a 90-day plan window, keeps the ISO date apart, and uses a stated deadline when known", () => {
+    const items = computeDeadlines({ terminationDate: "2026-02-27", equityType: "ISOs" }, TODAY);
+    const plan = byId(items, "equity.option-plan-deadline")!;
+    expect(plan.dueDate).toBe("2026-05-28");
+    expect(plan.basis).toBe("estimated");
+    // ISO date: earlier of Feb 27 + 3 months (May 27) and Feb 27 + 90 days (May 28).
+    const iso = byId(items, "equity.iso-tax-date")!;
+    expect(iso.dueDate).toBe("2026-05-27");
+    expect(iso.basis).toBe("calculated");
 
     const stated = byId(
       computeDeadlines({ terminationDate: "2026-02-27", equityType: "ISOs", exerciseDeadline: "2026-08-27" }, TODAY),
-      "equity-exercise",
+      "equity.option-plan-deadline",
     )!;
     expect(stated.dueDate).toBe("2026-08-27");
     expect(stated.basis).toBe("document");
   });
 
+  it("skips the ISO date for NSO-only grants", () => {
+    const items = computeDeadlines({ terminationDate: "2026-02-27", equityType: "NSOs" }, TODAY);
+    expect(byId(items, "equity.option-plan-deadline")).toBeDefined();
+    expect(byId(items, "equity.iso-tax-date")).toBeUndefined();
+  });
+
   it("ignores RSUs for exercise deadlines", () => {
-    expect(byId(computeDeadlines({ terminationDate: "2026-02-27", equityType: "RSUs" }, TODAY), "equity-exercise")).toBeUndefined();
+    const items = computeDeadlines({ terminationDate: "2026-02-27", equityType: "RSUs" }, TODAY);
+    expect(byId(items, "equity.option-plan-deadline")).toBeUndefined();
+    expect(byId(items, "equity.iso-tax-date")).toBeUndefined();
   });
 
   it.each(["H-1B", "h1b", "L-1A", "O-1", "TN"])("gives a 60-day grace period for %s", (visa) => {

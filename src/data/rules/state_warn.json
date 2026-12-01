@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "description": "Advance-notice (WARN) rules the screener can explain. Coverage turns on facts users often don't know (headcount, site aggregation, exceptions), so the screener ends in questions, never a finding. Ten other state mini-WARN laws are not covered yet.",
+    "backPayCapDays": 60,
+    "otherStatesList": {
+      "label": "U.S. Department of Labor, WARN Act compliance assistance",
+      "url": "https://www.dol.gov/agencies/eta/layoffs/warn",
+      "verifiedOn": "2026-11-28"
+    }
+  },
+  "federal": {
+    "name": "federal",
+    "label": "Federal WARN Act",
+    "noticeDays": 60,
+    "employerThreshold": "100 or more full-time employees",
+    "layoffThreshold": "generally 50 or more employees laid off at one site (a plant closing or mass layoff)",
+    "citation": "29 U.S.C. §§ 2101–2109; 20 C.F.R. part 639",
+    "sourceLabel": "U.S. Department of Labor, Worker's Guide to Advance Notice of Closings and Layoffs",
+    "sourceUrl": "https://www.dol.gov/sites/dolgov/files/ETA/Layoff/pdfs/WorkerWARN2003.pdf",
+    "tier": "primary",
+    "verifiedOn": "2026-11-27"
+  },
+  "states": {
+    "CA": {
+      "name": "California",
+      "noticeDays": 60,
+      "employerThreshold": "75 or more employees",
+      "layoffThreshold": "50 or more laid off within 30 days, regardless of percentage",
+      "notes": ["Back pay is capped at half the number of days employed.", "From 2026, notices must describe the support available to workers."],
+      "citation": "Cal. Lab. Code § 1400 et seq.",
+      "sourceLabel": "California EDD, WARN",
+      "sourceUrl": "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN/",
+      "listUrl": "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN/",
+      "listLabel": "California EDD WARN reports",
+      "tier": "primary",
+      "verifiedOn": "2026-11-28"
+    },
+    "NY": {
+      "name": "New York",
+      "noticeDays": 90,
+      "employerThreshold": "50 or more full-time employees in New York",
+      "layoffThreshold": "25 or more full-time employees affected at one site",
+      "citation": "N.Y. Lab. Law art. 25-A",
+      "sourceLabel": "New York State Department of Labor, WARN",
+      "sourceUrl": "https://dol.ny.gov/worker-adjustment-and-retraining-notification-warn",
+      "listUrl": "https://dol.ny.gov/warn-dashboard",
+      "listLabel": "New York DOL WARN dashboard",
+      "tier": "primary",
+      "verifiedOn": "2026-11-27"
+    },
+    "NJ": {
+      "name": "New Jersey",
+      "noticeDays": 90,
+      "employerThreshold": "100 or more employees",
+      "layoffThreshold": "50 or more laid off within 30 days",
+      "severance": { "weeksPerFullYear": 1, "shortNoticeExtraWeeks": 4, "waiverNeeds": "approval of the NJ Labor Commissioner or a court" },
+      "unresolved": "Whether the 100-employee count includes employees outside New Jersey isn't settled in our sources.",
+      "citation": "N.J.S.A. 34:21-1, 34:21-2",
+      "sourceLabel": "New Jersey WARN Act (as amended 2023)",
+      "sourceUrl": "https://www.nj.gov/labor/assets/PDFs/WARN/NJ_WARN_ACT_2023law.pdf",
+      "listUrl": "https://nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice",
+      "listLabel": "NJ Department of Labor WARN page (links to the notice archive)",
+      "tier": "primary",
+      "verifiedOn": "2026-11-27"
+    },
+    "WA": {
+      "name": "Washington",
+      "noticeDays": 60,
+      "employerThreshold": "50 or more employees in Washington",
+      "layoffThreshold": "a mass layoff or site closing as the state law defines it",
+      "effectiveFrom": "2025-07-27",
+      "citation": "Washington SB 5525 (2025)",
+      "sourceLabel": "Polsinelli, Washington's mini-WARN Act goes into effect",
+      "sourceUrl": "https://www.polsinelli.com/management-labor-relations/polsinelli-at-work-blog/washingtons-mini-warn-act-goes-into-effect",
+      "vendor": "Polsinelli (law firm)",
+      "listUrl": "https://esd.wa.gov/about-employees/WARN",
+      "listLabel": "Washington ESD WARN database",
+      "tier": "secondary",
+      "verifiedOn": "2026-11-27"
+    }
+  },
+  "lists": {
+    "IL": { "label": "Illinois DCEO WARN notices", "url": "https://dceo.illinois.gov/workforcedevelopment/warn.html", "verifiedOn": "2026-11-28" }
+  }
+}

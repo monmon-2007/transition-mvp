@@ -71,3 +71,57 @@ export function later(a: Date | null, b: Date | null): Date | null {
   if (!b) return a;
   return a.getTime() >= b.getTime() ? a : b;
 }
+
+/** The earlier of two dates, ignoring nulls. */
+export function earlier(a: Date | null, b: Date | null): Date | null {
+  if (!a) return b;
+  if (!b) return a;
+  return a.getTime() <= b.getTime() ? a : b;
+}
+
+/**
+ * Calendar months later, clamped to the last day of the target month
+ * (31 Jan + 3 months = 30 Apr; 30 Nov + 3 months = 28 or 29 Feb). Never shifts weekends.
+ */
+export function addMonthsClamped(date: Date, months: number): Date {
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth() + months;
+  const targetYear = y + Math.floor(m / 12);
+  const targetMonth = ((m % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(targetYear, targetMonth, Math.min(date.getUTCDate(), lastDay)));
+}
+
+/** Years later, clamped the same way (29 Feb 2028 + 1 year = 28 Feb 2029). */
+export function addYearsClamped(date: Date, years: number): Date {
+  return addMonthsClamped(date, years * 12);
+}
+
+function isWeekend(date: Date): boolean {
+  const day = date.getUTCDay();
+  return day === 0 || day === 6;
+}
+
+/**
+ * N working days after `date`, counting Monday to Friday only. Holidays aren't modeled,
+ * so the result is never later than the true date (holidays can only add time).
+ */
+export function addWorkingDays(date: Date, n: number): Date {
+  let d = date;
+  let added = 0;
+  while (added < n) {
+    d = addDays(d, 1);
+    if (!isWeekend(d)) added++;
+  }
+  return d;
+}
+
+/** The first Monday-to-Friday day after `date` (holidays not modeled). */
+export function nextBusinessDay(date: Date): Date {
+  return addWorkingDays(date, 1);
+}
+
+/** "January 31, 2027" for a UTC-midnight date. */
+export function formatLongDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
