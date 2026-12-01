@@ -1,0 +1,4 @@
+# warn-scraper is the only third-party package; the pipeline itself is standard library.
+# Pin to the version you last verified once a run has succeeded (pip freeze | grep warn-scraper).
+warn-scraper>=1.2.82,<2
+pytest>=8,<9

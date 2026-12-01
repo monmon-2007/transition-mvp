@@ -1,35 +1,19 @@
 import { MetadataRoute } from "next";
+import { SITEMAP_IDS } from "@/components/distribution/sitemaps";
+import { absoluteUrl } from "@/components/distribution/site";
+
+/**
+ * Robots rules are prefix matches, so the private routes use patterns that don't catch
+ * public pages: "/r/" (not "/r", which would block /refunds and /register), "/u$" and
+ * "/u?" for the one-click unsubscribe endpoint, "/cal/" for calendar feeds.
+ */
+const DISALLOW = ["/api/", "/onboarding/", "/design", "/app", "/brief", "/agreement", "/hardship/admin", "/feedback", "/u$", "/u?", "/r/", "/cal/"];
 
 export default function robots(): MetadataRoute.Robots {
+  const agents = ["*", "GPTBot", "ClaudeBot", "PerplexityBot", "Googlebot"];
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/api/", "/onboarding/", "/design"],
-      },
-      // Explicitly allow major AI crawlers for LLM exposure
-      {
-        userAgent: "GPTBot",
-        allow: "/",
-        disallow: ["/api/", "/onboarding/", "/design"],
-      },
-      {
-        userAgent: "ClaudeBot",
-        allow: "/",
-        disallow: ["/api/", "/onboarding/", "/design"],
-      },
-      {
-        userAgent: "PerplexityBot",
-        allow: "/",
-        disallow: ["/api/", "/onboarding/", "/design"],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: ["/api/", "/onboarding/", "/design"],
-      },
-    ],
-    sitemap: "https://www.novapivots.com/sitemap.xml",
+    // The named AI crawlers are explicitly allowed, for LLM exposure.
+    rules: agents.map((userAgent) => ({ userAgent, allow: "/", disallow: DISALLOW })),
+    sitemap: SITEMAP_IDS.map((id) => absoluteUrl(`/sitemap/${id}.xml`)),
   };
 }

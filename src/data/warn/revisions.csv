@@ -1,0 +1,21 @@
+run_date,notice_id,state,company_key,field,old_value,new_value,origin
+2026-11-20,baa590847ab66a3b,CA,example manufacturing|co,added,,300,state-direct
+2026-11-20,46f95fee96cf0ca2,CA,example robotics|corp,added,,120,state-direct
+2026-11-20,298ecb36c435970f,CA,example small studio|llc,added,,12,state-direct
+2026-11-20,5cac6b90806c6cd1,CA,sample semiconductor|inc,added,,300,state-direct
+2026-11-20,735b6719d6dc2866,IL,example fintech|llc,added,,120,state-direct
+2026-11-20,661a57196d2104a0,IL,fixture logistics|llc,added,,45,state-direct
+2026-11-20,51ab1a29b5ae5ee2,NJ,demo data services|corp,added,,75,state-direct
+2026-11-20,19985c241581be06,NJ,example cloud systems|llc,added,,55,state-direct
+2026-11-20,b0b341726d19ba96,NY,sample health technologies|llc,added,,30,state-direct
+2026-11-20,0927003774c8adbb,NY,sample media group|inc,added,,85,warn-feed
+2026-11-20,bf84fb03f3cfeadd,TX,demo devices|inc,added,,95,state-direct
+2026-11-20,316116bb4d034441,TX,demo retail holdings|llc,added,,60,state-direct
+2026-11-20,adba5ad2d6705389,TX,placeholder analytics|inc,added,,210,state-direct
+2026-11-20,5320d4025774b9ad,WA,example cloud systems|inc,added,,64,state-direct
+2026-11-20,bdf0aa3af7abcd33,WA,example robotics|corp,added,,80,state-direct
+2026-11-28,46f95fee96cf0ca2,CA,example robotics|corp,employees_affected,120,150,state-direct
+2026-11-28,46f95fee96cf0ca2,CA,example robotics|corp,effective_date,2027-01-15,2027-02-01,state-direct
+2026-11-28,46f95fee96cf0ca2,CA,example robotics|corp,notice_type,Layoff Permanent,Layoff Permanent (amended),state-direct
+2026-11-28,adba5ad2d6705389,TX,placeholder analytics|inc,employees_affected,210,225,state-direct
+2026-11-28,316116bb4d034441,TX,demo retail holdings|llc,status,current,no-longer-listed,state-direct

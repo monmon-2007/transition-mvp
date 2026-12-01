@@ -1,0 +1,5 @@
+id,state,company,company_canonical,company_dba,location,employees_affected,notice_date,effective_date,notice_type,first_seen
+f1a0000000000001,CA,EXAMPLE ROBOTICS CORP,EXAMPLE ROBOTICS CORP,,San Jose,120.0,2026-11-02,2027-01-15,Layoff Permanent,2026-11-04T10:00:00.000000Z
+f1a0000000000002,NY,Sample Media Group Inc,Sample Media Group,,Brooklyn,85.0,2026-10-28,2027-01-04,Mass layoff,2026-10-30T10:00:00.000000Z
+f1a0000000000003,OR,Example Oregon Mill LLC,Example Oregon Mill,,Portland,80.0,2026-09-23,2026-11-23,Layoff,2026-09-24T16:09:35.640276Z
+f1a0000000000004,WA,Example Cloud Systems Inc,Example Cloud Systems,,Redmond,64.0,,2026-12-14,Layoff,2026-10-16T09:00:00.000000Z

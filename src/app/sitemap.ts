@@ -1,38 +1,18 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITEMAP_IDS, sitemapFor } from "@/components/distribution/sitemaps";
+import { PAGE_REVIEW } from "@/components/distribution/site";
+import { WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
+import { gateContext } from "@/components/distribution/warn/gates";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://www.novapivots.com";
+/**
+ * Sitemaps at /sitemap/core.xml and /sitemap/warn-{state}.xml (per-state sitemaps for the
+ * WARN pages, report edge 19). robots.ts lists every one, since Next.js doesn't generate a
+ * sitemap index for generateSitemaps.
+ */
+export async function generateSitemaps() {
+  return SITEMAP_IDS.map((id) => ({ id }));
+}
 
-  return [
-    {
-      url: base,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${base}/login`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${base}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${base}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${base}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+export default async function sitemap({ id }: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  return sitemapFor(await id, WARN_DATA, gateContext(WARN_META, PAGE_REVIEW));
 }

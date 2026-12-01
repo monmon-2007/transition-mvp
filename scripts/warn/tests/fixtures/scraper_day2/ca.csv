@@ -1,0 +1,6 @@
+notice_date,effective_date,received_date,company,city,num_employees,layoff_or_closure,county,address,source_file
+11/02/2026,01/15/2027,11/03/2026,Example Robotics Corp,San Jose,120,Layoff Permanent,Santa Clara,100 Example Way,warn_report.xlsx
+11/24/2026,02/01/2027,11/24/2026,Example Robotics Corp,San Jose,150,Layoff Permanent (amended),Santa Clara,100 Example Way,warn_report.xlsx
+2026-10-01,2026-11-30,2026-10-02,Sample Semiconductor Inc.,Santa Clara,300,Closure Permanent,Santa Clara,1 Sample Ave,warn_report.xlsx
+12/01/2024,02/01/2025,12/02/2024,Example Manufacturing Co,FRESNO,300,Layoff Permanent,Fresno,5 Example Rd,warn_report.xlsx
+11/10/2026,01/10/2027,11/10/2026,Example Small Studio LLC,Oakland,12,Layoff Temporary,Alameda,9 Example St,warn_report.xlsx

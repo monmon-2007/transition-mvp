@@ -1,0 +1,23 @@
+{
+"meta": {"data_changed_on": "2026-11-28", "fixture": true, "generated_on": "2026-11-28", "schema_version": 1},
+"changes": [
+{"company_key": "placeholder analytics|inc", "company_slug": "placeholder-analytics", "date": "2026-11-28", "fields": {"employees_affected": [210, 225]}, "kind": "updated", "notice_id": "adba5ad2d6705389", "state": "TX", "url_key": "tx-2027-02-01"},
+{"company_key": "example robotics|corp", "company_slug": "example-robotics", "date": "2026-11-28", "fields": {"effective_date": ["2027-01-15", "2027-02-01"], "employees_affected": [120, 150], "notice_type": ["Layoff Permanent", "Layoff Permanent (amended)"]}, "kind": "amended", "notice_id": "46f95fee96cf0ca2", "state": "CA", "url_key": "ca-2027-01-15"},
+{"company_key": "demo retail holdings|llc", "company_slug": "demo-retail-holdings", "date": "2026-11-28", "kind": "no-longer-listed", "notice_id": "316116bb4d034441", "state": "TX", "url_key": "tx-2026-12-31"},
+{"company_key": "demo devices|inc", "company_slug": "demo-devices", "date": "2026-11-20", "kind": "added", "notice_id": "bf84fb03f3cfeadd", "state": "TX", "url_key": "tx-notice-2026-11-13"},
+{"company_key": "example robotics|corp", "company_slug": "example-robotics", "date": "2026-11-20", "kind": "added", "notice_id": "bdf0aa3af7abcd33", "state": "WA", "url_key": "wa-2027-01-22"},
+{"company_key": "example manufacturing|co", "company_slug": "example-manufacturing", "date": "2026-11-20", "kind": "added", "notice_id": "baa590847ab66a3b", "state": "CA", "url_key": "ca-2025-02-01"},
+{"company_key": "sample health technologies|llc", "company_slug": "sample-health-technologies", "date": "2026-11-20", "kind": "added", "notice_id": "b0b341726d19ba96", "state": "NY", "url_key": "ny-2027-02-10"},
+{"company_key": "placeholder analytics|inc", "company_slug": "placeholder-analytics", "date": "2026-11-20", "kind": "added", "notice_id": "adba5ad2d6705389", "state": "TX", "url_key": "tx-2027-02-01"},
+{"company_key": "example fintech|llc", "company_slug": "example-fintech", "date": "2026-11-20", "kind": "added", "notice_id": "735b6719d6dc2866", "state": "IL", "url_key": "il-2027-01-15"},
+{"company_key": "fixture logistics|llc", "company_slug": "fixture-logistics", "date": "2026-11-20", "kind": "added", "notice_id": "661a57196d2104a0", "state": "IL", "url_key": "il-2027-01-05"},
+{"company_key": "sample semiconductor|inc", "company_slug": "sample-semiconductor", "date": "2026-11-20", "kind": "added", "notice_id": "5cac6b90806c6cd1", "state": "CA", "url_key": "ca-2026-11-30"},
+{"company_key": "example cloud systems|inc", "company_slug": "example-cloud-systems", "date": "2026-11-20", "kind": "added", "notice_id": "5320d4025774b9ad", "state": "WA", "url_key": "wa-2026-12-14"},
+{"company_key": "demo data services|corp", "company_slug": "demo-data-services", "date": "2026-11-20", "kind": "added", "notice_id": "51ab1a29b5ae5ee2", "state": "NJ", "url_key": "nj-2027-02-15"},
+{"company_key": "example robotics|corp", "company_slug": "example-robotics", "date": "2026-11-20", "kind": "added", "notice_id": "46f95fee96cf0ca2", "state": "CA", "url_key": "ca-2027-01-15"},
+{"company_key": "demo retail holdings|llc", "company_slug": "demo-retail-holdings", "date": "2026-11-20", "kind": "added", "notice_id": "316116bb4d034441", "state": "TX", "url_key": "tx-2026-12-31"},
+{"company_key": "example small studio|llc", "company_slug": "example-small-studio", "date": "2026-11-20", "kind": "added", "notice_id": "298ecb36c435970f", "state": "CA", "url_key": "ca-2027-01-10"},
+{"company_key": "example cloud systems|llc", "company_slug": "example-cloud-systems-nj", "date": "2026-11-20", "kind": "added", "notice_id": "19985c241581be06", "state": "NJ", "url_key": "nj-2026-12-31"},
+{"company_key": "sample media group|inc", "company_slug": "sample-media-group", "date": "2026-11-20", "kind": "added", "notice_id": "0927003774c8adbb", "state": "NY", "url_key": "ny-2027-01-04"}
+]
+}

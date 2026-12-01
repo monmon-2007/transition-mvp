@@ -1,0 +1,164 @@
+import datetime as dt
+import os
+import tempfile
+import unittest
+
+from warnlib.fold import build_notice, dedupe, fold, in_window, prefer_state_direct
+from warnlib.gates import apply_annotations, apply_gates, gate_reasons, load_annotations, load_overrides
+from warnlib.records import RawNotice, is_closure, parse_employees
+
+TODAY = dt.date(2026, 11, 28)
+
+
+def raw(company="Example Robotics Corp", state="CA", origin="state-direct", city="San Jose", notice="2026-11-02", effective="2027-01-15", employees=120, kind="Layoff"):
+    return RawNotice(
+        state=state, company_as_filed=company, origin=origin, city=city, location_as_filed=city, notice_date=notice,
+        notice_precision="day" if notice else None, effective_date=effective, employees=employees, notice_type=kind,
+    )
+
+
+def notice(**kw):
+    base = {
+        "notice_id": kw.pop("notice_id", "n1"),
+        "state": "CA",
+        "company_slug": "example-robotics",
+        "url_key": "ca-2027-01-15",
+        "employees_max": 120,
+        "closure": False,
+        "notice_date": "2026-11-02",
+        "effective_date": "2027-01-15",
+        "status": "current",
+        "indexed_since": None,
+        "tech": False,
+    }
+    base.update(kw)
+    return base
+
+
+class RecordsTest(unittest.TestCase):
+    def test_employees(self):
+        for text, n in (("120", 120), ("120.0", 120), ("1,200", 1200), ("Approximately 75", 75), ("TBD", None), ("", None), (None, None), (64.0, 64)):
+            with self.subTest(text=text):
+                self.assertEqual(parse_employees(text), n)
+
+    def test_closure(self):
+        self.assertTrue(is_closure("Closure Permanent"))
+        self.assertTrue(is_closure("Plant Closing"))
+        self.assertFalse(is_closure("Layoff Permanent"))
+        self.assertFalse(is_closure("Not a closure"))
+        self.assertFalse(is_closure(None))
+
+
+class FoldTest(unittest.TestCase):
+    def test_dedupe_exact_repeats(self):
+        self.assertEqual(len(dedupe([raw(), raw(), raw(employees=121)])), 2)
+
+    def test_state_direct_rows_replace_matching_feed_rows(self):
+        rows = [
+            raw(),
+            raw(company="EXAMPLE ROBOTICS CORPORATION", origin="warn-feed"),  # same notice date
+            raw(company="Example Robotics LLC", origin="warn-feed", notice=None),  # same effective date, other legal form
+            raw(company="Sample Media Group Inc", state="NY", origin="warn-feed", city="Brooklyn"),
+        ]
+        kept, dropped = prefer_state_direct(rows)
+        self.assertEqual(dropped, 2)
+        self.assertEqual([r.company_as_filed for r in kept], ["Example Robotics Corp", "Sample Media Group Inc"])
+
+    def test_amendments_within_30_days_fold_and_later_ones_dont(self):
+        clusters = fold(
+            [
+                raw(notice="2026-11-02"),
+                raw(notice="2026-12-02", effective="2027-02-01", employees=150, kind="Layoff (amended)"),  # 30 days: folds
+                raw(notice="2026-12-03", effective="2027-03-01", employees=40),  # 31 days: new notice
+                raw(city="Fresno", notice="2026-11-05"),  # other location: separate
+            ]
+        )
+        sizes = sorted(len(c) for c in clusters)
+        self.assertEqual(sizes, [1, 1, 2])
+
+    def test_folded_notice_facts(self):
+        n = build_notice([raw(), raw(notice="2026-11-24", effective="2027-02-01", employees=150, kind="Layoff Permanent (amended)")])
+        self.assertEqual((n["notice_date"], n["effective_date"], n["employees_affected"], n["employees_max"]), ("2026-11-02", "2027-02-01", 150, 150))
+        self.assertEqual(len(n["filings"]), 2)
+        self.assertEqual(n["company_canonical"], "Example Robotics")
+        self.assertEqual(n["source_name"], "California Employment Development Department")
+
+    def test_additional_employee_amendment_keeps_the_original_count(self):
+        n = build_notice([raw(employees=58), raw(notice="2026-11-10", employees=8, kind="Amendment - Additional Employees")])
+        self.assertEqual((n["employees_affected"], n["employees_max"]), (58, 58))
+
+    def test_notice_id_is_stable_and_depends_on_the_original_filing(self):
+        a = build_notice([raw()])
+        b = build_notice([raw(), raw(notice="2026-11-24", employees=150)])
+        self.assertEqual(a["notice_id"], b["notice_id"])
+        self.assertNotEqual(a["notice_id"], build_notice([raw(city="Fresno")])["notice_id"])
+
+    def test_window(self):
+        self.assertTrue(in_window({"notice_date": "2025-01-01", "effective_date": "2025-03-01"}, TODAY))
+        self.assertFalse(in_window({"notice_date": "2024-01-01", "effective_date": "2024-02-01"}, TODAY))
+        self.assertFalse(in_window({"notice_date": None, "effective_date": None}, TODAY))
+
+
+class GatesTest(unittest.TestCase):
+    def test_gate_reasons(self):
+        self.assertEqual(gate_reasons(notice(), TODAY), [])
+        self.assertIn("under-50-and-not-closure", gate_reasons(notice(employees_max=49), TODAY))
+        self.assertEqual(gate_reasons(notice(employees_max=12, closure=True), TODAY), [])
+        self.assertIn("no-effective-date", gate_reasons(notice(effective_date=None), TODAY))
+        self.assertIn("no-notice-date", gate_reasons(notice(notice_date=None), TODAY))
+        self.assertIn("no-longer-listed", gate_reasons(notice(status="no-longer-listed"), TODAY))
+        self.assertIn("state-not-covered", gate_reasons(notice(state="OR"), TODAY))
+
+    def test_18_month_boundary(self):
+        # 28 Nov 2026 minus 18 months = 28 May 2025.
+        self.assertEqual(gate_reasons(notice(notice_date="2025-05-28"), TODAY), [])
+        self.assertIn("notice-older-than-18-months", gate_reasons(notice(notice_date="2025-05-27"), TODAY))
+
+    def test_budget_counts_company_pages_and_keeps_indexed_pages_first(self):
+        old = notice(notice_id="old", company_slug="a", notice_date="2026-01-10", indexed_since="2026-02-01")
+        newer = [notice(notice_id="n%d" % i, company_slug="c%d" % i, notice_date="2026-11-%02d" % (i + 1)) for i in range(5)]
+        notices = [old] + newer
+        # Budget 7 = 1 fixed + 6: the already-indexed page (2 URLs) and two more companies (2 each).
+        counts = apply_gates(notices, TODAY, budget=7, fixed_urls=1)
+        self.assertTrue(old["indexable"])
+        self.assertEqual(counts["indexable_notices"], 3)
+        self.assertEqual(sorted(n["notice_id"] for n in notices if n["indexable"]), ["n3", "n4", "old"])  # newest first
+        self.assertEqual(newer[0]["not_indexable_reasons"], ["over-index-budget"])
+        self.assertIsNone(newer[0]["indexed_since"])
+        self.assertEqual(newer[4]["indexed_since"], TODAY.isoformat())
+        self.assertEqual(old["indexed_since"], "2026-02-01")
+
+    def test_second_notice_of_an_indexed_company_costs_one_url(self):
+        notices = [notice(notice_id="a1", company_slug="a"), notice(notice_id="a2", company_slug="a", url_key="ca-2027-02-01")]
+        apply_gates(notices, TODAY, budget=4, fixed_urls=1)
+        self.assertTrue(all(n["indexable"] for n in notices))
+
+    def test_annotated_companies_come_first(self):
+        notices = [notice(notice_id="plain", company_slug="p", notice_date="2026-11-20"), notice(notice_id="tech", company_slug="t", notice_date="2026-10-01", tech=True)]
+        apply_gates(notices, TODAY, budget=3, fixed_urls=1)
+        self.assertEqual([n["notice_id"] for n in notices if n["indexable"]], ["tech"])
+
+    def test_overrides_and_annotations_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ov = os.path.join(tmp, "o.csv")
+            with open(ov, "w") as f:
+                f.write("url_path,action,reason,date\n/layoffs/example-robotics/ca-2027-01-15,noindex,no impressions after 90 days,2027-03-01\n/layoffs/x,index,ignored,\n")
+            overrides = load_overrides(ov)
+            self.assertEqual(list(overrides), ["/layoffs/example-robotics/ca-2027-01-15"])
+            self.assertTrue(gate_reasons(notice(), TODAY, overrides)[0].startswith("override"))
+
+            ann = os.path.join(tmp, "a.csv")
+            with open(ann, "w") as f:
+                f.write("company_slug,industry,layoffsfyi_url,note,checked_on\nexample-robotics,Hardware,https://layoffs.fyi/,,2026-11-28\n")
+            notices = [notice(), notice(notice_id="n2", company_slug="other")]
+            apply_annotations(notices, load_annotations(ann))
+            self.assertEqual([n["tech"] for n in notices], [True, False])
+
+            with open(ann, "w") as f:
+                f.write("company_slug,industry,layoffsfyi_url,note,checked_on\nx,Tech,https://www.warntracker.com/x,,\n")
+            with self.assertRaises(ValueError):
+                load_annotations(ann)
+
+
+if __name__ == "__main__":
+    unittest.main()
