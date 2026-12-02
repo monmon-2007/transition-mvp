@@ -79,7 +79,11 @@ describe("free checklist", () => {
   it("states each state's final-pay rule from the rules table", () => {
     expect(buildChecklist("TX").find((i) => i.key === "final-pay")!.rule).toContain("within six calendar days");
     expect(buildChecklist("CA").find((i) => i.key === "final-pay")!.rule).toContain("at the time of termination");
-    expect(buildChecklist("IL").find((i) => i.key === "final-pay")!.notes.join(" ")).toMatch(/verifying this against the statute/);
+    // Every hub state's rule is now checked against the statute or the state labor department.
+    for (const code of ["CA", "NY", "TX", "WA", "NJ", "IL"] as const) {
+      expect(buildChecklist(code).find((i) => i.key === "final-pay")!.notes.join(" ")).not.toMatch(/verifying this against the statute/);
+    }
+    expect(buildChecklist("IL").find((i) => i.key === "final-pay")!.rule).toContain("next regular payday");
   });
 });
 

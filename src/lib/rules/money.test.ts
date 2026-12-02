@@ -40,7 +40,7 @@ describe("PTO payout", () => {
     );
     expect(computePto("TX")!.lines[0]).toBe("Whether unused PTO is paid out depends on your employer's written policy.");
     expect(computePto("FL")!.lines[0]).toBe("Florida has no state payout requirement; your employer's policy controls.");
-    expect(computePto("IL")!.status).toBe("verify");
+    expect(computePto("IL")!.status).toBe("mandatory");
     expect(computePto("NY")!.lines[0]).toContain("unless your employer has a written policy");
   });
 });

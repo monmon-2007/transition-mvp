@@ -33,7 +33,11 @@
     "GA": { "status": "policy", "source": "paycor" },
     "HI": { "status": "policy", "source": "paycor" },
     "ID": { "status": "policy", "source": "paycor" },
-    "IL": { "status": "verify", "source": "paycor", "conflict": "ADP lists payout as required; Paycor lists it as depending on policy.", "localOverride": "Chicago has its own paid-leave ordinance that payroll guides say can require payout of some unused leave." },
+    "IL": {
+      "status": "mandatory", "tier": "primary", "citation": "820 ILCS 115/5",
+      "sourceLabel": "Illinois Department of Labor, Vacation FAQ", "sourceUrl": "https://labor.illinois.gov/faqs/vacation-faq.html", "verifiedOn": "2026-12-02",
+      "localOverride": "Chicago has its own paid-leave ordinance that payroll guides say can require payout of some unused leave."
+    },
     "IN": { "status": "default_unless_forfeiture", "source": "paycor" },
     "IA": { "status": "policy", "source": "paycor" },
     "KS": { "status": "policy", "source": "paycor" },

@@ -22,7 +22,7 @@ describe("rule data tables carry provenance on every row", () => {
     }
   });
 
-  it("has 51 PTO rows; 'mandatory' only on primary-verified rows; Illinois held as 'verify'", () => {
+  it("has 51 PTO rows; 'mandatory' only on primary-verified rows", () => {
     const states = Object.keys((pto as { states: Record<string, unknown> }).states);
     expect(states).toHaveLength(51);
     for (const s of states) {
@@ -30,8 +30,8 @@ describe("rule data tables carry provenance on every row", () => {
       expect(p.verifiedOn, s).toMatch(ISO);
       if (ptoStatus(s) === "mandatory") expect(p.tier, s).toBe("primary");
     }
-    expect(ptoStatus("IL")).toBe("verify");
-    expect(states.filter((s) => ptoStatus(s) === "mandatory").sort()).toEqual(["CA", "CO", "MA"]);
+    expect(ptoStatus("IL")).toBe("mandatory");
+    expect(states.filter((s) => ptoStatus(s) === "mandatory").sort()).toEqual(["CA", "CO", "IL", "MA"]);
   });
 
   it("has 53 unemployment rows (50 states, DC, PR, VI) with sane DOL figures", () => {

@@ -37,6 +37,16 @@ describe("final-pay rule types", () => {
     expect(due("AZ", { nextPayday: d("2026-12-04") })).toBe("2026-12-08");
   });
 
+  it("second-round corrections: Oklahoma and Ohio follow the regular payday; Montana layoffs are immediate", () => {
+    expect(due("OK")).toBeNull();
+    expect(due("OK", { nextPayday: d("2026-12-04") })).toBe("2026-12-04"); // no 14-day minimum
+    expect(computeFinalPay("OH", { lastDay: FRIDAY })!.needs).toEqual(["nextPayday"]);
+    expect(due("MT")).toBe("2026-11-27");
+    expect(due("CO")).toBe("2026-11-27");
+    expect(due("UT")).toBe("2026-11-28"); // 24 hours
+    expect(due("TN", { nextPayday: d("2026-12-04") })).toBe("2026-12-18"); // 21 days is later
+  });
+
   it("statute corrections: immediate in Nevada and Michigan, business days in Delaware", () => {
     expect(due("NV")).toBe("2026-11-27");
     expect(due("MI")).toBe("2026-11-27");
@@ -62,10 +72,11 @@ describe("final-pay rule types", () => {
 
 describe("final-pay provenance and copy", () => {
   it("marks statute-verified rows primary and vendor rows secondary", () => {
-    for (const s of ["CA", "MA", "TX", "NY", "NC", "WA", "NJ", "FL", "VA", "AZ", "MN", "OR", "MD", "DC", "NV", "MO", "WI", "MI", "SC", "VT", "ME", "ID", "NH", "DE", "RI", "WV", "KS"]) {
+    for (const s of ["CA", "MA", "TX", "NY", "NC", "WA", "NJ", "FL", "VA", "AZ", "MN", "OR", "MD", "DC", "NV", "MO", "WI", "MI", "SC", "VT", "ME", "ID", "NH", "DE", "RI", "WV", "KS",
+      "UT", "PA", "OH", "IL", "CT", "TN", "LA", "NE", "OK", "KY", "IA", "IN", "SD", "MT", "ND", "WY", "CO", "HI", "AK", "AR"]) {
       expect(computeFinalPay(s, { lastDay: FRIDAY })!.provenance.tier).toBe("primary");
     }
-    for (const s of ["CO", "IL", "PA", "GA"]) {
+    for (const s of ["GA", "AL", "MS", "NM"]) {
       const p = computeFinalPay(s, { lastDay: FRIDAY })!.provenance;
       expect(p.tier).toBe("secondary");
       expect(p.vendor).toBeTruthy();

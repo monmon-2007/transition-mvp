@@ -1,7 +1,7 @@
 /**
  * Paying out earned vacation/PTO at separation (edge 24). Data: src/data/rules/state_pto.json.
- * "mandatory" ships only where a primary source and both vendor tables agree; Illinois
- * stays "verify" until the statute is read.
+ * "mandatory" ships only on a primary source (statute or state labor department); Illinois
+ * rests on the Illinois Department of Labor's reading of 820 ILCS 115/5.
  */
 
 import data from "@/data/rules/state_pto.json";
