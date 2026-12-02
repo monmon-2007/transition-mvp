@@ -25,7 +25,12 @@
   "states": {
     "AL": { "rule": { "type": "no_state_law" }, "ruleText": "on the regular payday; Alabama has no state final-pay deadline", "source": "paycor" },
     "AK": { "rule": { "type": "working_days", "n": 3 }, "ruleText": "within 3 working days", "source": "paycor" },
-    "AZ": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "working_days", "n": 7 }] }, "ruleText": "by the next regular payday or within 7 working days, whichever is earlier", "source": "paycor" },
+    "AZ": {
+      "rule": { "type": "working_days", "n": 7 }, "ruleText": "within 7 working days, or by the end of the next regular pay period if that is sooner",
+      "tier": "primary", "citation": "A.R.S. § 23-353(A)",
+      "sourceLabel": "Arizona Revised Statutes section 23-353", "sourceUrl": "https://www.azleg.gov/ars/23/00353.htm", "verifiedOn": "2026-12-02",
+      "note": "If your next regular pay period ends before the 7th working day, the deadline is the end of that pay period."
+    },
     "AR": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
     "CA": {
       "rule": { "type": "immediate" }, "ruleText": "at the time of termination", "includesVacation": true,
@@ -40,8 +45,18 @@
       "sourceLabel": "Colorado Department of Labor and Employment, INFO #3E", "sourceUrl": "https://cdle.colorado.gov/sites/cdle/files/info_%233e_payment_of_earned_vacation_upon_separation_of_employment_05.29.24.pdf", "verifiedOn": "2026-11-27"
     },
     "CT": { "rule": { "type": "next_business_day" }, "ruleText": "by the next business day", "source": "paycor" },
-    "DE": { "rule": { "type": "later_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 3 }] }, "ruleText": "by the next regular payday or 3 days after your last day, whichever is later", "source": "paycor" },
-    "DC": { "rule": { "type": "next_business_day" }, "ruleText": "by the next business day", "source": "paycor" },
+    "DE": {
+      "rule": { "type": "later_of", "of": [{ "type": "next_regular_payday" }, { "type": "working_days", "n": 3 }] }, "ruleText": "by the later of the next regular payday or 3 business days after your last day worked",
+      "tier": "primary", "citation": "19 Del. C. § 1103(a)",
+      "sourceLabel": "Delaware Code, title 19, section 1103", "sourceUrl": "https://delcode.delaware.gov/title19/c011/index.html", "verifiedOn": "2026-12-02",
+      "note": "We don't skip holidays when counting business days, so our date can be a day early."
+    },
+    "DC": {
+      "rule": { "type": "next_business_day" }, "ruleText": "by the next working day",
+      "tier": "primary", "citation": "D.C. Code § 32-1303(1)",
+      "sourceLabel": "D.C. Code section 32-1303", "sourceUrl": "https://code.dccouncil.gov/us/dc/council/code/sections/32-1303", "verifiedOn": "2026-12-02",
+      "note": "If you were responsible for the employer's money, it can take up to 4 days to check your accounts first."
+    },
     "FL": {
       "rule": { "type": "no_state_law" }, "ruleText": "on the regular payday; Florida has no state final-pay deadline",
       "tier": "primary", "citation": "Fla. Stat. ch. 448 (no final-pay deadline)",
@@ -49,28 +64,68 @@
     },
     "GA": { "rule": { "type": "no_state_law" }, "ruleText": "on the regular payday; Georgia has no state final-pay deadline", "source": "paycor" },
     "HI": { "rule": { "type": "immediate" }, "ruleText": "at the time of discharge, or by the next working day in some circumstances", "source": "paycor" },
-    "ID": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 10 }] }, "ruleText": "by the next regular payday or within 10 days, whichever is earlier (or within 48 hours of a written request, not counting weekends and holidays)", "source": "paycor" },
+    "ID": {
+      "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "working_days", "n": 10 }] }, "ruleText": "by the next regular payday or within 10 days, not counting weekends and holidays, whichever is earlier",
+      "tier": "primary", "citation": "Idaho Code § 45-606(1)",
+      "sourceLabel": "Idaho Code section 45-606", "sourceUrl": "https://legislature.idaho.gov/statutesrules/idstat/Title45/T45CH6/SECT45-606/", "verifiedOn": "2026-12-02",
+      "note": "If you ask in writing for earlier payment, wages are due within 48 hours of the request, not counting weekends and holidays. We don't skip holidays when counting, so our date can be a day early."
+    },
     "IL": { "rule": { "type": "next_regular_payday" }, "ruleText": "at separation if possible, and no later than the next regular payday", "source": "paycor" },
     "IN": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
     "IA": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
-    "KS": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
+    "KS": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday",
+      "tier": "primary", "citation": "K.S.A. 44-315(a)",
+      "sourceLabel": "Kansas Statutes section 44-315", "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch44/044_003_0015.html", "verifiedOn": "2026-12-02"
+    },
     "KY": { "rule": { "type": "later_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 14 }] }, "ruleText": "by the next regular payday or 14 days after separation, whichever is later", "source": "paycor" },
     "LA": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 15 }] }, "ruleText": "by the next regular payday or within 15 days, whichever is earlier", "source": "paycor" },
-    "ME": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "days_after_demand", "n": 14 }] }, "ruleText": "by the next regular payday or within 2 weeks of your request for payment, whichever is earlier", "source": "paycor" },
-    "MD": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
+    "ME": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "by your next established payday",
+      "tier": "primary", "citation": "26 M.R.S. § 626",
+      "sourceLabel": "Maine Revised Statutes, title 26, section 626", "sourceUrl": "https://legislature.maine.gov/statutes/26/title26sec626.html", "verifiedOn": "2026-12-02"
+    },
+    "MD": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "on or before the day you would have been paid if your job hadn't ended",
+      "tier": "primary", "citation": "Md. Code, Lab. & Empl. § 3-505(a)",
+      "sourceLabel": "Maryland Code, Labor and Employment section 3-505", "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=3-505&enactments=false", "verifiedOn": "2026-12-02"
+    },
     "MA": {
       "rule": { "type": "immediate" }, "ruleText": "in full on the day of discharge", "includesVacation": true,
       "tier": "primary", "citation": "M.G.L. c. 149, § 148",
       "sourceLabel": "Massachusetts General Laws, chapter 149, section 148", "sourceUrl": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section148", "verifiedOn": "2026-11-27"
     },
-    "MI": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
-    "MN": { "rule": { "type": "hours_after_demand", "n": 24 }, "ruleText": "within 24 hours of your written request for payment", "source": "paycor" },
+    "MI": {
+      "rule": { "type": "immediate" }, "ruleText": "immediately, as soon as the amount can with due diligence be determined",
+      "tier": "primary", "citation": "MCL 408.475(2)",
+      "sourceLabel": "Michigan Compiled Laws section 408.475", "sourceUrl": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-408-475", "verifiedOn": "2026-12-02",
+      "note": "The statute allows the time needed, with due diligence, to work out the amount, so payment a short time after your last day can be on time."
+    },
+    "MN": {
+      "rule": { "type": "days_after_demand", "n": 0 }, "ruleText": "on your written request (late-payment penalties can start 24 hours after it)",
+      "tier": "primary", "citation": "Minn. Stat. § 181.13(a)",
+      "sourceLabel": "Minnesota Statutes section 181.13", "sourceUrl": "https://www.revisor.mn.gov/statutes/cite/181.13", "verifiedOn": "2026-12-02"
+    },
     "MS": { "rule": { "type": "no_state_law" }, "ruleText": "on the regular payday; Mississippi has no state final-pay deadline", "source": "paycor" },
-    "MO": { "rule": { "type": "immediate" }, "ruleText": "at the time of discharge", "source": "paycor" },
+    "MO": {
+      "rule": { "type": "immediate" }, "ruleText": "on the day of discharge",
+      "tier": "primary", "citation": "RSMo § 290.110",
+      "sourceLabel": "Revised Statutes of Missouri section 290.110", "sourceUrl": "https://revisor.mo.gov/main/OneSection.aspx?section=290.110", "verifiedOn": "2026-12-02",
+      "note": "Missouri's late-payment penalty depends on a written request for your pay (RSMo 290.110)."
+    },
     "MT": { "rule": { "type": "immediate" }, "ruleText": "immediately (within 4 hours, or by the end of that business day)", "source": "paycor" },
     "NE": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 14 }] }, "ruleText": "by the next regular payday or within 2 weeks, whichever is earlier", "source": "paycor" },
-    "NV": { "rule": { "type": "calendar_days", "n": 3 }, "ruleText": "within 3 days", "source": "paycor" },
-    "NH": { "rule": { "type": "hours", "n": 72 }, "ruleText": "within 72 hours", "source": "paycor" },
+    "NV": {
+      "rule": { "type": "immediate" }, "ruleText": "immediately at discharge",
+      "tier": "primary", "citation": "NRS 608.020",
+      "sourceLabel": "Nevada Revised Statutes chapter 608 (NRS 608.020)", "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-608.html#NRS608Sec020", "verifiedOn": "2026-12-02",
+      "note": "Wages are also due immediately if you're put on a temporary layoff with a chance of recall."
+    },
+    "NH": {
+      "rule": { "type": "hours", "n": 72 }, "ruleText": "within 72 hours",
+      "tier": "primary", "citation": "RSA 275:44(I)",
+      "sourceLabel": "New Hampshire RSA 275:44", "sourceUrl": "https://gc.nh.gov/rsa/html/XXIII/275/275-44.htm", "verifiedOn": "2026-12-02"
+    },
     "NJ": {
       "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday for the pay period",
       "tier": "primary", "citation": "N.J.S.A. 34:11-4.3, as described by the NJ Department of Labor",
@@ -91,10 +146,23 @@
     "ND": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
     "OH": { "rule": { "type": "earlier_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 15 }] }, "ruleText": "by the next regular payday or within 15 days, whichever is earlier", "source": "paycor" },
     "OK": { "rule": { "type": "later_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 14 }] }, "ruleText": "by the next regular payday or within 14 days, whichever is later", "source": "paycor" },
-    "OR": { "rule": { "type": "next_business_day" }, "ruleText": "by the end of the next business day", "source": "paycor" },
+    "OR": {
+      "rule": { "type": "next_business_day" }, "ruleText": "by the end of the first business day after your job ends",
+      "tier": "primary", "citation": "ORS 652.140(1)",
+      "sourceLabel": "Oregon Revised Statutes chapter 652 (section 652.140)", "sourceUrl": "https://www.oregonlegislature.gov/bills_laws/ors/ors652.html", "verifiedOn": "2026-12-02"
+    },
     "PA": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
-    "RI": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
-    "SC": { "rule": { "type": "earlier_of", "of": [{ "type": "hours", "n": 48 }, { "type": "next_regular_payday" }] }, "ruleText": "within 48 hours or by the next regular payday, whichever is earlier (and never more than 30 days)", "source": "paycor" },
+    "RI": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday",
+      "tier": "primary", "citation": "R.I. Gen. Laws § 28-14-4(a)",
+      "sourceLabel": "Rhode Island General Laws section 28-14-4", "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE28/28-14/28-14-4.htm", "verifiedOn": "2026-12-02"
+    },
+    "SC": {
+      "rule": { "type": "earlier_of", "of": [{ "type": "hours", "n": 48 }, { "type": "next_regular_payday" }] }, "ruleText": "within 48 hours of separation or by the next regular payday, which can't be more than 30 days away",
+      "tier": "primary", "citation": "S.C. Code § 41-10-50",
+      "sourceLabel": "South Carolina Code section 41-10-50", "sourceUrl": "https://www.scstatehouse.gov/code/t41c010.php", "verifiedOn": "2026-12-02",
+      "note": "The statute gives both times; we show the earlier date."
+    },
     "SD": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "note": "Your employer may hold the final paycheck until company property is returned.", "source": "paycor" },
     "TN": { "rule": { "type": "later_of", "of": [{ "type": "next_regular_payday" }, { "type": "calendar_days", "n": 21 }] }, "ruleText": "by the next regular payday or within 21 days, whichever is later", "source": "paycor" },
     "TX": {
@@ -104,15 +172,31 @@
       "wageClaimLabel": "the Texas Workforce Commission", "wageClaimUrl": "https://www.twc.texas.gov/programs/wage-and-hour/texas-payday-law"
     },
     "UT": { "rule": { "type": "hours", "n": 24 }, "ruleText": "within 24 hours", "source": "paycor" },
-    "VT": { "rule": { "type": "hours", "n": 72 }, "ruleText": "within 72 hours of discharge", "source": "paycor" },
-    "VA": { "rule": { "type": "next_regular_payday" }, "ruleText": "on or before the next regular payday", "source": "paycor" },
+    "VT": {
+      "rule": { "type": "hours", "n": 72 }, "ruleText": "within 72 hours of discharge",
+      "tier": "primary", "citation": "21 V.S.A. § 342",
+      "sourceLabel": "Vermont Statutes, title 21, section 342", "sourceUrl": "https://legislature.vermont.gov/statutes/section/21/005/00342", "verifiedOn": "2026-12-02"
+    },
+    "VA": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "on or before the date you would have been paid for that work if your job hadn't ended",
+      "tier": "primary", "citation": "Va. Code § 40.1-29",
+      "sourceLabel": "Code of Virginia section 40.1-29", "sourceUrl": "https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-29/", "verifiedOn": "2026-12-02"
+    },
     "WA": {
       "rule": { "type": "end_of_pay_period" }, "ruleText": "at the end of the established pay period",
       "tier": "primary", "citation": "RCW 49.48.010",
       "sourceLabel": "Revised Code of Washington 49.48.010", "sourceUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.48.010", "verifiedOn": "2026-11-28"
     },
-    "WV": { "rule": { "type": "next_regular_payday" }, "ruleText": "on or before the next regular payday", "source": "paycor" },
-    "WI": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" },
+    "WV": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "on or before the next regular payday",
+      "tier": "primary", "citation": "W. Va. Code § 21-5-4(b)",
+      "sourceLabel": "West Virginia Code section 21-5-4", "sourceUrl": "https://code.wvlegislature.gov/21-5-4/", "verifiedOn": "2026-12-02"
+    },
+    "WI": {
+      "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday",
+      "tier": "primary", "citation": "Wis. Stat. § 109.03(2)",
+      "sourceLabel": "Wisconsin Statutes section 109.03", "sourceUrl": "https://docs.legis.wisconsin.gov/statutes/statutes/109/03", "verifiedOn": "2026-12-02"
+    },
     "WY": { "rule": { "type": "next_regular_payday" }, "ruleText": "by the next regular payday", "source": "paycor" }
   }
 }

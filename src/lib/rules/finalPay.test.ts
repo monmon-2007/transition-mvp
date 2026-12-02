@@ -30,8 +30,19 @@ describe("final-pay rule types", () => {
   });
 
   it("earlier-of rules give a valid bound from any known part", () => {
-    expect(due("AZ")).toBe("2026-12-08"); // 7 working days when the payday is unknown
-    expect(due("AZ", { nextPayday: d("2026-12-04") })).toBe("2026-12-04");
+    expect(due("ID")).toBe("2026-12-11"); // 10 working days when the payday is unknown
+    expect(due("ID", { nextPayday: d("2026-12-04") })).toBe("2026-12-04");
+    // Arizona's other bound is the end of the next pay period, not the payday, so the payday doesn't move it.
+    expect(due("AZ")).toBe("2026-12-08");
+    expect(due("AZ", { nextPayday: d("2026-12-04") })).toBe("2026-12-08");
+  });
+
+  it("statute corrections: immediate in Nevada and Michigan, business days in Delaware", () => {
+    expect(due("NV")).toBe("2026-11-27");
+    expect(due("MI")).toBe("2026-11-27");
+    expect(due("DE")).toBeNull();
+    expect(due("DE", { nextPayday: d("2026-11-30") })).toBe("2026-12-02"); // 3 business days beats an earlier payday
+    expect(due("DC")).toBe("2026-11-30");
   });
 
   it("later-of rules wait for every part", () => {
@@ -41,16 +52,17 @@ describe("final-pay rule types", () => {
 
   it("demand-based and pay-period rules", () => {
     expect(due("MN")).toBeNull();
-    expect(due("MN", { demandDate: d("2026-12-01") })).toBe("2026-12-02");
+    expect(due("MN", { demandDate: d("2026-12-01") })).toBe("2026-12-01"); // due on written demand
     expect(computeFinalPay("WA", { lastDay: FRIDAY })!.needs).toEqual(["payPeriodEnd"]);
     expect(due("WA", { payPeriodEnd: d("2026-11-30") })).toBe("2026-11-30");
-    expect(finalPayInputsFor("ME")).toEqual(["nextPayday", "demandDate"]);
+    expect(finalPayInputsFor("ME")).toEqual(["nextPayday"]);
+    expect(finalPayInputsFor("MN")).toEqual(["demandDate"]);
   });
 });
 
 describe("final-pay provenance and copy", () => {
   it("marks statute-verified rows primary and vendor rows secondary", () => {
-    for (const s of ["CA", "MA", "TX", "NY", "NC", "WA", "NJ", "FL"]) {
+    for (const s of ["CA", "MA", "TX", "NY", "NC", "WA", "NJ", "FL", "VA", "AZ", "MN", "OR", "MD", "DC", "NV", "MO", "WI", "MI", "SC", "VT", "ME", "ID", "NH", "DE", "RI", "WV", "KS"]) {
       expect(computeFinalPay(s, { lastDay: FRIDAY })!.provenance.tier).toBe("primary");
     }
     for (const s of ["CO", "IL", "PA", "GA"]) {
