@@ -60,7 +60,7 @@ function buildMissingItems(intake: LayoffIntakeApiResponse): MissingItem[] {
     missing.push({ field: "severanceOffered", label: "Severance status confirmed", impact: "Critical for understanding financial runway and legal obligations" });
   }
   if (intake.severanceOffered === "yes" && !intake.severanceAmount) {
-    missing.push({ field: "severanceAmount", label: "Severance amount", impact: "Needed to evaluate whether the offer is appropriate for your tenure" });
+    missing.push({ field: "severanceAmount", label: "Severance amount", impact: "Needed for your runway and withholding estimates" });
   }
   if (!intake.healthEndDate && intake.healthActive === "yes") {
     missing.push({ field: "healthEndDate", label: "Health insurance end date", impact: "Needed to plan COBRA or ACA enrollment timing accurately" });
@@ -69,7 +69,7 @@ function buildMissingItems(intake: LayoffIntakeApiResponse): MissingItem[] {
     missing.push({ field: "exerciseDeadline", label: "Stock option exercise deadline", impact: "This is a hard deadline — options expire and cannot be recovered" });
   }
   if (!intake.ptoPayoutExpected || intake.ptoPayoutExpected === "unsure") {
-    missing.push({ field: "ptoPayoutExpected", label: "PTO payout status", impact: "Could be meaningful additional compensation owed to you" });
+    missing.push({ field: "ptoPayoutExpected", label: "PTO payout status", impact: "Unused vacation can add to your final pay, depending on your state and your employer's policy" });
   }
 
   return missing;

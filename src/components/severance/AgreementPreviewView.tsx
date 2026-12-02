@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import posthog from "posthog-js";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Sparkles } from "lucide-react";
 import AiNotice from "@/components/AiNotice";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PreviewUnlockCard } from "@/components/pricing/UnlockCard";
-import { NOT_A_SUBSTITUTE, SCANNED_PAGES_NOTE } from "@/lib/severance/copy";
+import { AI_RESULT_BANNER, NOT_A_SUBSTITUTE, SCANNED_PAGES_NOTE } from "@/lib/severance/copy";
 import { DOCUMENT_TYPE_LABELS, isUnlocked, type AgreementDeadline, type PreviewView } from "@/lib/severance/types";
 import { ClauseCard, LockedClauseRow } from "./ClauseCard";
 
@@ -65,6 +66,10 @@ export default function AgreementPreviewView({ view, onUnlock }: { view: Preview
 
   return (
     <div className="space-y-8">
+      <Alert variant="info" icon={<Sparkles aria-hidden />}>
+        <AlertDescription className="text-sm text-foreground">{AI_RESULT_BANNER}</AlertDescription>
+      </Alert>
+
       <section aria-labelledby="agreement-header" className="rounded-xl border border-border bg-card p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {DOCUMENT_TYPE_LABELS[header?.documentType ?? ""] ?? "Agreement"}

@@ -19,7 +19,7 @@ import { parseDate } from "@/lib/deadlines/dates";
 import { MoneyLedger } from "@/components/rules/MoneyLedger";
 import { fetchLayoffIntake } from "@/lib/api/layoffIntake";
 import { explainerFor, GENERAL_QUESTIONS } from "@/lib/severance/clauseLibrary";
-import { BRIEF_FOOTER } from "@/lib/severance/copy";
+import { BRIEF_FOOTER, BRIEF_NOTICE } from "@/lib/severance/copy";
 import { stateFromText } from "@/lib/severance/barReferral";
 import { DOCUMENTS, EMPTY_NOTES, loadNotes, notesKey, saveNotes, sortedTimeline, type BriefNotes } from "@/lib/severance/briefNotes";
 import { isUnlocked, type BriefData, type UnlockedClause } from "@/lib/severance/types";
@@ -152,6 +152,7 @@ export default function BriefPage() {
       <header className="break-inside-avoid-page">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Brief for a consultation with a lawyer</p>
         <h1 className="mt-1 text-2xl font-semibold text-foreground">{cover.name || "My severance agreement"}</h1>
+        <p className="mt-2 rounded-md border border-border px-3 py-2 text-sm text-foreground">{BRIEF_NOTICE}</p>
         <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           {[
             ["Employer", cover.employer],

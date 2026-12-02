@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { checkFeatureAccess } from "@/lib/checkSubscription";
 
 import { anthropicConfigured, callClaude, models } from "@/lib/ai/claude";
+import { DRAFT_GOALS, cleanField, draftProblems, pickGoals } from "@/lib/severance/draftGuard";
 
 /* ─── Types ─── */
 export type NegotiationContext = {
@@ -21,8 +22,32 @@ export type NegotiationAnswers = {
   tenure: string;          // "<1 year" | "1-2 years" | "2-5 years" | "5-10 years" | "10+ years"
   layoffType: string;      // "company-wide" | "targeted" | "unsure"
   hrConversation: string;  // "not-yet" | "open" | "said-final"
-  goals: string[];         // ["additional-weeks", "extended-benefits", "non-compete-removal", "positive-reference", "other"]
+  goals: string[];         // only keys of DRAFT_GOALS reach the prompt
 };
+
+/** Request fields reduced to known values and short plain text before any prompt is built. */
+function sanitize(ctx: NegotiationContext, answers: NegotiationAnswers): { ctx: NegotiationContext; answers: NegotiationAnswers } {
+  const pick = <T extends string>(v: unknown, allowed: readonly T[]): T | "" => (allowed.includes(v as T) ? (v as T) : "");
+  return {
+    ctx: {
+      company: cleanField(ctx.company),
+      role: cleanField(ctx.role),
+      severanceAmount: cleanField(ctx.severanceAmount, 40),
+      severancePaymentType: pick(ctx.severancePaymentType, ["lump-sum", "continued-payroll"]) || null,
+      severanceSignDeadline: cleanField(ctx.severanceSignDeadline, 40),
+      releaseRequired: pick(ctx.releaseRequired, ["yes", "no"]) || null,
+      nonCompete: pick(ctx.nonCompete, ["yes", "no"]) || null,
+      // Never sent to the model: a governing-law state invites "non-competes are void here" claims.
+      governingLaw: null,
+    },
+    answers: {
+      tenure: pick(answers.tenure, ["<1 year", "1-2 years", "2-5 years", "5-10 years", "10+ years"]),
+      layoffType: pick(answers.layoffType, ["company-wide", "targeted", "unsure"]),
+      hrConversation: pick(answers.hrConversation, ["not-yet", "open", "said-final"]),
+      goals: pickGoals(answers.goals),
+    },
+  };
+}
 
 /* ─── Prompt builder ─── */
 function buildPrompt(ctx: NegotiationContext, answers: NegotiationAnswers): string {
@@ -37,15 +62,8 @@ function buildPrompt(ctx: NegotiationContext, answers: NegotiationAnswers): stri
   };
   const tenure = tenureMap[answers.tenure] || answers.tenure;
 
-  const goalDescriptions: Record<string, string> = {
-    "additional-weeks": "additional weeks of severance pay",
-    "extended-benefits": "extended health insurance coverage beyond the current period",
-    "non-compete-removal": "removal or narrowing of the non-compete clause",
-    "positive-reference": "a confirmed written reference or rehire-eligible status",
-    "other": "any other reasonable adjustments to the terms",
-  };
-  const goalsList = answers.goals
-    .map((g) => goalDescriptions[g] || g)
+  const goalsList = pickGoals(answers.goals)
+    .map((g) => DRAFT_GOALS[g])
     .join("; ");
 
   const hrContext =
@@ -64,7 +82,7 @@ function buildPrompt(ctx: NegotiationContext, answers: NegotiationAnswers): stri
 
   const isShortTenure = answers.tenure === "<1 year";
   const shortTenureNote = isShortTenure
-    ? `\n- IMPORTANT CONTEXT: They were laid off shortly after joining. They left a previous stable position to accept this role. This is a uniquely disruptive situation — frame the ask around the disruption of leaving a stable role, any relocation or competing offers declined, and the reasonable expectation that a bridge/additional support is fair given the circumstances.`
+    ? `\n- Context: They were laid off shortly after joining, after leaving a previous stable position to accept this role. Mention the disruption of leaving a stable role as context for the request.`
     : "";
 
   return `Write a professional severance negotiation email for someone in the following situation. Write ONLY the email — nothing else. Start with "Subject:" on the first line.
@@ -74,19 +92,20 @@ Situation:
 - Severance offered: ${ctx.severanceAmount ? ctx.severanceAmount : "a package was offered"}${ctx.severancePaymentType === "lump-sum" ? " as a lump sum" : ctx.severancePaymentType === "continued-payroll" ? " as continued payroll" : ""}
 ${ctx.severanceSignDeadline ? `- Sign deadline: ${ctx.severanceSignDeadline}` : ""}
 ${ctx.releaseRequired === "yes" ? "- A release of claims is required to receive severance" : ""}
-${ctx.nonCompete === "yes" ? `- A non-compete clause is included${ctx.governingLaw ? ` (governed by ${ctx.governingLaw} law)` : ""}` : ""}
+${ctx.nonCompete === "yes" ? "- A non-compete clause is included" : ""}
 - ${layoffContext}
 - ${hrContext}
-- What they're hoping to achieve: ${goalsList || "an improved overall package"}${shortTenureNote}
+- What they're asking for: ${goalsList || "a review of the overall terms"}${shortTenureNote}
 
 Requirements for the email:
 - Professional, warm, and non-confrontational
 - 200–280 words
 - Acknowledges appreciation for the support during the transition
 ${isShortTenure ? "- Mentions that they made a significant career decision to join, framing the disruption as context for the ask" : "- References their tenure naturally without making it sound like a threat"}
-- Asks specifically for the goals listed above
-- Leaves room for dialogue — not an ultimatum
-- Does not use legal language or cite rights
+- Asks only for the items listed above, as polite requests; adds no other requests
+- Leaves room for dialogue — not an ultimatum, and no consequences if the answer is no
+- Does not mention lawyers, lawsuits, legal claims, discrimination, laws, statutes or rights
+- Does not say whether any term is enforceable, legal or required by law
 - Does not say the package is inadequate or unfair
 - Ends warmly and with openness to discussion
 
@@ -98,16 +117,9 @@ function generateTemplateEmail(ctx: NegotiationContext, answers: NegotiationAnsw
   const company = ctx.company || "the company";
   const role = ctx.role || "my role";
 
-  const goalDescriptions: Record<string, string> = {
-    "additional-weeks": "additional weeks of severance pay",
-    "extended-benefits": "extended health insurance coverage",
-    "non-compete-removal": "removal or narrowing of the non-compete restriction",
-    "positive-reference": "a confirmed reference or rehire-eligible designation",
-    "other": "a review of the overall terms",
-  };
-
-  const goalsText = answers.goals.length > 0
-    ? answers.goals.map((g) => `- ${goalDescriptions[g] || g}`).join("\n")
+  const goals = pickGoals(answers.goals);
+  const goalsText = goals.length > 0
+    ? goals.map((g) => `- ${DRAFT_GOALS[g]}`).join("\n")
     : "- A review of the overall package terms";
 
   const isRecentHire = answers.tenure === "<1 year";
@@ -168,11 +180,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { context, answers } = body;
-
-  if (!context || !answers) {
+  if (!body?.context || !body?.answers) {
     return NextResponse.json({ error: "Missing context or answers" }, { status: 400 });
   }
+  const { ctx: context, answers } = sanitize(body.context, body.answers);
 
   // Without a key, return the template (the feature still works).
   if (!anthropicConfigured()) {
@@ -193,6 +204,10 @@ export async function POST(req: NextRequest) {
       effort: "low",
     });
     if (!result.ok) {
+      return NextResponse.json({ email: generateTemplateEmail(context, answers), source: "template", disclaimer: TEMPLATE_DISCLAIMER });
+    }
+    // A draft that strays into legal claims, threats or verdicts is never shown; the template is.
+    if (draftProblems(result.text).length > 0) {
       return NextResponse.json({ email: generateTemplateEmail(context, answers), source: "template", disclaimer: TEMPLATE_DISCLAIMER });
     }
     return NextResponse.json({ email: result.text, source: "ai", disclaimer: AI_DISCLAIMER });

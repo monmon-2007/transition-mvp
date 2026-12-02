@@ -104,7 +104,7 @@ export function buildLedger(i: LedgerInputs): Ledger {
       id: "nj-severance",
       label: "New Jersey statutory severance",
       amount: i.njSeverance.amount,
-      detail: "Only if the law applies, from the thresholds you entered.",
+      detail: "Only if the law applies, from the thresholds you entered. An employment lawyer can tell you if it does.",
       source: "N.J.S.A. 34:21-2",
       flag: "only if the law applies",
     });
@@ -114,7 +114,7 @@ export function buildLedger(i: LedgerInputs): Ledger {
       id: "warn-shortfall",
       label: `WARN notice shortfall (${i.warnUpperBound.lawName} law), upper bound`,
       amount: i.warnUpperBound.amount,
-      detail: "Upper bound if covered: shortfall days × your daily pay.",
+      detail: "Upper bound if covered: shortfall days (up to 60) × your daily pay, before any reduction for pay you received for that period. An employment lawyer can tell you if the law applies.",
       source: "29 U.S.C. 2104",
       flag: "only if the law applies",
     });

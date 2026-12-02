@@ -81,7 +81,8 @@ export function WarnScreener({ plan, update, separation }: PlanCardProps) {
             {r.backPayUpperBound !== null && r.shortfall !== null && r.shortfall > 0 && (
               <p>
                 Upper bound if covered: {usd(r.backPayUpperBound)} ({Math.min(r.shortfall, 60)} days × your daily pay). This assumes the law applies
-                and you weren&apos;t paid through the notice period.
+                and you weren&apos;t paid through the notice period. Under the federal law, the amount is reduced by wages and certain other
+                payments the employer made for that period (29 U.S.C. 2104(a)(2)).
               </p>
             )}
             {r.nj && (

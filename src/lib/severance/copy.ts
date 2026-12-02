@@ -36,6 +36,18 @@ export const UPLOAD_CONSENT =
 /** Texas-style notice, shown at upload, on every result page and in the terms. */
 export const NOT_A_SUBSTITUTE = "NovaPivots is not a substitute for the advice of an attorney.";
 
+/**
+ * Factual, not from the report: the banner at the top of every agreement result, so the AI
+ * disclosure and the attorney notice are conspicuous rather than only in a footnote.
+ */
+export const AI_RESULT_BANNER =
+  "Written by AI from your agreement. It explains what the text says; it isn't legal advice and creates no attorney-client relationship. " +
+  NOT_A_SUBSTITUTE;
+
+/** Factual, not from the report: under the brief's title, so it prints on the first page. */
+export const BRIEF_NOTICE =
+  "Prepared with AI-assisted software. Not legal advice, not privileged, and no attorney-client relationship with NovaPivots. " + NOT_A_SUBSTITUTE;
+
 /** [Banner] for Find in my agreement, in large type. */
 export const LOCATOR_BANNER =
   "You're using an AI tool. It finds and quotes text from your own document. It is not a lawyer and does not give legal advice. NovaPivots is not a substitute for the advice of an attorney.";
