@@ -3411,3 +3411,29 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-03,abbaa6a54381e684,WA,zeco systems|inc,added,,6,state-direct
 2026-12-03,1018d28abdb3280b,WA,zillow group|,added,,91,state-direct
 2026-12-03,7a321e08c0fb9217,WA,zoomcare|,added,,36,state-direct
+2026-12-04,9769519c35fb272f,CA,chapala berry farms|inc,added,,228,state-direct
+2026-12-04,d1429da077e4c8b9,CA,eclipse advantage|llc,added,,110,state-direct
+2026-12-04,145c66f376eb7d6a,CA,family tree service|inc,added,,96,state-direct
+2026-12-04,38883db05b88f497,CA,federal express corporation gardena|,added,,78,state-direct
+2026-12-04,378cbca3cd406b1e,CA,federal express corporation ridgecrest|,added,,5,state-direct
+2026-12-04,e381573679a4988d,CA,federal express corporation rowland heights|,added,,142,state-direct
+2026-12-04,282c11c5e1e8d6b6,CA,federal express corporation santa fe|,added,,106,state-direct
+2026-12-04,03e44eceb0018274,CA,federal express|corp,added,,89,state-direct
+2026-12-04,95e31c183f5c17f6,CA,federal express|corp,added,,36,state-direct
+2026-12-04,827406385863ceb1,CA,federal express|corp,added,,74,state-direct
+2026-12-04,46e294b51fab0379,CA,federal express|corp,added,,126,state-direct
+2026-12-04,eb94fb1adb6d4a7f,CA,federal express|corp,added,,37,state-direct
+2026-12-04,9145eb79823ddc4e,CA,hot 8 yoga|llc,added,,80,state-direct
+2026-12-04,68305c27aa3839bb,CA,menzies aviation|,employees_affected,12,40,state-direct
+2026-12-04,68305c27aa3839bb,CA,menzies aviation|,effective_date,2027-01-01,2027-01-31,state-direct
+2026-12-04,bb0a18fc655c29c5,CA,national distbribution centers|llc,added,,83,state-direct
+2026-12-04,a302349967cc19fe,CA,roseville facial plastic surgery|,added,,4,state-direct
+2026-12-04,f1090aa21882d3e3,CA,sempra services|corp,added,,48,state-direct
+2026-12-04,c9c0742cacb44b38,CA,wcp west coast glass|llc,added,,101,state-direct
+2026-12-04,bab0427ad60d1119,NJ,securitas security services|,added,,106,state-direct
+2026-12-04,b332076e1f5ff239,WA,ssp america|,added,,70,state-direct
+2026-12-04,b3d643e4bf410092,CA,amys kitchen|inc,status,amended,no-longer-listed,state-direct
+2026-12-04,2b959daa7a34fa7d,NJ,securitas security services|,status,current,no-longer-listed,state-direct
+2026-12-04,335ba4cb37f51987,CA,ubisoft|,status,current,no-longer-listed,state-direct
+2026-12-04,b3d643e4bf410092,CA,amys kitchen|inc,removed,,removed (older than 730 days),state-direct
+2026-12-04,335ba4cb37f51987,CA,ubisoft|,removed,,removed (older than 730 days),state-direct
