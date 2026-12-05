@@ -1,6 +1,9 @@
 {
-"meta": {"data_changed_on": "2026-12-04", "fixture": false, "generated_on": "2026-12-04", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-05", "fixture": false, "generated_on": "2026-12-05", "schema_version": 1},
 "changes": [
+{"company_key": "sang hai|corp", "company_slug": "sang-hai", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "f5a3a183c083a259", "state": "CA", "url_key": "ca-2024-12-04"},
+{"company_key": "hanwha vision america|inc", "company_slug": "hanwha-vision-america", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "cd47a27299257c5d", "state": "CA", "url_key": "ca-2024-12-04"},
+{"company_key": "medtronic|inc", "company_slug": "medtronic", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "ae0877245589be18", "state": "CA", "url_key": "ca-2024-12-04"},
 {"company_key": "sempra services|corp", "company_slug": "sempra-services", "date": "2026-12-04", "kind": "added", "notice_id": "f1090aa21882d3e3", "state": "CA", "url_key": "ca-2027-01-18"},
 {"company_key": "federal express|corp", "company_slug": "federal-express", "date": "2026-12-04", "kind": "added", "notice_id": "eb94fb1adb6d4a7f", "state": "CA", "url_key": "ca-2027-02-01-705-fiero-lane-san-luis-obispo-ca-93401"},
 {"company_key": "federal express corporation rowland heights|", "company_slug": "federal-express-corporation-rowland-heights", "date": "2026-12-04", "kind": "added", "notice_id": "e381573679a4988d", "state": "CA", "url_key": "ca-2027-03-01"},

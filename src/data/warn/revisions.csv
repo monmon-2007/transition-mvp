@@ -3437,3 +3437,9 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-04,335ba4cb37f51987,CA,ubisoft|,status,current,no-longer-listed,state-direct
 2026-12-04,b3d643e4bf410092,CA,amys kitchen|inc,removed,,removed (older than 730 days),state-direct
 2026-12-04,335ba4cb37f51987,CA,ubisoft|,removed,,removed (older than 730 days),state-direct
+2026-12-05,cd47a27299257c5d,CA,hanwha vision america|inc,status,current,no-longer-listed,state-direct
+2026-12-05,ae0877245589be18,CA,medtronic|inc,status,current,no-longer-listed,state-direct
+2026-12-05,f5a3a183c083a259,CA,sang hai|corp,status,current,no-longer-listed,state-direct
+2026-12-05,cd47a27299257c5d,CA,hanwha vision america|inc,removed,,removed (older than 730 days),state-direct
+2026-12-05,ae0877245589be18,CA,medtronic|inc,removed,,removed (older than 730 days),state-direct
+2026-12-05,f5a3a183c083a259,CA,sang hai|corp,removed,,removed (older than 730 days),state-direct
