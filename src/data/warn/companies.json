@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-05", "fixture": false, "generated_on": "2026-12-05", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-05", "fixture": false, "generated_on": "2026-12-06", "schema_version": 1},
 "companies": [
 {"company_canonical": "1 Click Logistics", "company_key": "1 click logistics|", "company_slug": "1-click-logistics", "first_seen": "2026-12-03", "indexable": false, "latest_effective_date": "2025-03-31", "latest_notice_date": "2025-01-30", "layoffsfyi": null, "names_as_filed": ["1 Click Logistics"], "notice_count": 1, "notice_ids": ["9e17ff3bddf195ab"], "primary_state": "CA", "states": ["CA"], "tech": false, "updated_on": "2026-12-03"},
 {"company_canonical": "(1045) San Diego LGBT Community Center", "company_key": "1045 san diego lgbt community center|", "company_slug": "1045-san-diego-lgbt-community-center", "first_seen": "2026-12-03", "indexable": false, "latest_effective_date": "2025-09-06", "latest_notice_date": "2025-07-03", "layoffsfyi": null, "names_as_filed": ["(1045) San Diego LGBT Community Center"], "notice_count": 1, "notice_ids": ["b27e63b5d644a759"], "primary_state": "CA", "states": ["CA"], "tech": false, "updated_on": "2026-12-03"},
