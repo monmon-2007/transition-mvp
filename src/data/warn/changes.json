@@ -1,6 +1,16 @@
 {
-"meta": {"data_changed_on": "2026-12-05", "fixture": false, "generated_on": "2026-12-06", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-08", "fixture": false, "generated_on": "2026-12-08", "schema_version": 1},
 "changes": [
+{"company_key": "communications test design|inc", "company_slug": "communications-test-design", "date": "2026-12-08", "kind": "added", "notice_id": "f00639d8f4810a78", "state": "NJ", "url_key": "nj-2027-03-19"},
+{"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "efde492052c5e414", "state": "CA", "url_key": "ca-2024-12-06-4"},
+{"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "dab23c290db3b2bd", "state": "CA", "url_key": "ca-2024-12-06-2"},
+{"company_key": "red lobster restaurants|llc", "company_slug": "red-lobster-restaurants", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "c9fa1fcc2a8942bc", "state": "CA", "url_key": "ca-2024-12-07"},
+{"company_key": "kontoor brands helly hansen us|inc", "company_slug": "kontoor-brands-helly-hansen-us", "date": "2026-12-08", "kind": "added", "notice_id": "c629a6e90278a026", "state": "WA", "url_key": "wa-2027-03-01"},
+{"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "be35fdce99f253ac", "state": "CA", "url_key": "ca-2024-12-06-3"},
+{"company_key": "adventist health simi valley|", "company_slug": "adventist-health-simi-valley", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "a598215aada020b5", "state": "CA", "url_key": "ca-2024-12-06"},
+{"company_key": "equinix|", "company_slug": "equinix", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "9f37cf77c1f184b1", "state": "CA", "url_key": "ca-2024-12-06"},
+{"company_key": "catalight foundation|", "company_slug": "catalight-foundation", "date": "2026-12-08", "kind": "added", "notice_id": "8cbcc90734f992a9", "state": "WA", "url_key": "wa-2026-12-04"},
+{"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "2ca8a222b1cd15e8", "state": "CA", "url_key": "ca-2024-12-06"},
 {"company_key": "sang hai|corp", "company_slug": "sang-hai", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "f5a3a183c083a259", "state": "CA", "url_key": "ca-2024-12-04"},
 {"company_key": "hanwha vision america|inc", "company_slug": "hanwha-vision-america", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "cd47a27299257c5d", "state": "CA", "url_key": "ca-2024-12-04"},
 {"company_key": "medtronic|inc", "company_slug": "medtronic", "date": "2026-12-05", "kind": "no-longer-listed", "notice_id": "ae0877245589be18", "state": "CA", "url_key": "ca-2024-12-04"},

@@ -3443,3 +3443,20 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-05,cd47a27299257c5d,CA,hanwha vision america|inc,removed,,removed (older than 730 days),state-direct
 2026-12-05,ae0877245589be18,CA,medtronic|inc,removed,,removed (older than 730 days),state-direct
 2026-12-05,f5a3a183c083a259,CA,sang hai|corp,removed,,removed (older than 730 days),state-direct
+2026-12-08,f00639d8f4810a78,NJ,communications test design|inc,added,,207,state-direct
+2026-12-08,8cbcc90734f992a9,WA,catalight foundation|,added,,3,state-direct
+2026-12-08,c629a6e90278a026,WA,kontoor brands helly hansen us|inc,added,,61,state-direct
+2026-12-08,a598215aada020b5,CA,adventist health simi valley|,status,current,no-longer-listed,state-direct
+2026-12-08,9f37cf77c1f184b1,CA,equinix|,status,current,no-longer-listed,state-direct
+2026-12-08,2ca8a222b1cd15e8,CA,kaiser foundation hospitals|,status,amended,no-longer-listed,state-direct
+2026-12-08,dab23c290db3b2bd,CA,kaiser foundation hospitals|,status,amended,no-longer-listed,state-direct
+2026-12-08,be35fdce99f253ac,CA,kaiser foundation hospitals|,status,amended,no-longer-listed,state-direct
+2026-12-08,efde492052c5e414,CA,kaiser foundation hospitals|,status,current,no-longer-listed,state-direct
+2026-12-08,c9fa1fcc2a8942bc,CA,red lobster restaurants|llc,status,current,no-longer-listed,state-direct
+2026-12-08,a598215aada020b5,CA,adventist health simi valley|,removed,,removed (older than 730 days),state-direct
+2026-12-08,9f37cf77c1f184b1,CA,equinix|,removed,,removed (older than 730 days),state-direct
+2026-12-08,2ca8a222b1cd15e8,CA,kaiser foundation hospitals|,removed,,removed (older than 730 days),state-direct
+2026-12-08,dab23c290db3b2bd,CA,kaiser foundation hospitals|,removed,,removed (older than 730 days),state-direct
+2026-12-08,be35fdce99f253ac,CA,kaiser foundation hospitals|,removed,,removed (older than 730 days),state-direct
+2026-12-08,efde492052c5e414,CA,kaiser foundation hospitals|,removed,,removed (older than 730 days),state-direct
+2026-12-08,c9fa1fcc2a8942bc,CA,red lobster restaurants|llc,removed,,removed (older than 730 days),state-direct
