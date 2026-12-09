@@ -1,6 +1,8 @@
 {
-"meta": {"data_changed_on": "2026-12-08", "fixture": false, "generated_on": "2026-12-08", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-09", "fixture": false, "generated_on": "2026-12-09", "schema_version": 1},
 "changes": [
+{"company_key": "blue star growers|inc", "company_slug": "blue-star-growers", "date": "2026-12-09", "kind": "added", "notice_id": "fcd25b5095823b15", "state": "WA", "url_key": "wa-2027-02-02"},
+{"company_key": "silgan unicep packaging|llc", "company_slug": "silgan-unicep-packaging", "date": "2026-12-09", "kind": "added", "notice_id": "203ebeae31ac7f9a", "state": "WA", "url_key": "wa-2027-02-06"},
 {"company_key": "communications test design|inc", "company_slug": "communications-test-design", "date": "2026-12-08", "kind": "added", "notice_id": "f00639d8f4810a78", "state": "NJ", "url_key": "nj-2027-03-19"},
 {"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "efde492052c5e414", "state": "CA", "url_key": "ca-2024-12-06-4"},
 {"company_key": "kaiser foundation hospitals|", "company_slug": "kaiser-foundation-hospitals", "date": "2026-12-08", "kind": "no-longer-listed", "notice_id": "dab23c290db3b2bd", "state": "CA", "url_key": "ca-2024-12-06-2"},
