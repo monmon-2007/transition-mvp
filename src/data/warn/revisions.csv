@@ -3463,3 +3463,6 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-09,fcd25b5095823b15,WA,blue star growers|inc,added,,148,state-direct
 2026-12-09,203ebeae31ac7f9a,WA,silgan unicep packaging|llc,added,,90,state-direct
 2026-12-09,164f10bd1950d91a,CA,velo3d|inc,removed,,removed (older than 730 days),state-direct
+2026-12-10,d9269c5a25d790b5,NJ,private national mortgage acceptance|co,added,,50,state-direct
+2026-12-10,18fb9be9758cbf94,CA,emanate health system|,removed,,removed (older than 730 days),state-direct
+2026-12-10,e14376a1fa227fd5,CA,monterey mushrooms|llc,removed,,removed (older than 730 days),state-direct
