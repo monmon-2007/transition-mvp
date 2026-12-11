@@ -3466,3 +3466,4 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-10,d9269c5a25d790b5,NJ,private national mortgage acceptance|co,added,,50,state-direct
 2026-12-10,18fb9be9758cbf94,CA,emanate health system|,removed,,removed (older than 730 days),state-direct
 2026-12-10,e14376a1fa227fd5,CA,monterey mushrooms|llc,removed,,removed (older than 730 days),state-direct
+2026-12-11,00410c1385d2df0a,CA,mcga hotels sf|llc,removed,,removed (older than 730 days),state-direct
