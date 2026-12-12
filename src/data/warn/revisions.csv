@@ -3467,3 +3467,10 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-10,18fb9be9758cbf94,CA,emanate health system|,removed,,removed (older than 730 days),state-direct
 2026-12-10,e14376a1fa227fd5,CA,monterey mushrooms|llc,removed,,removed (older than 730 days),state-direct
 2026-12-11,00410c1385d2df0a,CA,mcga hotels sf|llc,removed,,removed (older than 730 days),state-direct
+2026-12-12,4a7781c99a782a3e,NJ,optumcare|,status,current,no-longer-listed,state-direct
+2026-12-12,158de4db4e4fe86a,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
+2026-12-12,55282b2753035892,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
+2026-12-12,9028ef00a900da38,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
+2026-12-12,96e22555d560efcf,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
+2026-12-12,ff81baca4e51759c,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
+2026-12-12,4a7781c99a782a3e,NJ,optumcare|,removed,,removed (older than 730 days),state-direct

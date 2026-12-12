@@ -1,6 +1,7 @@
 {
-"meta": {"data_changed_on": "2026-12-11", "fixture": false, "generated_on": "2026-12-11", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-12", "fixture": false, "generated_on": "2026-12-12", "schema_version": 1},
 "changes": [
+{"company_key": "optumcare|", "company_slug": "optumcare", "date": "2026-12-12", "kind": "no-longer-listed", "notice_id": "4a7781c99a782a3e", "state": "NJ", "url_key": "nj-2024-12-11"},
 {"company_key": "private national mortgage acceptance|co", "company_slug": "private-national-mortgage-acceptance", "date": "2026-12-10", "kind": "added", "notice_id": "d9269c5a25d790b5", "state": "NJ", "url_key": "nj-2027-03-08"},
 {"company_key": "blue star growers|inc", "company_slug": "blue-star-growers", "date": "2026-12-09", "kind": "added", "notice_id": "fcd25b5095823b15", "state": "WA", "url_key": "wa-2027-02-02"},
 {"company_key": "silgan unicep packaging|llc", "company_slug": "silgan-unicep-packaging", "date": "2026-12-09", "kind": "added", "notice_id": "203ebeae31ac7f9a", "state": "WA", "url_key": "wa-2027-02-06"},
