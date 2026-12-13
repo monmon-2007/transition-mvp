@@ -3474,3 +3474,14 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-12,96e22555d560efcf,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
 2026-12-12,ff81baca4e51759c,CA,blue shield of california|,removed,,removed (older than 730 days),state-direct
 2026-12-12,4a7781c99a782a3e,NJ,optumcare|,removed,,removed (older than 730 days),state-direct
+2026-12-13,f9f6226ba1b8181c,NJ,bristol myers squibb|,status,current,no-longer-listed,state-direct
+2026-12-13,1a0fa696a920fe03,NJ,for ijk opco llc carepoint health|,status,current,no-longer-listed,state-direct
+2026-12-13,ce245614214820ea,NJ,fr park services|,status,current,no-longer-listed,state-direct
+2026-12-13,2a600a1635753b1b,NJ,hudson hospital opco llc carepoint health|,status,current,no-longer-listed,state-direct
+2026-12-13,67f16c0d60b5cb4f,NJ,humc opco llc carepoint health|,status,current,no-longer-listed,state-direct
+2026-12-13,f9f6226ba1b8181c,NJ,bristol myers squibb|,removed,,removed (older than 730 days),state-direct
+2026-12-13,1a0fa696a920fe03,NJ,for ijk opco llc carepoint health|,removed,,removed (older than 730 days),state-direct
+2026-12-13,ce245614214820ea,NJ,fr park services|,removed,,removed (older than 730 days),state-direct
+2026-12-13,2a600a1635753b1b,NJ,hudson hospital opco llc carepoint health|,removed,,removed (older than 730 days),state-direct
+2026-12-13,67f16c0d60b5cb4f,NJ,humc opco llc carepoint health|,removed,,removed (older than 730 days),state-direct
+2026-12-13,14d0090cdedbd196,CA,l3harris technologies sonoma eo|,removed,,removed (older than 730 days),state-direct
