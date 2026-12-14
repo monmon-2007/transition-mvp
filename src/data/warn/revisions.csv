@@ -3485,3 +3485,7 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-13,2a600a1635753b1b,NJ,hudson hospital opco llc carepoint health|,removed,,removed (older than 730 days),state-direct
 2026-12-13,67f16c0d60b5cb4f,NJ,humc opco llc carepoint health|,removed,,removed (older than 730 days),state-direct
 2026-12-13,14d0090cdedbd196,CA,l3harris technologies sonoma eo|,removed,,removed (older than 730 days),state-direct
+2026-12-14,c35f1241f9733a6b,CA,bavarian nordic|inc,removed,,removed (older than 730 days),state-direct
+2026-12-14,61541dddbf0c80ee,CA,forest river|inc,removed,,removed (older than 730 days),state-direct
+2026-12-14,f2e4f009b5673d38,CA,forest river|inc,removed,,removed (older than 730 days),state-direct
+2026-12-14,d1f9e952398b84a7,CA,shadow holdings|llc,removed,,removed (older than 730 days),state-direct

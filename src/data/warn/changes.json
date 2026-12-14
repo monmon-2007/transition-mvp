@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-13", "fixture": false, "generated_on": "2026-12-13", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-14", "fixture": false, "generated_on": "2026-12-14", "schema_version": 1},
 "changes": [
 {"company_key": "bristol myers squibb|", "company_slug": "bristol-myers-squibb", "date": "2026-12-13", "kind": "no-longer-listed", "notice_id": "f9f6226ba1b8181c", "state": "NJ", "url_key": "nj-2024-12-12"},
 {"company_key": "fr park services|", "company_slug": "fr-park-services", "date": "2026-12-13", "kind": "no-longer-listed", "notice_id": "ce245614214820ea", "state": "NJ", "url_key": "nj-2024-12-12"},
