@@ -3489,3 +3489,6 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-14,61541dddbf0c80ee,CA,forest river|inc,removed,,removed (older than 730 days),state-direct
 2026-12-14,f2e4f009b5673d38,CA,forest river|inc,removed,,removed (older than 730 days),state-direct
 2026-12-14,d1f9e952398b84a7,CA,shadow holdings|llc,removed,,removed (older than 730 days),state-direct
+2026-12-15,f7fe24760acd01f1,WA,boeing|,added,,835,state-direct
+2026-12-15,6966ad0886602de9,CA,true value|co llc,removed,,removed (older than 730 days),state-direct
+2026-12-15,b7f2302b44ca0b82,CA,tvi|inc,removed,,removed (older than 730 days),state-direct
