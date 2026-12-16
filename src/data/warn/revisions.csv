@@ -3492,3 +3492,5 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-15,f7fe24760acd01f1,WA,boeing|,added,,835,state-direct
 2026-12-15,6966ad0886602de9,CA,true value|co llc,removed,,removed (older than 730 days),state-direct
 2026-12-15,b7f2302b44ca0b82,CA,tvi|inc,removed,,removed (older than 730 days),state-direct
+2026-12-16,d7786d43199cb4d6,CA,benson house|inc,removed,,removed (older than 730 days),state-direct
+2026-12-16,b32805f9297ea9ca,CA,rose cafe|,removed,,removed (older than 730 days),state-direct

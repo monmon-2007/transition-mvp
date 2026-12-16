@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-15", "fixture": false, "generated_on": "2026-12-15", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-16", "fixture": false, "generated_on": "2026-12-16", "schema_version": 1},
 "changes": [
 {"company_key": "boeing|", "company_slug": "boeing", "date": "2026-12-15", "kind": "added", "notice_id": "f7fe24760acd01f1", "state": "WA", "url_key": "wa-2027-01-22"},
 {"company_key": "bristol myers squibb|", "company_slug": "bristol-myers-squibb", "date": "2026-12-13", "kind": "no-longer-listed", "notice_id": "f9f6226ba1b8181c", "state": "NJ", "url_key": "nj-2024-12-12"},
