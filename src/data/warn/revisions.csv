@@ -3494,3 +3494,6 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-15,b7f2302b44ca0b82,CA,tvi|inc,removed,,removed (older than 730 days),state-direct
 2026-12-16,d7786d43199cb4d6,CA,benson house|inc,removed,,removed (older than 730 days),state-direct
 2026-12-16,b32805f9297ea9ca,CA,rose cafe|,removed,,removed (older than 730 days),state-direct
+2026-12-17,58c24b0d949dc41c,NJ,high grade beverage|,added,,303,state-direct
+2026-12-17,2f919457c881be67,CA,abb optical group|llc,removed,,removed (older than 730 days),state-direct
+2026-12-17,2f502455d30e1d56,CA,vintage wine estates|inc,removed,,removed (older than 730 days),state-direct
