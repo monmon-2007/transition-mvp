@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-17", "fixture": false, "generated_on": "2026-12-17", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-17", "fixture": false, "generated_on": "2026-12-18", "schema_version": 1},
 "changes": [
 {"company_key": "high grade beverage|", "company_slug": "high-grade-beverage", "date": "2026-12-17", "kind": "added", "notice_id": "58c24b0d949dc41c", "state": "NJ", "url_key": "nj-2027-03-19"},
 {"company_key": "boeing|", "company_slug": "boeing", "date": "2026-12-15", "kind": "added", "notice_id": "f7fe24760acd01f1", "state": "WA", "url_key": "wa-2027-01-22"},
