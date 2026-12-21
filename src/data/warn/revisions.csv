@@ -3498,3 +3498,5 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-17,2f919457c881be67,CA,abb optical group|llc,removed,,removed (older than 730 days),state-direct
 2026-12-17,2f502455d30e1d56,CA,vintage wine estates|inc,removed,,removed (older than 730 days),state-direct
 2026-12-19,66cb114d8b7d6b0f,WA,james king roofing|llc,added,,108,state-direct
+2026-12-21,52e67cb556e72e48,WA,valley manufactured housing|,added,,79,state-direct
+2026-12-21,ed9ce75455c77bf4,CA,avon protection systems|inc,removed,,removed (older than 730 days),state-direct
