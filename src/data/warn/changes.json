@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-21", "fixture": false, "generated_on": "2026-12-21", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-21", "fixture": false, "generated_on": "2026-12-22", "schema_version": 1},
 "changes": [
 {"company_key": "valley manufactured housing|", "company_slug": "valley-manufactured-housing", "date": "2026-12-21", "kind": "added", "notice_id": "52e67cb556e72e48", "state": "WA", "url_key": "wa-2026-12-18"},
 {"company_key": "james king roofing|llc", "company_slug": "james-king-roofing", "date": "2026-12-19", "kind": "added", "notice_id": "66cb114d8b7d6b0f", "state": "WA", "url_key": "wa-2026-12-18"},
