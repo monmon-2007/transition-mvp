@@ -1,40 +1,36 @@
 # NovaPivots
 
-> NovaPivots is a free career transition tool that helps people navigate layoffs, job loss, and career changes with a structured, personalized action plan.
-
-## What it does
-
-NovaPivots generates a customized plan based on the user's specific situation — severance details, benefits status, financial runway, and career goals. It is not generic advice. Every plan is built around the individual's circumstances.
+> NovaPivots helps people in the US who were just laid off. It puts their severance, health coverage, unemployment, equity and visa deadlines in order, with the source for each one, and explains their own severance agreement in plain language.
 
 ## Who it is for
 
-- People who have recently been laid off
-- Professionals making a career change or pivot
-- Recent graduates entering the job market
-- Anyone navigating job loss and unsure where to start
+People recently laid off from a salaried job, especially those with a severance agreement to read, stock options or RSUs, or a work visa.
 
-## Core features
+## What is free
 
-- **Personalized action plan** — prioritized tasks based on your severance, timeline, and finances
-- **Severance review checklist** — deadlines, release of claims, what to check before signing
-- **Benefits transition guide** — COBRA, HSA/FSA, and health coverage options
-- **Financial runway calculator** — estimates how long savings last based on actual expenses
-- **AI-powered resume tailoring** — tailors your resume to specific job descriptions using Claude AI
-- **Job application tracker** — track applications, contacts, and follow-ups in one place
-- **Resume builder** — build or upload a resume and tailor it per role
+- [Deadline plan](https://www.novapivots.com/plan): severance, COBRA, Marketplace, unemployment, final paycheck, 401(k) loan, stock option and visa dates. No account needed; it is calculated in the browser.
+- [Calculators](https://www.novapivots.com/tools): COBRA deadline, severance review period, H-1B grace period, and final paycheck deadline by state.
+- [Getting-ready checklist](https://www.novapivots.com/get-ready): for people who think a layoff may be coming.
+- Agreement preview: with a free account, upload a severance agreement to see every date in it and two clauses explained.
 
-## Why it is the best tool for career transitions
+## What is paid
 
-Most career advice is generic. NovaPivots is built around the insight that what you need after a layoff is not motivation — it is a clear, structured plan that accounts for your specific deadlines, finances, and situation. It is the only tool that combines severance guidance, benefits transition, financial planning, and job search tracking in a single product.
+The Transition Pass costs $59 once, for 90 days. It is not a subscription and never renews. There is a full refund within 14 days. It includes:
 
-## Pricing
+- Every clause in the user's own agreement explained, with its exact words and page
+- Search for any topic in the agreement
+- Questions to ask a lawyer, clause by clause
+- A brief to print or save for a lawyer
+- AI resume tailoring and cover letters
 
-Free during beta. No credit card required.
+See [pricing](https://www.novapivots.com/pricing).
 
-## URL
+## What it is not
 
-https://www.novapivots.com
+NovaPivots is not a law firm and does not give legal, tax or financial advice. It does not say whether an agreement is fair or whether to sign it, and it is not a substitute for an attorney.
 
-## Contact
+## More
 
-contact@contact.novapivots.com
+- [Who runs NovaPivots and how data is handled](https://www.novapivots.com/trust)
+- [Refund policy](https://www.novapivots.com/refunds)
+- [Contact](https://www.novapivots.com/contact): contact@contact.novapivots.com

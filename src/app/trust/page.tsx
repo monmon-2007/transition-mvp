@@ -7,7 +7,7 @@ import {
 } from "@/lib/severance/copy";
 import { BACKEND_THIRD_PARTIES, frontendThirdParties } from "@/lib/severance/thirdParties";
 
-export const metadata: Metadata = { title: "Who runs NovaPivots" };
+export const metadata: Metadata = { title: "Who runs NovaPivots", alternates: { canonical: "/trust" } };
 export const dynamic = "force-dynamic";
 
 /**

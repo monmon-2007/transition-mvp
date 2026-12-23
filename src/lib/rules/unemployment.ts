@@ -1,16 +1,31 @@
 /**
  * State unemployment insurance facts (edge 10). Data: src/data/rules/state_ui.json.
  * Benefit amounts and weeks: DOL Significant Provisions, July 2026 (re-transcribe each
- * January and July). Waiting-week, severance, notice-pay and vacation flags: DOL's 2023
+ * January and July). When a state announces a new maximum before DOL's next table, it goes in
+ * that row's `next` with the state's own source, and applies itself on its start date;
+ * remove it when the DOL figure catches up. Waiting-week, severance, notice-pay and vacation flags: DOL's 2023
  * Comparison, the latest DOL has published, labeled as such wherever shown.
  */
 
 import data from "@/data/rules/state_ui.json";
 import { US_STATES } from "@/lib/usStates";
-import { expandDolAbbreviations, usd } from "./format";
+import { expandDolAbbreviations, longDate, usd } from "./format";
 import type { Provenance } from "./provenance";
 
 export type UiCode = "A" | "P" | "other" | null;
+
+/** A maximum the state has announced for a later date, ahead of DOL's next table. */
+export type UiMaxChange = {
+  /** ISO date the new maximum starts. */
+  from: string;
+  wbaMax: number[];
+  /** The state said claims filed before `from` keep the old maximum. */
+  newClaimsOnly?: boolean;
+  label: string;
+  shortLabel: string;
+  url: string;
+  verifiedOn: string;
+};
 
 export type UiRow = {
   wbaMin: number[];
@@ -28,6 +43,9 @@ export type UiRow = {
   severanceFormula?: "florida_weeks" | "colorado_postponement";
   vacation: UiCode;
   vacationNote?: string;
+  next?: UiMaxChange;
+  /** Set by uiRow once `next` has started: the maximum it replaced. */
+  previousMax?: number[];
 };
 
 type Meta = {
@@ -63,9 +81,25 @@ export function uiStateName(code: string): string {
   return US_STATES[c] ?? c;
 }
 
-export function uiRow(code: string | null | undefined): UiRow | null {
+/** Today in the viewer's time zone, as YYYY-MM-DD. */
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** A state's row, with any announced maximum applied from the day it starts. */
+export function uiRow(code: string | null | undefined, today: string = todayIso()): UiRow | null {
   if (!code) return null;
-  return DATA.states[code.toUpperCase()] ?? null;
+  const row = DATA.states[code.toUpperCase()] ?? null;
+  if (!row?.next || today < row.next.from) return row;
+  return { ...row, wbaMax: row.next.wbaMax, previousMax: row.wbaMax };
+}
+
+/** The state's own source for its maximum, once that has replaced DOL's figure. */
+export function uiMaxSource(code: string | null | undefined, today?: string): Provenance | null {
+  const row = uiRow(code, today);
+  if (!row?.previousMax || !row.next) return null;
+  return { label: row.next.label, url: row.next.url, citation: row.next.label, tier: "primary", verifiedOn: row.next.verifiedOn };
 }
 
 export function uiStates(): string[] {
@@ -79,6 +113,13 @@ export function baseMaxWba(row: UiRow): number {
 
 export function maxWbaText(row: UiRow): string {
   const [low, high] = row.wbaMax;
+  if (row.previousMax && row.next) {
+    const from = longDate(row.next.from);
+    const before = usd(row.previousMax[0]);
+    return row.next.newClaimsOnly
+      ? `${usd(low)} for claims filed on or after ${from} (earlier claims stay at ${before})`
+      : `${usd(low)} as of ${from} (${before} before that)`;
+  }
   switch (row.wbaMaxKind) {
     case "dependents":
       return `${usd(low)} (${usd(high)} with dependents' allowances)`;
@@ -170,7 +211,7 @@ export function severanceWeeksAffected(
 }
 
 /** The approved paragraph for a state (report edge 10). */
-export function uiSummary(code: string): {
+export function uiSummary(code: string, today?: string): {
   stateName: string;
   severanceSentence: string;
   noticeSentence: string;
@@ -181,14 +222,15 @@ export function uiSummary(code: string): {
   flagsAsOf: string;
   filing: { label: string; url: string };
 } | null {
-  const row = uiRow(code);
+  const row = uiRow(code, today);
   if (!row) return null;
   const stateName = uiStateName(code);
+  const maxSourceLabel = row.previousMax && row.next ? row.next.shortLabel : DATA.meta.benefits.shortLabel;
   return {
     stateName,
     severanceSentence: `In ${stateName}, DOL's summary says severance (dismissal pay) ${severancePhrase(row)}.`,
     noticeSentence: `Pay in lieu of notice is treated separately: ${noticePayText(row)}.`,
-    maxSentence: `Maximum weekly benefit: ${maxWbaText(row)}, for up to ${row.weeks[1]} weeks, so up to ${maxTotalText(row)} if you qualify for the maximum (${DATA.meta.benefits.shortLabel}).`,
+    maxSentence: `Maximum weekly benefit: ${maxWbaText(row)}, for up to ${row.weeks[1]} weeks, so up to ${maxTotalText(row)} if you qualify for the maximum (${maxSourceLabel}).`,
     waitingLine: waitingWeekLine(row),
     vacationLine: vacationLine(row),
     closing: "Report every payment when the state asks. The state decides eligibility, so file even if you received severance.",

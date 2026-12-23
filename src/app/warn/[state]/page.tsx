@@ -7,7 +7,7 @@ import { getStateNotices, WARN_META } from "@/components/distribution/warn/data"
 import { gateContext, hubIndexable, robots } from "@/components/distribution/warn/gates";
 import { listed, monthlyCounts, monthsWithNotices } from "@/components/distribution/warn/queries";
 import { hubPath, monthPath } from "@/components/distribution/warn/urls";
-import { PAGE_REVIEW } from "@/components/distribution/site";
+import { PAGE_REVIEW, SHARE_IMAGE } from "@/components/distribution/site";
 import { stateBySlug, WARN_STATES } from "@/components/distribution/states";
 import { monthLabel } from "@/components/distribution/format";
 import { longDate } from "@/lib/rules/format";
@@ -15,6 +15,8 @@ import { longDate } from "@/lib/rules/format";
 type Params = { params: Promise<{ state: string }> };
 
 export const dynamicParams = false;
+/** Unemployment maximums change on set dates (see state_ui.json), so rebuild daily. */
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return Object.values(WARN_STATES).map((s) => ({ state: s.slug }));
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     alternates: { canonical: hubPath(st.code) },
     robots: robots(hubIndexable(st.code, gateContext(WARN_META, PAGE_REVIEW))),
-    openGraph: { title, description, url: hubPath(st.code) },
+    openGraph: { title, description, url: hubPath(st.code), images: [SHARE_IMAGE] },
   };
 }
 

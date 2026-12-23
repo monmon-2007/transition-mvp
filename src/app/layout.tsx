@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import PostHogProvider from "../components/PostHogProvider";
 import CookieConsent from "../components/CookieConsent";
 import VercelAnalytics from "../components/VercelAnalytics";
+import { SITE_URL } from "@/components/distribution/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,28 +26,20 @@ const bricolage = Bricolage_Grotesque({
   weight: ["500", "600", "700"],
 });
 
-const APP_URL = "https://www.novapivots.com";
-
+/**
+ * Site-wide defaults. No canonical or og:url here: Next.js passes both down to every page that
+ * doesn't set its own, which told search engines that /pricing, /trust and others were copies of
+ * the homepage. Each public page sets its own canonical. Pages without their own og:title reuse
+ * their title and description. The share image is src/app/opengraph-image.tsx.
+ */
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "NovaPivots — Your Career Transition Plan",
+    default: "NovaPivots: your layoff deadlines and severance agreement, explained",
     template: "%s | NovaPivots",
   },
   description:
-    "From laid off to focused. NovaPivots gives you a personalized action plan for your severance, benefits, finances, and job search — built around your specific situation, not generic advice.",
-  keywords: [
-    "career transition",
-    "layoff help",
-    "job search plan",
-    "severance guide",
-    "career pivot",
-    "laid off what to do",
-    "job loss action plan",
-    "career change tool",
-    "resume builder",
-    "job search tracker",
-  ],
+    "Laid off? See your severance, COBRA, unemployment, equity and visa dates in order, with the source for each one, and what your severance agreement says in plain language. Free to start.",
   authors: [{ name: "NovaPivots" }],
   creator: "NovaPivots",
   publisher: "NovaPivots",
@@ -61,29 +54,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: APP_URL,
     siteName: "NovaPivots",
-    title: "NovaPivots — Your Career Transition Plan",
-    description:
-      "From laid off to focused. A personalized action plan for your severance, benefits, finances, and job search — built around your situation.",
-    images: [
-      {
-        url: `${APP_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "NovaPivots — Your Career Transition Plan",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NovaPivots — Your Career Transition Plan",
-    description:
-      "From laid off to focused. A personalized action plan for your severance, benefits, finances, and job search.",
-    images: [`${APP_URL}/og-image.png`],
-  },
-  alternates: {
-    canonical: APP_URL,
   },
 };
 

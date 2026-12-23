@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
       { source: "/onboarding/layoff/resumes", destination: "/app/resume", permanent: false },
       { source: "/onboarding/layoff/summary", destination: "/app/summary", permanent: false },
       { source: "/onboarding/layoff/:frozen(applications|calendar|skills|network)", destination: "/app", permanent: false },
+      // Retired pages, and the old share image that other sites may still link to.
+      { source: "/:retired(roadmap|paths)", destination: "/", permanent: true },
+      { source: "/og-image.png", destination: "/opengraph-image", permanent: true },
     ];
   },
 };

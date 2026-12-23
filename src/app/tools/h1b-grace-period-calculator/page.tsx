@@ -5,6 +5,7 @@ import { GracePeriodCalculator } from "@/components/distribution/calculators/Gra
 import { computeGracePeriod } from "@/components/distribution/calculators/gracePeriod";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
 import { TOOLS, toolPath } from "@/components/distribution/calculators/registry";
+import { SHARE_IMAGE } from "@/components/distribution/site";
 
 const tool = TOOLS["h1b-grace-period-calculator"];
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: tool.title,
   description: tool.description,
   alternates: { canonical: toolPath(tool.slug) },
-  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug) },
+  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug), images: [SHARE_IMAGE] },
 };
 
 const RULE = { label: "8 C.F.R. § 214.1(l)(2)", url: "https://www.law.cornell.edu/cfr/text/8/214.1" };

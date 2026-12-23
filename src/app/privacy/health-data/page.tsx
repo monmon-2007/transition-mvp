@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, LegalPage, Section } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Consumer health data policy" };
+export const metadata: Metadata = { title: "Consumer health data policy", alternates: { canonical: "/privacy/health-data" } };
 
 /**
  * Required by Washington's My Health My Data Act (and similar laws in other states)

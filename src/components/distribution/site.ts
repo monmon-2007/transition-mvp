@@ -6,6 +6,14 @@ import { PASS_DAYS, PASS_PRICE_USD } from "@/lib/pricing";
 
 export const SITE_URL = "https://www.novapivots.com";
 
+/** The site-wide share image, for pages whose own openGraph block would otherwise drop it. */
+export const SHARE_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "NovaPivots: know your layoff deadlines and what you're signing",
+};
+
 /**
  * The real person who reviewed the rule content on these pages, and when. Set it when that
  * review happens; never invent credentials. Until it's set, pages show "Rules last checked"

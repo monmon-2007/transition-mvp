@@ -3,6 +3,7 @@ import { CobraCalculator } from "@/components/distribution/calculators/CobraCalc
 import { computeCobra } from "@/components/distribution/calculators/cobra";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
 import { TOOLS, toolPath } from "@/components/distribution/calculators/registry";
+import { SHARE_IMAGE } from "@/components/distribution/site";
 
 const tool = TOOLS["cobra-deadline-calculator"];
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: tool.title,
   description: tool.description,
   alternates: { canonical: toolPath(tool.slug) },
-  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug) },
+  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug), images: [SHARE_IMAGE] },
 };
 
 const rules: RuleExplainer[] = [

@@ -4,6 +4,7 @@ import { GetReadyChecklist } from "./GetReadyChecklist";
 export const metadata: Metadata = {
   title: "Getting ready for a possible layoff",
   description: "A free checklist for when you think a layoff may be coming: the records you can keep, the dates to know, and what not to take.",
+  alternates: { canonical: "/get-ready" },
 };
 
 export default function GetReadyPage() {

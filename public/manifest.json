@@ -1,18 +1,18 @@
 {
-  "name": "NovaPivots \u2014 Career Transition Plan",
+  "name": "NovaPivots",
   "short_name": "NovaPivots",
-  "description": "From laid off to focused. A personalized action plan for your career transition.",
-  "start_url": "/onboarding/layoff/dashboard",
+  "description": "Your layoff deadlines in order, and your severance agreement in plain language.",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#f4f1ea",
   "theme_color": "#1f4d3a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/og-image.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

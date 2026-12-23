@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContactLine, LegalPage, Section } from "@/components/legal/LegalPage";
 import { PASS_DAYS, PASS_PRICE_USD } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Terms of use" };
+export const metadata: Metadata = { title: "Terms of use", alternates: { canonical: "/terms" } };
 
 // Plain-language terms. Have an employment or consumer lawyer review these (and the
 // limitation-of-liability wording in particular) before the public launch.

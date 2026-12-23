@@ -42,8 +42,8 @@ export function estimateUnemployment(stateCode: string, annualSalary: number | n
   const maxWeeks = row.weeks[1];
   const note =
     weeklyBenefit !== null
-      ? `Estimate: about ${Math.round(rate * 100)}% of your prior weekly wage, capped at DOL's maximum of ${usd(max)} a week. Your state's formula decides the real amount.`
-      : `We don't estimate ${uiStateName(code)}'s formula yet. DOL lists ${usd(row.wbaMin[0])} to ${usd(max)} a week; your state's calculator gives your figure.`;
+      ? `Estimate: about ${Math.round(rate * 100)}% of your prior weekly wage, capped at the state maximum of ${usd(max)} a week. Your state's formula decides the real amount.`
+      : `We don't estimate ${uiStateName(code)}'s formula yet. Weekly benefits run from ${usd(row.wbaMin[0])} to ${usd(max)}; your state's calculator gives your figure.`;
   return {
     state: code,
     stateName: uiStateName(code),

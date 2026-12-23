@@ -3,6 +3,7 @@ import { SeveranceReviewCalculator } from "@/components/distribution/calculators
 import { computeReviewPeriod } from "@/components/distribution/calculators/reviewPeriod";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
 import { TOOLS, toolPath } from "@/components/distribution/calculators/registry";
+import { SHARE_IMAGE } from "@/components/distribution/site";
 
 const tool = TOOLS["severance-review-period-calculator"];
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: tool.title,
   description: tool.description,
   alternates: { canonical: toolPath(tool.slug) },
-  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug) },
+  openGraph: { title: tool.h1, description: tool.description, url: toolPath(tool.slug), images: [SHARE_IMAGE] },
 };
 
 const LII_626 = { label: "29 U.S.C. § 626(f)", url: "https://www.law.cornell.edu/uscode/text/29/626" };

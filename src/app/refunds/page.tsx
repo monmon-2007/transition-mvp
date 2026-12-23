@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContactLine, LegalPage, Section } from "@/components/legal/LegalPage";
 import { PASS_DAYS, PASS_PRICE_USD, REFUND_WINDOW_DAYS } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Refund policy" };
+export const metadata: Metadata = { title: "Refund policy", alternates: { canonical: "/refunds" } };
 
 /**
  * Refund policy (report edge 4): window, full amount, original payment method and timing,

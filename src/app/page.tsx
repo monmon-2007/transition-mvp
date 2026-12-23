@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,6 +18,8 @@ import { TrackedLink } from "@/components/landing/TrackedLink";
 import { WaypointDate } from "@/components/deadlines/WaypointDate";
 import { Button } from "@/components/ui/button";
 import { PASS_DAYS, PASS_PRICE_USD } from "@/lib/pricing";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const JSON_LD = {
   "@context": "https://schema.org",

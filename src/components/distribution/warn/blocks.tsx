@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { computeFinalPay, finalPayCopy } from "@/lib/rules/finalPay";
 import { longDate } from "@/lib/rules/format";
-import { UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiSummary } from "@/lib/rules/unemployment";
+import { UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiMaxSource, uiSummary } from "@/lib/rules/unemployment";
 import { warnLaw, warnLawFor, warnProvenance } from "@/lib/rules/warn";
 import { ExternalTextLink, SourceNote } from "@/components/rules/RuleCard";
 import { Badge } from "@/components/ui/badge";
@@ -144,6 +144,7 @@ export function StateUnemployment({ state }: { state: WarnStateCode }) {
   const st = WARN_STATES[state];
   const ui = uiSummary(state);
   if (!ui) return null;
+  const maxSource = uiMaxSource(state);
   return (
     <div className="space-y-3 text-[15px] leading-relaxed">
       <p>
@@ -155,6 +156,7 @@ export function StateUnemployment({ state }: { state: WarnStateCode }) {
         Official calculator: <ExternalTextLink href={st.benefitCalculator.url}>{st.benefitCalculator.label}</ExternalTextLink>
         {st.benefitCalculator.note ? <span className="text-muted-foreground"> {st.benefitCalculator.note}</span> : null}
       </p>
+      {maxSource && <SourceNote source={maxSource} prefix="Maximum weekly benefit" />}
       <SourceNote source={UI_BENEFITS_SOURCE} />
       <SourceNote source={UI_FLAGS_SOURCE} />
     </div>
