@@ -16,6 +16,7 @@ import { LogoLockup } from "@/components/Logo";
 import { QuestionLinks } from "@/components/landing/QuestionLinks";
 import { TopoBackdrop } from "@/components/landing/Topo";
 import { TrackedLink } from "@/components/landing/TrackedLink";
+import { CookieChoicesButton } from "@/components/CookieChoicesButton";
 import { WaypointDate } from "@/components/deadlines/WaypointDate";
 import { Button } from "@/components/ui/button";
 import { FOUNDER_NAME, FOUNDER_STORY } from "@/lib/founder";
@@ -363,6 +364,7 @@ export default function Home() {
             <Link href="/trust" className="hover:text-foreground">About</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <CookieChoicesButton />
             <Link href="/terms" className="hover:text-foreground">Terms</Link>
             <Link href="/refunds" className="hover:text-foreground">Refunds</Link>
           </nav>

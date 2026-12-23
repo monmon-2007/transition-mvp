@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 const CONSENT_KEY = "novapivots:cookie-consent";
 /** Fired on window when the visitor accepts or declines. */
 const CONSENT_EVENT = "novapivots:cookie-consent-change";
+/** Fired on window to show the banner again, so a visitor can change their choice. */
+const REOPEN_EVENT = "novapivots:cookie-choices-open";
 
 export type CookieConsentChoice = "accepted" | "declined";
 
@@ -22,6 +24,15 @@ export function saveCookieConsent(choice: CookieConsentChoice) {
     // Storage is blocked: analytics stays off.
   }
   window.dispatchEvent(new Event(CONSENT_EVENT));
+}
+
+export function openCookieChoices() {
+  window.dispatchEvent(new Event(REOPEN_EVENT));
+}
+
+export function onCookieChoicesOpen(show: () => void): () => void {
+  window.addEventListener(REOPEN_EVENT, show);
+  return () => window.removeEventListener(REOPEN_EVENT, show);
 }
 
 export function hasAnalyticsConsent(): boolean {

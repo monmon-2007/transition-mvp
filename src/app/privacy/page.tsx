@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CookieChoicesButton } from "@/components/CookieChoicesButton";
 import { ContactLine, LegalPage, Section } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
@@ -8,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="November 27, 2026"
+      updated="December 23, 2026"
       intro={
         <p>
           NovaPivots helps people after a layoff. To do that it handles sensitive information about your job, money,
@@ -70,6 +71,9 @@ export default function PrivacyPage() {
           We use cookies that are needed to keep you signed in. Analytics cookies are off unless you choose
           &ldquo;Accept&rdquo; on the cookie banner, and you can decline them. We don&apos;t use advertising cookies or
           track you across other websites.
+        </p>
+        <p>
+          You can change your choice at any time: <CookieChoicesButton className="font-medium text-primary underline" />.
         </p>
       </Section>
 

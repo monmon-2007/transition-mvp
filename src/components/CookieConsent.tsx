@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { readCookieConsent, saveCookieConsent } from "@/lib/cookieConsent";
+import { onCookieChoicesOpen, readCookieConsent, saveCookieConsent } from "@/lib/cookieConsent";
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -13,6 +13,9 @@ export default function CookieConsent() {
       return () => clearTimeout(timer);
     }
   }, []);
+
+  // "Cookie choices" links bring the banner back after a choice was made.
+  useEffect(() => onCookieChoicesOpen(() => setVisible(true)), []);
 
   function accept() {
     saveCookieConsent("accepted");

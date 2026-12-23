@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CookieChoicesButton } from "@/components/CookieChoicesButton";
 
 export const CONTACT_EMAIL = "contact@contact.novapivots.com";
 
@@ -17,6 +18,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
         <Link href="/terms" className="hover:text-foreground">Terms of use</Link>
         <Link href="/refunds" className="hover:text-foreground">Refund policy</Link>
         <Link href="/contact" className="hover:text-foreground">Contact</Link>
+        <CookieChoicesButton />
       </nav>
     </main>
   );
