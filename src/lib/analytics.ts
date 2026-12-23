@@ -11,6 +11,14 @@ export const analytics = {
   userLoggedIn: (method: 'credentials' | 'google') =>
     posthog.capture('user_logged_in', { method }),
 
+  // Free plan (/plan). No properties: the page promises that answers never leave the browser.
+  freePlanStarted: () =>
+    posthog.capture('free_plan_started'),
+  freePlanCompleted: () =>
+    posthog.capture('free_plan_completed'),
+  freePlanSaved: () =>
+    posthog.capture('free_plan_saved'),
+
   // Onboarding
   intakeCompleted: (props: Record<string, unknown>) =>
     posthog.capture('intake_completed', props),

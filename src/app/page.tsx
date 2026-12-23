@@ -18,7 +18,10 @@ import { TopoBackdrop } from "@/components/landing/Topo";
 import { TrackedLink } from "@/components/landing/TrackedLink";
 import { WaypointDate } from "@/components/deadlines/WaypointDate";
 import { Button } from "@/components/ui/button";
+import { FOUNDER_NAME, FOUNDER_STORY } from "@/lib/founder";
 import { PASS_DAYS, PASS_PRICE_USD } from "@/lib/pricing";
+import { CLAUSE_LIBRARY } from "@/lib/severance/clauseLibrary";
+import { AGREEMENT_START_HREF } from "@/lib/severance/startLink";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -37,7 +40,7 @@ const JSON_LD = {
       "@type": "Offer",
       price: String(PASS_PRICE_USD),
       priceCurrency: "USD",
-      description: `Transition Pass: one-time payment for ${PASS_DAYS} days of severance help, AI resume tools and offer negotiation; no subscription`,
+      description: `Transition Pass: one-time payment for ${PASS_DAYS} days: every clause in your agreement explained, questions for a lawyer, a printable brief and AI resume tools; no subscription`,
     },
   ],
   featureList: [
@@ -90,6 +93,9 @@ const FOR_YOU_IF = [
   { icon: Plane, label: "You're on a work visa" },
 ];
 
+/** The general explanation shown in the app for this kind of clause; the quote is made up. */
+const SAMPLE_CLAUSE = CLAUSE_LIBRARY.release_of_claims;
+
 export default function Home() {
   return (
     <div className="bg-background">
@@ -104,11 +110,11 @@ export default function Home() {
               The first 30 days after a layoff
             </p>
             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl">
-              Laid off? Here&apos;s your route through the next 30 days.
+              Laid off? Know your deadlines, and what you&apos;re signing.
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-              Severance, COBRA, unemployment, equity and visa dates, worked out from your own paperwork and put in
-              order, with the source for every one.
+              See your severance, COBRA, unemployment, stock and visa dates in order, with the source for every one. Then
+              read your severance agreement in plain language before you decide.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
@@ -116,11 +122,15 @@ export default function Home() {
                   Build my plan, free <ArrowRight aria-hidden />
                 </TrackedLink>
               </Button>
-              <Button asChild size="lg" variant="ghost">
-                <Link href="#how-it-works">See how it works</Link>
+              <Button asChild size="lg" variant="outline">
+                <TrackedLink href={AGREEMENT_START_HREF} location="hero-agreement">
+                  See what my agreement says
+                </TrackedLink>
               </Button>
             </div>
-            <p className="mt-5 font-mono text-xs text-muted-foreground">No credit card · About 5 minutes · Private by default</p>
+            <p className="mt-5 text-sm text-muted-foreground">
+              No credit card. The plan needs no account; the agreement preview needs a free one.
+            </p>
           </div>
 
           {/* Sample trail */}
@@ -197,6 +207,61 @@ export default function Home() {
         </ol>
       </section>
 
+      {/* ─── Your agreement ─── */}
+      <section id="agreement" className="scroll-mt-20 border-t border-border/60">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal-text">Your severance agreement</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Have a severance agreement? See what it says.
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              Upload it, and we pull out what you&apos;re paid, what you give up and every date, quoting its own words. We
+              don&apos;t tell you whether to sign. You&apos;ll know what it says and what to ask.
+            </p>
+            <dl className="mt-6 space-y-3 text-[15px] leading-relaxed">
+              <div>
+                <dt className="inline font-medium text-foreground">Free: </dt>
+                <dd className="inline text-muted-foreground">every date in it, and two clauses explained.</dd>
+              </div>
+              <div>
+                <dt className="inline font-medium text-foreground">With the ${PASS_PRICE_USD} pass: </dt>
+                <dd className="inline text-muted-foreground">
+                  every clause explained, questions for a lawyer, and a brief to bring with you.
+                </dd>
+              </div>
+            </dl>
+            <Button asChild size="lg" className="mt-8">
+              <TrackedLink href={AGREEMENT_START_HREF} location="agreement-section">
+                See what my agreement says <ArrowRight aria-hidden />
+              </TrackedLink>
+            </Button>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Needs a free account. Your file is stored encrypted, and you can delete it any time.{" "}
+              <Link href="/trust" className="underline hover:text-foreground">Who runs NovaPivots</Link>
+            </p>
+          </div>
+
+          <figure className="rounded-2xl border border-border bg-card p-5 shadow-raised sm:p-6">
+            <figcaption className="flex items-center justify-between">
+              <span className="font-display text-base font-semibold text-foreground">{SAMPLE_CLAUSE.title}</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Example</span>
+            </figcaption>
+            <p className="mt-0.5 text-xs text-muted-foreground">Section 4, page 2</p>
+            <blockquote className="mt-4 border-l-2 border-primary/50 pl-3 text-[15px] leading-relaxed text-foreground">
+              &ldquo;Employee releases the Company from any and all claims arising out of Employee&apos;s employment or its
+              termination.&rdquo;
+            </blockquote>
+            <p className="mt-5 text-xs font-medium text-muted-foreground">What this kind of clause generally covers</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-foreground">{SAMPLE_CLAUSE.covers}</p>
+            <p className="mt-5 text-xs font-medium text-muted-foreground">Questions you may want to ask a lawyer</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-foreground">
+              {SAMPLE_CLAUSE.questions.slice(0, 2).map((q) => <li key={q}>{q}</li>)}
+            </ul>
+          </figure>
+        </div>
+      </section>
+
       {/* ─── What you get ─── */}
       <section className="border-y border-border/60 bg-muted/50">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -221,16 +286,14 @@ export default function Home() {
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24">
         <figure>
           <blockquote className="font-display text-2xl font-medium leading-snug tracking-tight text-foreground sm:text-[28px]">
-            &ldquo;I was laid off as a senior software engineer. The first week was severance documents I didn&apos;t
-            understand and COBRA deadlines I almost missed. What helped was structure: what to do first, what could
-            wait, and what I was about to miss. I built NovaPivots so nobody has to work that out alone.&rdquo;
+            &ldquo;{FOUNDER_STORY}&rdquo;
           </blockquote>
           <figcaption className="mt-6 flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-full bg-secondary font-display font-semibold text-secondary-foreground">
-              M
+              {FOUNDER_NAME[0]}
             </span>
             <span>
-              <span className="block text-sm font-medium text-foreground">Mina</span>
+              <span className="block text-sm font-medium text-foreground">{FOUNDER_NAME}</span>
               <span className="block text-xs text-muted-foreground">Founder, NovaPivots</span>
             </span>
           </figcaption>
@@ -257,10 +320,11 @@ export default function Home() {
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal-text">Pricing</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Pay once, for the weeks that matter
+            Go into the severance conversation prepared
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your deadline plan is free. The Transition Pass is a one-time payment, never a subscription.
+            Your deadlines are free. The Transition Pass explains your whole agreement and gives you questions to ask. One
+            payment, never a subscription.
           </p>
         </div>
         <PricingPlans source="landing" />
@@ -296,6 +360,7 @@ export default function Home() {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <Link href="/tools" className="hover:text-foreground">Guides and calculators</Link>
             <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <Link href="/trust" className="hover:text-foreground">About</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
             <Link href="/terms" className="hover:text-foreground">Terms</Link>

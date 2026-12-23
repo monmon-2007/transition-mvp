@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { CalendarClock, CalendarPlus, Lock, Printer, RotateCcw } from "lucide-react";
 import { computeDeadlines, legalReviewCovers, LEGAL_REVIEW, RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { parseDate } from "@/lib/deadlines/dates";
 import { longDate } from "@/lib/rules/format";
-import { ANON_PLAN_KEY, deadlineInputFromPlan, usePlanInputs, type PlanInputs } from "@/lib/planInputs";
+import { analytics } from "@/lib/analytics";
+import { ANON_PLAN_KEY, deadlineInputFromPlan, isUntouchedPlan, usePlanInputs, type PlanInputs } from "@/lib/planInputs";
 import { US_STATES } from "@/lib/usStates";
 import { AgreementPrompt } from "@/components/deadlines/AgreementPrompt";
 import { DeadlineList, downloadDeadlinesIcs } from "@/components/deadlines/DeadlineList";
@@ -35,13 +36,33 @@ export const FREE_PLAN_PRIVACY_LINE =
  * action, API route or log receives the dates. The plan is kept in localStorage (inside
  * try/catch, so the page still works when storage is blocked), the .ics file is built
  * locally, and printing uses the browser's own "Save as PDF". The page is marked
- * ph-no-capture so analytics autocapture never records its dates or answers.
+ * ph-no-capture so analytics autocapture never records its dates or answers. The three plan
+ * events (started, completed, saved) are sent by hand, with no properties.
  */
 export function FreePlan() {
-  const { inputs: plan, update, clear, loaded, persisted } = usePlanInputs(ANON_PLAN_KEY);
+  const { inputs: plan, update: save, clear, loaded, persisted } = usePlanInputs(ANON_PLAN_KEY);
   const separation = parseDate(plan.terminationDate);
   const items = useMemo(() => computeDeadlines(deadlineInputFromPlan(plan)), [plan]);
   const hasDated = items.some((i) => i.dueDate);
+
+  // Each event at most once per visit. "Completed" means the plan shows at least one date.
+  const answeredThisVisit = useRef(false);
+  const completedThisVisit = useRef(false);
+  const update = useCallback(
+    (patch: Partial<PlanInputs>) => {
+      if (!answeredThisVisit.current && isUntouchedPlan(plan)) analytics.freePlanStarted();
+      // Someone returning to a plan that already has dates finished it on an earlier visit.
+      if (!answeredThisVisit.current && hasDated && !isUntouchedPlan(plan)) completedThisVisit.current = true;
+      answeredThisVisit.current = true;
+      save(patch);
+    },
+    [plan, hasDated, save],
+  );
+  useEffect(() => {
+    if (!answeredThisVisit.current || completedThisVisit.current || !hasDated) return;
+    completedThisVisit.current = true;
+    analytics.freePlanCompleted();
+  }, [hasDated, plan]);
 
   // Notice pages link here as /plan?state=ca&date=2027-01-15&company=acme (public notice data
   // only). Prefill empty fields from it, then drop the parameters from the address bar.
@@ -58,9 +79,9 @@ export function FreePlan() {
       patch.terminationDate = date;
       patch.prefilledFrom = { company: /^[a-z0-9-]{1,80}$/.test(company) ? company : null, date };
     }
-    if (Object.keys(patch).length) update(patch);
+    if (Object.keys(patch).length) save(patch);
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-  }, [loaded, plan.workState, plan.terminationDate, update]);
+  }, [loaded, plan.workState, plan.terminationDate, save]);
 
   useEffect(() => {
     // Closed <details> don't print; open them so the PDF shows how each date was worked out.
@@ -109,10 +130,23 @@ export function FreePlan() {
         </Card>
 
         <div className="flex flex-wrap gap-2 print:hidden">
-          <Button onClick={() => downloadDeadlinesIcs(items)} disabled={!hasDated}>
+          <Button
+            onClick={() => {
+              downloadDeadlinesIcs(items);
+              analytics.freePlanSaved();
+            }}
+            disabled={!hasDated}
+          >
             <CalendarPlus aria-hidden /> Add to calendar
           </Button>
-          <Button variant="outline" onClick={() => window.print()} disabled={items.length === 0}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              analytics.freePlanSaved();
+              window.print();
+            }}
+            disabled={items.length === 0}
+          >
             <Printer aria-hidden /> Print / Save as PDF
           </Button>
           <Button
@@ -136,7 +170,7 @@ export function FreePlan() {
             <DeadlineList items={items} />
           )}
           <div className="print:hidden">
-            <AgreementPrompt items={items} />
+            <AgreementPrompt items={items} publicPlan />
           </div>
         </div>
 

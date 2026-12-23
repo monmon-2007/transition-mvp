@@ -225,6 +225,14 @@ export function usePlanInputs(key: string | null) {
   return { inputs, update, clear, loaded: isClient && key !== null, persisted };
 }
 
+/** True until the user has answered something. A date or state filled in from a WARN notice link doesn't count. */
+export function isUntouchedPlan(plan: PlanInputs): boolean {
+  const prefilled = plan.prefilledFrom ? new Set(["terminationDate", "workState", "prefilledFrom"]) : new Set<string>();
+  return Object.entries(plan).every(
+    ([key, value]) => prefilled.has(key) || value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0),
+  );
+}
+
 function filled<T>(value: T | null | undefined): value is T {
   return value !== undefined && value !== null && value !== "";
 }

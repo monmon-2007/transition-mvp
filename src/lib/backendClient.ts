@@ -17,6 +17,11 @@ export function backendFetch(
     throw new Error("INTERNAL_API_SECRET is not configured");
   }
 
+  // On the live site a missing address would otherwise silently point at localhost.
+  if (!process.env.BACKEND_URL && process.env.NODE_ENV === "production") {
+    throw new Error("BACKEND_URL is not configured");
+  }
+
   const BACKEND_URL =
     (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "");
 

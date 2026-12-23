@@ -196,6 +196,24 @@ export function explainClauses(intake: Intake | null | undefined): ClauseExplana
   return out;
 }
 
+/** The two terms explained without a pass, the same two the free agreement preview explains. */
+const FREE_CLAUSE_IDS = new Set(["payment", "release"]);
+
+/**
+ * Splits terms into those explained in full and those that need the pass. Locked terms still
+ * show what was found, so dates in them (an exercise or return-by date) stay free.
+ */
+export function splitByAccess(
+  clauses: ClauseExplanation[],
+  hasPass: boolean,
+): { explained: ClauseExplanation[]; locked: Pick<ClauseExplanation, "id" | "title" | "found">[] } {
+  if (hasPass) return { explained: clauses, locked: [] };
+  return {
+    explained: clauses.filter((c) => FREE_CLAUSE_IDS.has(c.id)),
+    locked: clauses.filter((c) => !FREE_CLAUSE_IDS.has(c.id)).map(({ id, title, found }) => ({ id, title, found })),
+  };
+}
+
 /** General questions worth bringing to an employment lawyer, whatever the agreement says. */
 export const GENERAL_LAWYER_QUESTIONS = [
   "Is there anything in this agreement that's unusual for someone in my role and state?",

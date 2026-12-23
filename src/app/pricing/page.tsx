@@ -58,10 +58,11 @@ export default function PricingPage() {
 
         <header className="mx-auto mb-12 max-w-2xl text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Pay once, for the weeks that matter
+            Go into the severance conversation prepared
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your deadline plan is free. The Transition Pass explains your own agreement, clause by clause, for {PASS_DAYS} days, with no subscription.
+            Your deadline plan is free. The Transition Pass explains your own agreement, clause by clause, and gives you questions and a brief to take to
+            a lawyer. One payment for {PASS_DAYS} days, no subscription.
           </p>
         </header>
 

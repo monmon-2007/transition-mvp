@@ -1,20 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, HelpCircle } from "lucide-react";
+import { Copy, Check, HelpCircle, Lock } from "lucide-react";
 import type { LayoffIntakeApiResponse } from "@/lib/api/layoffIntake";
-import { explainClauses, GENERAL_LAWYER_QUESTIONS } from "@/lib/severance/clauses";
+import { explainClauses, GENERAL_LAWYER_QUESTIONS, splitByAccess } from "@/lib/severance/clauses";
+import BuyPassButton from "@/components/pricing/BuyPassButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 /**
  * Explains the terms found in the user's severance documents and collects questions
- * to take to HR or an employment lawyer. No verdicts and no scores.
+ * to take to HR or an employment lawyer. No verdicts and no scores. Without a pass it matches
+ * the free agreement preview: every term and date found is listed, and the severance payment
+ * and the release are explained in full.
  */
-export default function SeveranceClauseExplainer({ intake }: { intake: Partial<LayoffIntakeApiResponse> | null }) {
-  const clauses = explainClauses(intake);
-  const allQuestions = [...clauses.flatMap((c) => c.questions), ...GENERAL_LAWYER_QUESTIONS];
+export default function SeveranceClauseExplainer({
+  intake,
+  hasPass,
+}: {
+  intake: Partial<LayoffIntakeApiResponse> | null;
+  hasPass: boolean;
+}) {
+  const { explained, locked } = splitByAccess(explainClauses(intake), hasPass);
+  const allQuestions = [...explained.flatMap((c) => c.questions), ...GENERAL_LAWYER_QUESTIONS];
   const [copied, setCopied] = useState(false);
 
   const copyQuestions = async () => {
@@ -55,15 +64,17 @@ export default function SeveranceClauseExplainer({ intake }: { intake: Partial<L
         </AlertDescription>
       </Alert>
 
-      {clauses.length === 0 ? (
+      {explained.length + locked.length === 0 && (
         <Card>
           <CardContent className="py-6 text-sm text-muted-foreground">
             We haven&apos;t found any severance terms yet. Upload your agreement or add its details to see them explained here.
           </CardContent>
         </Card>
-      ) : (
+      )}
+
+      {explained.length > 0 && (
         <ul className="space-y-3">
-          {clauses.map((clause) => (
+          {explained.map((clause) => (
             <li key={clause.id}>
               <Card>
                 <CardHeader>
@@ -85,6 +96,33 @@ export default function SeveranceClauseExplainer({ intake }: { intake: Partial<L
             </li>
           ))}
         </ul>
+      )}
+
+      {locked.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {locked.length === 1 ? "1 more term we found" : `${locked.length} more terms we found`}
+            </CardTitle>
+            <CardDescription>
+              The Transition Pass explains {locked.length === 1 ? "it" : "each one"} in plain language, with questions to ask.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5 text-sm">
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {locked.map((clause) => (
+                <li key={clause.id} className="flex items-start gap-2.5 px-3 py-2.5">
+                  <Lock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <span>
+                    <span className="font-medium text-foreground">{clause.title}</span>
+                    <span className="block text-muted-foreground">{clause.found}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <BuyPassButton source="severance-terms" className="sm:max-w-sm" />
+          </CardContent>
+        </Card>
       )}
 
       <Card>

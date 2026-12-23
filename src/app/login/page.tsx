@@ -4,33 +4,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import posthog from "posthog-js";
+import { recallNext, rememberNext, safeNextPath } from "@/lib/nextPath";
 
 type AuthMode = "signin" | "register";
-
-/**
- * Only allow same-origin relative paths as post-login redirects
- * (blocks "https://evil.com", "//evil.com", "/\\evil.com", "javascript:").
- */
-function safeNextPath(raw: string | null | undefined, fallback = "/onboarding"): string {
-  if (!raw || typeof raw !== "string") return fallback;
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
-  if (/[\u0000-\u001f\\]/.test(raw)) return fallback;
-  try {
-    const base = "http://same-origin.invalid";
-    const url = new URL(raw, base);
-    if (url.origin !== base) return fallback;
-    return url.pathname + url.search + url.hash;
-  } catch {
-    return fallback;
-  }
-}
 
 export default function AuthPage() {
   const router = useRouter();
   const search = useSearchParams();
   const modeParam = search?.get("mode") as AuthMode | null;
   const [mode, setMode] = useState<AuthMode>("signin");
-  const next = mode === "register" ? "/onboarding" : safeNextPath(search?.get("next"));
+  const nextParam = search?.get("next") ?? null;
+  const fromEmailLink = search?.get("verified") === "1";
+  const forAgreement = safeNextPath(nextParam).startsWith("/agreement");
+  /** Where to go once signed in: ?next=, or what they came for before confirming their email. */
+  const destination = () => safeNextPath(nextParam ?? (fromEmailLink ? recallNext() : null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -44,10 +31,9 @@ export default function AuthPage() {
   // Redirect authenticated users away from login
   useEffect(() => {
     if (sessionStatus === "authenticated") {
-      const dest = safeNextPath(search?.get("next"));
-      router.replace(dest);
+      router.replace(safeNextPath(nextParam ?? (fromEmailLink ? recallNext() : null)));
     }
-  }, [sessionStatus, router, search]);
+  }, [sessionStatus, router, nextParam, fromEmailLink]);
 
   // Set mode from query parameter on mount; show verified success message; handle OAuth errors
   useEffect(() => {
@@ -126,7 +112,7 @@ export default function AuthPage() {
         return;
       }
 
-      router.push(next);
+      router.push(destination());
     } catch (err) {
       console.error(err);
       setError("An unexpected error occurred");
@@ -190,8 +176,10 @@ export default function AuthPage() {
       }
 
       posthog.capture("user_signed_up");
+      rememberNext(nextParam);
+      // Show the sign-in form, and keep this message: they need it until they've opened the email.
+      switchMode("signin");
       setSuccess("Account created! Check your email to verify your account before signing in.");
-      setTimeout(() => switchMode("signin"), 3000);
     } catch (err) {
       console.error(err);
       setError("An unexpected error occurred");
@@ -238,6 +226,14 @@ export default function AuthPage() {
 
           {/* Form content */}
           <div className="p-6">
+            {forAgreement && (
+              <p className="mb-4 text-sm leading-relaxed text-slate-700">
+                {mode === "register"
+                  ? "Create a free account to upload your agreement. You'll see every date in it and two clauses explained, free."
+                  : "Sign in to upload your agreement and see what it says."}
+              </p>
+            )}
+
             {/* Google Sign-In */}
             <button
               type="button"
@@ -245,7 +241,7 @@ export default function AuthPage() {
               onClick={() => {
                 setGoogleLoading(true);
                 setError(null);
-                signIn("google", { callbackUrl: next });
+                signIn("google", { callbackUrl: destination() });
               }}
               className="w-full flex items-center justify-center gap-3 border border-slate-300 bg-white text-slate-700 py-2.5 px-4 rounded-lg font-medium hover:bg-slate-50 focus:ring-4 focus:ring-slate-200 transition-all mb-4 disabled:opacity-50 disabled:cursor-not-allowed"
             >

@@ -127,7 +127,7 @@ export default function SeverancePage() {
         </CardContent>
       </Card>
 
-      <SeveranceClauseExplainer intake={intake} />
+      <SeveranceClauseExplainer intake={intake} hasPass={Boolean(pass?.active)} />
 
       <Card>
         <CardHeader>

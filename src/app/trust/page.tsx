@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, LegalPage, Section } from "@/components/legal/LegalPage";
+import { FOUNDER_NAME, FOUNDER_STORY } from "@/lib/founder";
 import { BUY_BUTTON_NOTE, PRICE_STRING, RECEIPT_NOTE } from "@/lib/pricing";
 import {
   NOT_A_SUBSTITUTE, TRANSPARENCY_NOT_COVERED, TRANSPARENCY_SEND,
@@ -25,7 +26,7 @@ export default function TrustPage() {
   return (
     <LegalPage
       title="Who runs NovaPivots"
-      updated="December 1, 2026"
+      updated="December 23, 2026"
       intro={
         <p>
           NovaPivots helps people going through a layoff keep track of their deadlines and understand their own
@@ -37,8 +38,12 @@ export default function TrustPage() {
         {operator ? (
           <p>NovaPivots is run by {operator}{location ? `, based in ${location}` : ""}.</p>
         ) : (
-          <p>NovaPivots is an independent product{location ? ` based in ${location}` : ""}.</p>
+          <p>NovaPivots was founded and built by {FOUNDER_NAME}{location ? `, based in ${location}` : ""}.</p>
         )}
+        <blockquote className="border-l-2 border-primary/50 pl-4 text-foreground">
+          <p>&ldquo;{FOUNDER_STORY}&rdquo;</p>
+          <footer className="mt-1.5 text-sm text-muted-foreground">{FOUNDER_NAME}, founder</footer>
+        </blockquote>
         {postal && <p>Mailing address: {postal}</p>}
       </Section>
 

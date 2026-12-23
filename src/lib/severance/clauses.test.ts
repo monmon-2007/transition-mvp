@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { explainClauses, intakeFromExtractedFields } from "./clauses";
+import { explainClauses, intakeFromExtractedFields, splitByAccess } from "./clauses";
 
 const VERDICT = /\b(you should (not )?sign|don't sign|do not sign|unfair|below (market|typical|median)|unenforceable|is enforceable|good deal|bad deal)\b/i;
 
@@ -34,6 +34,27 @@ describe("explainClauses", () => {
       for (const q of c.questions) expect(q).not.toMatch(VERDICT);
       expect(c.questions.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("splitByAccess", () => {
+  const clauses = explainClauses({
+    severanceAmount: "$24,000", releaseRequired: "yes", nonCompete: "yes", equityType: "ISOs", exerciseDeadline: "2027-03-31",
+  });
+
+  it("explains only the payment and the release without a pass, and lists the rest", () => {
+    const { explained, locked } = splitByAccess(clauses, false);
+    expect(explained.map((c) => c.id)).toEqual(["payment", "release"]);
+    expect(locked.map((c) => c.id)).toEqual(["non-compete", "equity"]);
+    for (const c of locked) expect(Object.keys(c).sort()).toEqual(["found", "id", "title"]);
+  });
+
+  it("keeps dates visible on locked terms", () => {
+    expect(splitByAccess(clauses, false).locked.find((c) => c.id === "equity")!.found).toContain("2027-03-31");
+  });
+
+  it("explains everything with a pass", () => {
+    expect(splitByAccess(clauses, true)).toEqual({ explained: clauses, locked: [] });
   });
 });
 

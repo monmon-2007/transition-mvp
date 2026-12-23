@@ -8,12 +8,14 @@ import { analyzeDocuments, validateFiles, type DocumentAnalysisResponse } from "
 import { Upload, FileText, Loader2, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
 import { intakeFromExtractedFields } from "@/lib/severance/clauses";
 import SeveranceClauseExplainer from "@/components/severance/SeveranceClauseExplainer";
+import { usePass } from "@/components/pricing/PassCard";
 import PrivacyBadge from "@/components/PrivacyBadge";
 import AiNotice from "@/components/AiNotice";
 
 export default function SeveranceQuickStart() {
   const router = useRouter();
   const { status: sessionStatus } = useSession();
+  const { pass } = usePass();
   const [files, setFiles] = useState<File[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<DocumentAnalysisResponse | null>(null);
@@ -249,7 +251,7 @@ export default function SeveranceQuickStart() {
           </div>
 
           <div className="mb-6">
-            <SeveranceClauseExplainer intake={intakeFromExtractedFields(analysis.extractedFields)} />
+            <SeveranceClauseExplainer intake={intakeFromExtractedFields(analysis.extractedFields)} hasPass={Boolean(pass?.active)} />
           </div>
 
           {error && (
