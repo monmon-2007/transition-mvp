@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import PricingPlans from "@/components/pricing/PricingPlans";
 import { LogoLockup } from "@/components/Logo";
+import { QuestionLinks } from "@/components/landing/QuestionLinks";
 import { TopoBackdrop } from "@/components/landing/Topo";
 import { TrackedLink } from "@/components/landing/TrackedLink";
 import { WaypointDate } from "@/components/deadlines/WaypointDate";
@@ -249,6 +250,8 @@ export default function Home() {
         </ul>
       </section>
 
+      <QuestionLinks />
+
       {/* ─── Pricing ─── */}
       <section id="pricing" className="scroll-mt-20 border-t border-border/60 px-4 py-20 sm:px-6 sm:py-24">
         <div className="mx-auto mb-12 max-w-2xl text-center">
@@ -290,7 +293,8 @@ export default function Home() {
               NovaPivots gives general information, not legal or financial advice. © {new Date().getFullYear()} NovaPivots.
             </p>
           </div>
-          <nav aria-label="Footer" className="flex gap-6 text-sm text-muted-foreground">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <Link href="/tools" className="hover:text-foreground">Guides and calculators</Link>
             <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link>

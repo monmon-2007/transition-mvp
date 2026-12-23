@@ -7,7 +7,7 @@ import { EmbedSnippet } from "./EmbedSnippet";
 import { embedPath, TOOL_LIST, toolPath, type ToolDef } from "./registry";
 
 export type RuleExplainer = { rule: string; detail: React.ReactNode; links: { label: string; url: string }[] };
-export type WorkedExample = { title: string; given: string; results: { label: string; iso: string | null }[]; note?: string };
+export type WorkedExample = { title: string; given: string; results: { label: string; iso?: string | null; /** For results that aren't dates. */ text?: string }[]; note?: string };
 export type Faq = { q: string; a: React.ReactNode };
 
 /**
@@ -72,7 +72,7 @@ export function ToolPage({
                 {ex.results.map((r) => (
                   <div key={r.label} className="flex flex-wrap justify-between gap-x-3">
                     <dt className="text-muted-foreground">{r.label}</dt>
-                    <dd className="font-mono tabular-nums text-foreground">{r.iso ? weekdayDate(r.iso) : "No fixed date"}</dd>
+                    <dd className="font-mono tabular-nums text-foreground">{r.text ?? (r.iso ? weekdayDate(r.iso) : "No fixed date")}</dd>
                   </div>
                 ))}
               </dl>

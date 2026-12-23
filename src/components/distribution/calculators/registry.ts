@@ -1,6 +1,11 @@
 /** The public calculators (report edge 18). Final-paycheck pages are added at integration. */
 
-export type ToolSlug = "cobra-deadline-calculator" | "severance-review-period-calculator" | "h1b-grace-period-calculator";
+export type ToolSlug =
+  | "cobra-deadline-calculator"
+  | "severance-review-period-calculator"
+  | "h1b-grace-period-calculator"
+  | "savings-runway-calculator"
+  | "cobra-vs-marketplace";
 
 export type ToolDef = {
   slug: ToolSlug;
@@ -42,6 +47,24 @@ export const TOOLS: Record<ToolSlug, ToolDef> = {
       "The estimated end of the up-to-60-day grace period after a layoff for H-1B, L-1, O-1, TN, E-3 and similar workers, with the DHS proposal to end it and the options USCIS has described.",
     short: "The 60-day grace period estimate for H-1B, L-1, O-1, TN and E workers, with the DHS proposal.",
     embedHeight: 900,
+  },
+  "savings-runway-calculator": {
+    slug: "savings-runway-calculator",
+    h1: "How long will my savings last after a layoff?",
+    title: "How long will my savings last after a layoff? Runway calculator",
+    description:
+      "Enter your savings and monthly spending to see how many months your money lasts after a layoff, with severance and unemployment counted, and what would change it.",
+    short: "How many months your money lasts, with severance and unemployment counted.",
+    embedHeight: 980,
+  },
+  "cobra-vs-marketplace": {
+    slug: "cobra-vs-marketplace",
+    h1: "COBRA vs. Marketplace: compare the cost",
+    title: "COBRA vs. Marketplace after a layoff: cost calculator and rules",
+    description:
+      "Compare COBRA with a Marketplace plan after a layoff: premiums, what you've already paid toward your deductible, and whether your income is under the tax credit limit.",
+    short: "Premiums, out-of-pocket costs and the income limit for the tax credit.",
+    embedHeight: 1500,
   },
 };
 

@@ -14,7 +14,7 @@ import { US_STATES } from "@/lib/usStates";
 
 export function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
   const wired = useFieldControl(props);
-  return <select {...props} {...wired} className={cn(controlBase, "pr-8", className)} />;
+  return <select {...props} {...wired} className={cn(controlBase, "h-10 pl-3 pr-8", className)} />;
 }
 
 type Base = { label: React.ReactNode; hint?: React.ReactNode; className?: string };

@@ -8,6 +8,7 @@ import type { MetadataRoute } from "next";
 import { finalPayStateSlug, verifiedFinalPayStates } from "@/lib/rules/finalPay";
 import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { TOOL_LIST, toolPath } from "./calculators/registry";
+import { GUIDE_LIST, guidePath } from "./guides";
 import { absoluteUrl } from "./site";
 import { WARN_STATE_CODES, type WarnStateCode } from "./states";
 import { companyIndexable, hubIndexable, indexPageIndexable, noticeIndexable, type GateContext } from "./warn/gates";
@@ -28,6 +29,7 @@ export function coreEntries(data: WarnDataset, ctx: GateContext): MetadataRoute.
     { url: absoluteUrl("/trust"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/tools"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     ...TOOL_LIST.map((t) => ({ url: absoluteUrl(toolPath(t.slug)), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...GUIDE_LIST.map((g) => ({ url: absoluteUrl(guidePath(g.slug)), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: absoluteUrl("/tools/final-paycheck-deadline"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     ...verifiedFinalPayStates().map((s) => ({ url: absoluteUrl(`/tools/final-paycheck-deadline/${finalPayStateSlug(s)}`), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: absoluteUrl("/free-plan"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.6 },

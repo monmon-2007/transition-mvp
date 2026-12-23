@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CobraCalculator } from "@/components/distribution/calculators/CobraCalculator";
+import { CoverageCostCalculator } from "@/components/distribution/calculators/CoverageCostCalculator";
 import { GracePeriodCalculator } from "@/components/distribution/calculators/GracePeriodCalculator";
+import { SavingsRunwayCalculator } from "@/components/distribution/calculators/SavingsRunwayCalculator";
 import { SeveranceReviewCalculator } from "@/components/distribution/calculators/SeveranceReviewCalculator";
 import { isToolSlug, TOOL_LIST, TOOLS, toolPath, type ToolSlug } from "@/components/distribution/calculators/registry";
 import { CALCULATOR_PRIVACY_LINE, EMBED_CREDIT } from "@/components/distribution/site";
@@ -22,6 +24,8 @@ const CALCULATORS: Record<ToolSlug, React.ReactNode> = {
   "cobra-deadline-calculator": <CobraCalculator embed />,
   "severance-review-period-calculator": <SeveranceReviewCalculator embed />,
   "h1b-grace-period-calculator": <GracePeriodCalculator embed />,
+  "savings-runway-calculator": <SavingsRunwayCalculator />,
+  "cobra-vs-marketplace": <CoverageCostCalculator />,
 };
 
 export default async function EmbedPage({ params }: { params: Promise<{ tool: string }> }) {

@@ -67,5 +67,5 @@ export function ResultBox({ children, className }: { children: React.ReactNode; 
 }
 
 export function FieldGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
+  return <div className="grid items-start gap-4 sm:grid-cols-2">{children}</div>;
 }

@@ -10,6 +10,10 @@ People recently laid off from a salaried job, especially those with a severance 
 
 - [Deadline plan](https://www.novapivots.com/plan): severance, COBRA, Marketplace, unemployment, final paycheck, 401(k) loan, stock option and visa dates. No account needed; it is calculated in the browser.
 - [Calculators](https://www.novapivots.com/tools): COBRA deadline, severance review period, H-1B grace period, and final paycheck deadline by state.
+- [How long will my savings last?](https://www.novapivots.com/tools/savings-runway-calculator): months of runway from savings, severance, unemployment and spending.
+- [COBRA vs. Marketplace](https://www.novapivots.com/tools/cobra-vs-marketplace): cost comparison, and the income limit for the premium tax credit.
+- [What to do after a layoff](https://www.novapivots.com/guides/what-to-do-after-a-layoff): first steps in the order their deadlines arrive.
+- [Is my severance offer fair?](https://www.novapivots.com/guides/is-my-severance-offer-fair): what the terms generally mean and what to ask a lawyer. It does not judge an offer.
 - [Getting-ready checklist](https://www.novapivots.com/get-ready): for people who think a layoff may be coming.
 - Agreement preview: with a free account, upload a severance agreement to see every date in it and two clauses explained.
 
