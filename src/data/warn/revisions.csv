@@ -6793,3 +6793,4 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-23,813b0598c7c6f0b3,CA,wedriveu|inc,merged,813b0598c7c6f0b3,2c4500bdd3e5e5d1,state-direct
 2026-12-23,6d6c76f8e604ab0e,CA,wedriveu|inc,merged,6d6c76f8e604ab0e,2c4500bdd3e5e5d1,state-direct
 2026-12-23,a9f87d6e2e63fd23,NJ,jp morgan chase|,removed,,removed (older than 730 days),state-direct
+2026-12-23,5fd9c47b4002da68,NY,fac management group|llc,added,,35,state-direct
