@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 
 import pipeline
 
@@ -30,6 +31,18 @@ def load(data):
     with open(os.path.join(data, "changes.json")) as f:
         changes = json.load(f)
     return notices, companies, changes
+
+
+def fake_sources(texas):
+    """Every state from the day-1 fixtures, except Texas."""
+
+    def scraper(states, *_):
+        return {st: {"status": "ok", "path": os.path.join(FIX, "scraper_day1", "%s.csv" % st.lower())} for st in states}
+
+    def direct(states, *_):
+        return dict(scraper(states), TX=texas)
+
+    return mock.patch.multiple(pipeline, run_scraper=scraper, run_direct=direct)
 
 
 class PipelineTest(unittest.TestCase):
@@ -140,6 +153,34 @@ class PipelineTest(unittest.TestCase):
         ca = [n for n in notices["notices"] if n["state"] == "CA"]
         self.assertEqual(len(ca), 4)
         self.assertTrue(all(n["status"] != "no-longer-listed" for n in ca))
+
+    def test_a_short_list_does_not_become_the_baseline(self):
+        self.day1()
+        thin = os.path.join(self.tmp, "thin")
+        shutil.copytree(os.path.join(FIX, "scraper_day1"), thin)
+        with open(os.path.join(thin, "ca.csv")) as f:
+            lines = f.readlines()
+        with open(os.path.join(thin, "ca.csv"), "w") as f:
+            f.writelines(lines[:2])
+        for day in ("2026-11-21", "2026-11-22"):
+            run(self.data, self.work, day, "--skip-feed", "--scraper-dir", thin, *self.no_files)
+            notices = load(self.data)[0]
+            self.assertIn("suspicious", notices["meta"]["sources"]["state-direct:CA"])
+            self.assertTrue(all(n["status"] != "no-longer-listed" for n in notices["notices"] if n["state"] == "CA"))
+
+    def test_a_source_down_for_days_fails_the_run_but_still_writes(self):
+        outages = os.path.join(self.tmp, "outages.csv")
+        args = ["--skip-feed", "--known-outages", outages, *self.no_files]
+        with fake_sources({"status": "failed", "reason": "refused this machine (HTTP 403)"}):
+            self.assertEqual([run(self.data, self.work, "2026-11-2%d" % d, *args)[0] for d in (0, 1, 2)], [0, 0, 0])
+            code, out = run(self.data, self.work, "2026-11-23", "--github-annotations", *args)
+            self.assertEqual(code, 4)
+            self.assertIn("::error title=WARN source down::state-direct:TX has not worked for 3 days", out)
+            self.assertEqual(load(self.data)[0]["meta"]["generated_on"], "2026-11-23")
+            with open(outages, "w") as f:
+                f.write("source,until,reason\nstate-direct:TX,2026-11-30,asked TWC\n")
+            self.assertEqual(run(self.data, self.work, "2026-11-24", *args)[0], 0)
+            self.assertEqual(run(self.data, self.work, "2026-12-01", *args)[0], 4)
 
     def test_budget_and_annotations(self):
         ann = os.path.join(self.tmp, "ann.csv")

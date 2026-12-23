@@ -11,6 +11,10 @@ export type WarnStatus = "current" | "amended" | "no-longer-listed";
 export type WarnFiling = {
   company_as_filed: string;
   location_as_filed: string | null;
+  /** Street address of the site. Absent in data written before 23 Dec 2026, like `relation`. */
+  site_address?: string | null;
+  /** How this filing relates to the earlier ones: only an amendment replaces a count. */
+  relation?: "original" | "additional-site" | "additional-round" | "amendment";
   notice_date: string | null;
   notice_date_precision: "day" | "month" | null;
   effective_date: string | null;
@@ -32,9 +36,9 @@ export type WarnNotice = {
   location_as_filed: string | null;
   city: string | null;
   county: string | null;
-  /** Headline count (latest filing, except "additional employees" amendments). */
+  /** Headline count: sites and rounds added up, amendments replacing what they amend. */
   employees_affected: number | null;
-  /** Largest count in any filing; the indexing gate uses it. */
+  /** Largest total at any point; the indexing gate uses it. */
   employees_max: number | null;
   /** The original filing's notice date. */
   notice_date: string | null;

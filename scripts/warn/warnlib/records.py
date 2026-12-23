@@ -11,6 +11,7 @@ ORIGIN_FEED = "warn-feed"
 
 _CLOSURE = re.compile(r"\bclos(?:ure|ing|ed|e)s?\b", re.I)
 _NOT_CLOSURE = re.compile(r"\bno(?:t)?\s+(?:a\s+)?clos", re.I)
+_RESCINDED = re.compile(r"\bresc(?:ind|ission)", re.I)
 _INT = re.compile(r"\d[\d,]*")
 
 
@@ -29,6 +30,10 @@ class RawNotice:
     effective_date: Optional[str] = None
     notice_type: Optional[str] = None
     source_id: Optional[str] = None
+    # Street address of the affected site. Kept apart from location_as_filed, which is part of
+    # the notice's identity, so learning an address never changes a notice's id or URL.
+    site_address: Optional[str] = None
+    received_date: Optional[str] = None
     extra: dict = field(default_factory=dict)
 
     @property
@@ -41,8 +46,12 @@ class RawNotice:
         return self.notice_date or self.effective_date
 
 
+def is_rescinded(notice_type: Optional[str]) -> bool:
+    return bool(_RESCINDED.search(notice_type or ""))
+
+
 def is_closure(notice_type: Optional[str]) -> bool:
-    if not notice_type:
+    if not notice_type or is_rescinded(notice_type):
         return False
     return bool(_CLOSURE.search(notice_type)) and not _NOT_CLOSURE.search(notice_type)
 

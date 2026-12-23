@@ -64,6 +64,12 @@ FORBIDDEN_HOSTS = ("warntracker.com", "laborcurrent.com")
 # ── warn-scraper (Apache-2.0) ──────────────────────────────────────────────────
 SCRAPER_COMMAND = "warn-scraper"
 SCRAPER_TIMEOUT_SECONDS = 20 * 60
+# Read from the agency's own files by warnlib/direct.py instead (the reasons are in that module).
+DIRECT_STATES = ("CA", "TX")
+
+# ── Alerts ─────────────────────────────────────────────────────────────────────
+# A source failing for this many days fails the workflow, unless known_outages.csv lists it.
+SOURCE_ALERT_DAYS = 3
 
 # ── Normalizing, folding, keeping ──────────────────────────────────────────────
 # Same state, company and location with notice dates within this many days fold into one notice.

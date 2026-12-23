@@ -10,10 +10,11 @@ from warnlib.records import RawNotice, is_closure, parse_employees
 TODAY = dt.date(2026, 11, 28)
 
 
-def raw(company="Example Robotics Corp", state="CA", origin="state-direct", city="San Jose", notice="2026-11-02", effective="2027-01-15", employees=120, kind="Layoff"):
+def raw(company="Example Robotics Corp", state="CA", origin="state-direct", city="San Jose", notice="2026-11-02", effective="2027-01-15", employees=120, kind="Layoff", site=None, received=None):
     return RawNotice(
         state=state, company_as_filed=company, origin=origin, city=city, location_as_filed=city, notice_date=notice,
         notice_precision="day" if notice else None, effective_date=effective, employees=employees, notice_type=kind,
+        site_address=site, received_date=received,
     )
 
 
@@ -86,6 +87,39 @@ class FoldTest(unittest.TestCase):
     def test_additional_employee_amendment_keeps_the_original_count(self):
         n = build_notice([raw(employees=58), raw(notice="2026-11-10", employees=8, kind="Amendment - Additional Employees")])
         self.assertEqual((n["employees_affected"], n["employees_max"]), (58, 58))
+
+    def counted(self, *rows):
+        (cluster,) = fold(dedupe(list(rows)))
+        n = build_notice(cluster)
+        return n["employees_affected"], n["employees_max"], [f["relation"] for f in n["filings"]]
+
+    def test_sites_add_up_even_with_equal_counts(self):
+        got = self.counted(raw(employees=8, site="1 A St"), raw(employees=8, site="2 B St"), raw(employees=8, site="2 B Street"))
+        self.assertEqual(got, (16, 16, ["original", "additional-site"]))
+
+    def test_rows_of_one_notice_add_up_without_an_address(self):
+        got = self.counted(raw(employees=134, effective="2027-01-15"), raw(employees=173, effective="2027-02-02"))
+        self.assertEqual(got, (307, 307, ["original", "additional-round"]))
+
+    def test_a_later_round_adds_to_the_first(self):
+        # Microsoft, Redmond: 1,985 in May 2025, then 305 more with their own date.
+        got = self.counted(raw(notice="2025-05-13", effective="2025-07-12", employees=1985), raw(notice="2025-06-02", effective="2025-08-01", employees=305))
+        self.assertEqual(got, (2290, 2290, ["original", "additional-round"]))
+
+    def test_a_later_count_for_the_same_site_and_date_replaces_the_first(self):
+        got = self.counted(raw(employees=715, site="7301 District Boulevard"), raw(notice="2026-11-03", employees=380, site="7301 District Blvd"))
+        self.assertEqual(got, (380, 715, ["original", "amendment"]))
+        # Same notice date, logged again later by the state.
+        got = self.counted(raw(employees=111, site="1 A St", received="2026-11-03"), raw(employees=132, site="1 A St", received="2026-12-10"))
+        self.assertEqual(got, (132, 132, ["original", "amendment"]))
+
+    def test_a_postponement_keeps_the_count_and_a_closure_isnt_an_amended_layoff(self):
+        self.assertEqual(self.counted(raw(employees=31), raw(notice="2026-11-20", effective="2027-02-15", employees=31))[0], 31)
+        self.assertEqual(self.counted(raw(employees=401, kind="Closure"), raw(notice="2026-11-04", employees=2198, kind="Layoff"))[0], 2599)
+
+    def test_an_amendment_changes_only_its_own_site(self):
+        got = self.counted(raw(employees=50, site="1 A St"), raw(employees=20, site="2 B St"), raw(notice="2026-11-10", employees=30, site="2 B St"))
+        self.assertEqual(got, (80, 80, ["original", "additional-site", "amendment"]))
 
     def test_notice_id_is_stable_and_depends_on_the_original_filing(self):
         a = build_notice([raw()])

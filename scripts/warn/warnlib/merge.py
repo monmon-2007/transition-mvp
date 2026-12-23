@@ -50,6 +50,28 @@ def _filings_signature(notice: dict) -> list:
     return [(f.get("notice_date"), f.get("effective_date"), f.get("employees_affected"), f.get("notice_type")) for f in notice.get("filings") or []]
 
 
+def _amendments(notice: dict) -> int:
+    return sum(1 for f in notice.get("filings") or [] if f.get("relation") == "amendment")
+
+
+def _filing_keys(n: dict) -> list:
+    """Exact filings, for finding one that moved between notices. The county keeps apart a chain's
+    stores that share dates and counts."""
+    return [
+        (n["state"], n.get("company_key"), n.get("city"), n.get("county"), f.get("notice_date"), f.get("effective_date"), f.get("employees_affected"))
+        for f in n.get("filings") or []
+    ]
+
+
+def _absorb(home: dict, prev: dict, run: str, out: "MergeResult") -> None:
+    urls = set(home.get("url_aliases") or []) | set(prev.get("url_aliases") or []) | {prev.get("url_key")}
+    home["url_aliases"] = sorted(u for u in urls if u and u != home.get("url_key"))
+    home["previous_ids"] = sorted(set((home.get("previous_ids") or []) + (prev.get("previous_ids") or []) + [prev["notice_id"]]))
+    home["first_seen"] = min(home.get("first_seen") or run, prev.get("first_seen") or run)
+    home["updated_on"] = home["last_seen"] = run
+    out.revisions.append(_revision(prev, run, "merged", prev["notice_id"], home["notice_id"]))
+
+
 def _match_tuple(n: dict) -> Set[Tuple[str, str, str, str]]:
     keys = set()
     if n.get("notice_date"):
@@ -72,29 +94,41 @@ def merge(
     today: dt.date,
     healthy_sources: Set[str],
     previous_companies: Iterable[dict] = (),
+    covers_from: Optional[Dict[str, str]] = None,
 ) -> MergeResult:
     """`healthy_sources`: source keys fetched successfully this run with a plausible row count.
     Previous notices from those sources that are missing now become "no-longer-listed";
-    previous notices from other sources are carried forward unchanged."""
+    previous notices from other sources are carried forward unchanged, as are notices older than
+    `covers_from[source]`, where the source's list starts (New York's dashboard
+    lists one calendar year, so last year's notices leave it without being withdrawn)."""
     run = today.isoformat()
     out = MergeResult()
     prev_by_id = {n["notice_id"]: n for n in previous}
-    prev_by_match: Dict[Tuple[str, str, str, str], dict] = {}
+    prev_by_match: Dict[Tuple[str, str, str, str], List[dict]] = {}
     for n in previous:
         for k in _match_tuple(n):
-            prev_by_match.setdefault(k, n)
+            prev_by_match.setdefault(k, []).append(n)
 
+    current_ids = {n["notice_id"] for n in current}
     claimed: Set[str] = set()
     merged: List[dict] = []
     for n in current:
         prev = prev_by_id.get(n["notice_id"])
         if prev is None:
             # Same filing under a new id (e.g. a feed row now replaced by the state's own row).
-            for k in _match_tuple(n):
-                cand = prev_by_match.get(k)
-                if cand and cand["notice_id"] not in claimed and cand.get("company_key") == n.get("company_key"):
-                    prev = cand
-                    break
+            # A chain closing stores statewide shares dates, so counties must not contradict.
+            candidates = [c for k in sorted(_match_tuple(n)) for c in prev_by_match.get(k, [])]
+            prev = next(
+                (
+                    c
+                    for c in candidates
+                    if c["notice_id"] not in claimed
+                    and c["notice_id"] not in current_ids
+                    and c.get("company_key") == n.get("company_key")
+                    and (not c.get("county") or not n.get("county") or c["county"] == n["county"])
+                ),
+                None,
+            )
         if prev is not None and prev["notice_id"] in claimed:
             prev = None
         if prev is not None:
@@ -102,10 +136,21 @@ def merge(
         merged.append(_merge_one(n, prev, run, out))
 
     # Previous notices not present this run.
+    by_filing: Dict[tuple, dict] = {}
+    for n in merged:
+        for k in _filing_keys(n):
+            by_filing.setdefault(k, n)
     for prev in previous:
         if prev["notice_id"] in claimed:
             continue
-        if source_key(prev) in healthy_sources:
+        # Still filed, now as one of the sites on another notice: its URL redirects there.
+        home = next((by_filing[k] for k in _filing_keys(prev) if k in by_filing), None)
+        if home is not None and prev.get("status") != "no-longer-listed":
+            _absorb(home, prev, run, out)
+            continue
+        starts = (covers_from or {}).get(source_key(prev)) or ""
+        covered = (prev.get("notice_date") or prev.get("effective_date") or "") >= starts
+        if source_key(prev) in healthy_sources and covered:
             if prev.get("status") != "no-longer-listed":
                 gone = dict(prev, status="no-longer-listed", last_seen=prev.get("last_seen") or run, updated_on=run)
                 out.changes.append(_change(gone, run, "no-longer-listed"))
@@ -142,7 +187,8 @@ def merge(
 
 
 def _merge_one(n: dict, prev: Optional[dict], run: str, out: MergeResult) -> dict:
-    status = "amended" if len(n.get("filings") or []) > 1 else "current"
+    # More than one filing isn't enough: most are further sites or rounds, not corrections.
+    status = "amended" if _amendments(n) else "current"
     merged = dict(n, status=status)
     if prev is None:
         merged.update(first_seen=run, last_seen=run, updated_on=run, url_aliases=[], indexed_since=None)
@@ -174,7 +220,7 @@ def _merge_one(n: dict, prev: Optional[dict], run: str, out: MergeResult) -> dic
         merged["last_seen"] = run
         if relisted:
             out.changes.append(_change(merged, run, "relisted"))
-        elif filings_changed and len(merged.get("filings") or []) > len(prev.get("filings") or []):
+        elif filings_changed and _amendments(merged) > _amendments(prev) and "relation" in (prev.get("filings") or [{}])[0]:
             out.changes.append(_change(merged, run, "amended", changed))
         else:
             out.changes.append(_change(merged, run, "updated", changed))

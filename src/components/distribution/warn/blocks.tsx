@@ -10,6 +10,7 @@ import { CORRECTIONS_HREF, PAGE_REVIEW, PASS_PRICE_LINE } from "../site";
 import { WARN_STATES, type WarnStateCode } from "../states";
 import { OfficialLinks } from "../page-kit";
 import { count, longDateText, monthLabel, noticeDateText, shortDateText } from "../format";
+import { countyLabel, effectiveDateNote, filingLabel } from "./filings";
 import { companyPath, noticePath } from "./urls";
 import type { WarnChange, WarnNotice } from "./types";
 
@@ -24,7 +25,7 @@ export function StatusBadge({ status }: { status: WarnNotice["status"] }) {
 }
 
 function place(n: Pick<WarnNotice, "city" | "location_as_filed" | "county">): string {
-  return n.city ?? n.location_as_filed ?? (n.county ? `${n.county} County` : "Location not listed");
+  return n.city ?? n.location_as_filed ?? (n.county ? countyLabel(n.county) : "Location not listed");
 }
 
 /** Facts as filed, with the source, first seen, last checked and the amendment caveat. */
@@ -33,7 +34,7 @@ export function NoticeFacts({ n, lastChecked }: { n: WarnNotice; lastChecked: st
   const st = WARN_STATES[n.state];
   const rows: [string, React.ReactNode][] = [
     ["Company (as filed)", <>{n.company_as_filed}{n.dba ? <span className="text-muted-foreground"> (doing business as {n.dba})</span> : null}</>],
-    ["Location", [n.location_as_filed ?? n.city, n.county ? `${n.county} County` : null].filter(Boolean).join(" · ") || "Not listed"],
+    ["Location", [n.location_as_filed ?? n.city, n.county ? countyLabel(n.county) : null].filter(Boolean).join(" · ") || "Not listed"],
     ["Employees affected", <>{count(n.employees_affected)}{n.employees_max != null && n.employees_max !== n.employees_affected ? <span className="text-muted-foreground"> (largest count filed: {count(n.employees_max)})</span> : null}</>],
     ["Notice date", noticeDateText(n.notice_date, n.notice_date_precision)],
     [
@@ -41,7 +42,7 @@ export function NoticeFacts({ n, lastChecked }: { n: WarnNotice; lastChecked: st
       <>
         {n.effective_date ? longDateText(n.effective_date) : "Not listed"}
         {first && first.effective_date && first.effective_date !== n.effective_date ? (
-          <span className="text-muted-foreground"> (from the latest filing; first filed as {longDateText(first.effective_date)})</span>
+          <span className="text-muted-foreground"> ({effectiveDateNote(n.filings, longDateText(first.effective_date))})</span>
         ) : null}
       </>,
     ],
@@ -245,10 +246,10 @@ export function ChangeHistory({ n, changes }: { n: WarnNotice; changes: WarnChan
         <ol className="space-y-2">
           {n.filings.map((f, i) => (
             <li key={i} className="rounded-md border border-border bg-card px-3 py-2">
-              <span className="font-medium text-foreground">{i === 0 ? "Original notice" : `Amendment ${i}`}</span>
+              <span className="font-medium text-foreground">{filingLabel(f, i)}</span>
               <span className="text-muted-foreground">
                 {" "}· filed {noticeDateText(f.notice_date, f.notice_date_precision)} · effective {f.effective_date ? longDateText(f.effective_date) : "not listed"} ·{" "}
-                {count(f.employees_affected)} employees{f.notice_type ? ` · ${f.notice_type}` : ""}
+                {count(f.employees_affected)} employees{f.notice_type ? ` · ${f.notice_type}` : ""}{f.site_address ? ` · ${f.site_address}` : ""}
               </span>
             </li>
           ))}
@@ -358,7 +359,7 @@ export function MonthlyChart({ data, stateName }: { data: { month: string; notic
         })}
       </svg>
       <figcaption className="text-xs text-muted-foreground">
-        Notices by the month they were filed, in our data for {stateName}. Amendments are folded into their original notice.
+        Notices by the month they were filed, in our data for {stateName}. Filings by one company for the same place within 30 days count as one notice.
       </figcaption>
       <details className="text-sm">
         <summary className="cursor-pointer text-muted-foreground">Show the numbers</summary>

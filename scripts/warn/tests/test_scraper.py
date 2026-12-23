@@ -14,9 +14,10 @@ class MapColumnsTest(unittest.TestCase):
         header = ["notice_date", "effective_date", "received_date", "company", "city", "num_employees", "layoff_or_closure", "county", "address", "source_file"]
         m = map_columns("CA", header)
         self.assertEqual(
-            (m["company"], m["employees"], m["notice_date"], m["effective_date"], m["notice_type"], m["location"]),
-            ("company", "num_employees", "notice_date", "effective_date", "layoff_or_closure", "address"),
+            (m["company"], m["employees"], m["notice_date"], m["effective_date"], m["notice_type"], m["site_address"], m["received_date"]),
+            ("company", "num_employees", "notice_date", "effective_date", "layoff_or_closure", "address", "received_date"),
         )
+        self.assertNotIn("location", m)  # part of a notice's identity: an address there would change its id
 
     def test_texas_and_new_jersey(self):
         tx = map_columns("TX", ["NOTICE_DATE", "JOB_SITE_NAME", "COUNTY_NAME", "WDA_NAME", "TOTAL_LAYOFF_NUMBER", "LayOff_Date", "WFDD_RECEIVED_DATE", "CITY_NAME"])
@@ -28,6 +29,47 @@ class MapColumnsTest(unittest.TestCase):
     def test_generic_synonyms_for_unknown_layouts(self):
         m = map_columns("WA", ["Company", "Location", "Layoff Start Date", "# of Workers", "Type of Layoff", "Received Date"])
         self.assertEqual((m["employees"], m["notice_date"], m["effective_date"], m["notice_type"]), ("# of Workers", "Received Date", "Layoff Start Date", "Type of Layoff"))
+
+
+class CapturedFilesTest(unittest.TestCase):
+    """Rows copied from the states' own files on 2026-12-22."""
+
+    def rows(self, state):
+        rows, info = parse_scraper_csv(state, os.path.join(HERE, "fixtures", "captured", "%s.csv" % state.lower()))
+        self.assertNotIn("problem", info)
+        return rows, info
+
+    def test_new_york_trailing_spaces_and_repeated_header(self):
+        rows, info = self.rows("NY")
+        self.assertEqual(info["mapping"]["employees"], "Number of Affected Workers ")
+        self.assertEqual(sum(r.employees for r in rows if r.company_as_filed == "Morgan Stanley"), 274)
+        r = next(r for r in rows if r.company_as_filed == "AdoreMe, LLC")
+        self.assertEqual((r.notice_date, r.effective_date, r.employees, r.county, r.closure), ("2026-12-03", "2027-03-06", 57, "New York", True))
+        self.assertIn("401 Broadway", r.site_address)
+
+    def test_new_york_rescission_is_not_a_closure_or_part_of_the_name(self):
+        r = next(r for r in self.rows("NY")[0] if r.company_as_filed.startswith("Catholic"))
+        self.assertEqual((r.company_as_filed, r.employees, r.closure), ("Catholic Guardian Services", 0, False))
+
+    def test_repeated_counts_that_disagree_are_dropped_not_picked(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
+            f.write("Business Legal Name,Date of WARN Notice ,Number of Affected Workers ,Number of Affected Workers \nA,2026-11-01,5,5\nB,2026-11-01,5,50\n")
+        self.addCleanup(os.remove, f.name)
+        rows, info = parse_scraper_csv("NY", f.name)
+        self.assertEqual([r.employees for r in rows], [5, None])
+        self.assertEqual(info["conflicting_counts"], 1)
+
+    def test_illinois_counts_and_dates(self):
+        rows, info = self.rows("IL")
+        by = {r.company_as_filed: r for r in rows}
+        claires = by["Claire's - Hoffman Estates"]
+        self.assertEqual((claires.employees, claires.notice_date), (46, "2025-08-05"))  # 433 is the headcount
+        self.assertEqual((by["Compass Group"].employees, by["Compass Group"].dba), (192, "TouchPoint Support Services, LLC at Resurrection"))  # revised from 24
+        self.assertTrue(by["Momence Packing Co."].closure)
+        self.assertTrue(all(r.employees for r in rows))  # "Revised Layoff" 0 falls back to the expected number
+        # "Impact Date" is a Trade petition date, not a layoff date.
+        self.assertNotIn("effective_date", info["mapping"])
+        self.assertTrue(all(r.effective_date is None for r in rows))
 
 
 class ParseScraperCsvTest(unittest.TestCase):

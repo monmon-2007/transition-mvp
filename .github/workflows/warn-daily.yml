@@ -48,9 +48,10 @@ jobs:
           python scripts/warn/pipeline.py --data-dir src/data/warn --work-dir "$RUNNER_TEMP/warn" --github-annotations
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          # 0 = written; 3 = written, but a source needs attention (WARN Feed license check failed);
-          # anything else = nothing written.
-          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
+          # 0 = written; 3 = written, but the WARN Feed license check failed; 4 = written, but a source
+          # has failed for days. 3 and 4 fail the job in the last step, after the good data is
+          # committed. Anything else = nothing written.
+          case "$code" in 0|3|4) ;; *) exit "$code" ;; esac
 
       - name: Commit if the data changed
         id: commit
@@ -82,4 +83,11 @@ jobs:
         if: steps.refresh.outputs.exit_code == '3'
         run: |
           echo "::error::The WARN Feed license check failed, so no WARN Feed rows were used. Read the job summary, then decide whether to keep the source."
+          exit 1
+
+      # A failed scheduled run is what makes GitHub send an email; a warning alone doesn't.
+      - name: Fail if a source has been down for days
+        if: steps.refresh.outputs.exit_code == '4'
+        run: |
+          echo "::error::A WARN source has failed for 3 or more days; the job summary says which and why. The other states were refreshed and committed. See 'When the workflow fails' in scripts/warn/README.md."
           exit 1

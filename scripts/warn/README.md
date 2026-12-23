@@ -2,7 +2,7 @@
 
 Builds `src/data/warn/` from public WARN notices for the six states with pages (CA, NY, TX,
 WA, NJ, IL). Runs daily on GitHub Actions (`.github/workflows/warn-daily.yml`), never on
-Vercel cron. Standard-library Python 3.9+; the only third-party package is warn-scraper.
+Vercel cron. Python 3.10+ with warn-scraper, openpyxl and pdfplumber (`requirements.txt`).
 
 ```bash
 python3 scripts/warn/pipeline.py --data-dir src/data/warn          # full run (network)
@@ -14,7 +14,8 @@ python3 -m unittest discover -s scripts/warn/tests -t scripts/warn # same tests 
 
 | Source | License | How it's used |
 |---|---|---|
-| [warn-scraper](https://github.com/biglocalnews/warn-scraper) (Big Local News) | Apache-2.0 (the tool) | Run per state; rows come from each state agency's own WARN list. Primary for all six states ("state-direct"). |
+| [warn-scraper](https://github.com/biglocalnews/warn-scraper) (Big Local News) | Apache-2.0 (the tool) | Run per state for NY, WA, NJ and IL; rows come from each state agency's own WARN list ("state-direct"). |
+| California EDD and Texas TWC files | Public state records | Read straight from the agency's page by `warnlib/direct.py` (also "state-direct"). warn-scraper drops the address in California's PDFs and hides why Texas fails. |
 | [WARN Feed](https://github.com/APVentureEngine/warn-act-notices) (Hugging Face mirror `APProjects/us-warn-act-layoffs-notices-daily`) | CC BY 4.0 | Latest release CSV, only after the license and release-date checks pass. Used where no state-direct row matches. Credit: "WARN Feed (CC BY 4.0)". |
 | layoffs.fyi | "free to use with attribution" | Hand-curated `layoffsfyi_annotations.csv` only (links, never scraped). |
 
@@ -27,20 +28,59 @@ redistribution. `warnlib/http.py` refuses both hosts.
    `--max-feed-age-days` (7) or its license isn't CC BY 4.0 (checked before anything is
    downloaded; the license file's SHA-256 is recorded and a change is flagged). Falls back to
    the Hugging Face mirror if GitHub can't be read. Verifies the asset's SHA-256.
-   *As of 28 Nov 2026 the latest release is `data-2026-09-24`, so the feed is skipped as stale.*
-2. **warn-scraper**: `warn-scraper {ST} --data-dir … --cache-dir …` once per state, so one
+   *As of 23 Dec 2026 the project hasn't published since `data-2026-09-24`, so the feed is skipped.*
+2. **States**: California and Texas are downloaded directly: the current files plus those inside the
+   two-year window. For the rest, `warn-scraper {ST} --data-dir … --cache-dir …` once per state, so one
    broken state can't sink the others. Each state's columns are mapped explicitly
    (`warnlib/scraper.py`); a file whose columns can't be mapped is reported, never guessed.
 3. Normalizes names, dates (ISO; New Jersey's "Month Posted" keeps month precision) and
-   counts; drops feed rows that match a state-direct row; folds amendments (same state,
-   company and location, notice dates within 30 days of the first filing).
+   counts; drops feed rows that match a state-direct row; folds filings (same state,
+   company and place, notice dates within 30 days of the first filing) into one notice and
+   counts them as described under "Several filings on one notice".
 4. Merges with the previous data: stable notice ids, company slugs and URLs; statuses
    `current`, `amended`, `no-longer-listed` (only when that source worked and returned at
    least half of its previous row count); change log and revisions.
 5. Indexing gates and the ~500-URL budget (below), then writes the four files.
 
-Exit codes: `0` written; `3` written but the WARN Feed license check failed (the workflow
-then fails after committing, so you notice); `1` nothing written.
+Exit codes: `0` written; `3` written but the WARN Feed license check failed; `4` written but a
+source has failed for 3 or more days; `1` nothing written. The workflow fails on 3 and 4 after
+committing, so the good data still ships and GitHub emails you.
+
+## Several filings on one notice
+
+States list one row per site or round and don't label amendments. `warnlib/fold.py` decides, and
+records it as `relation` on each entry of `filings[]`:
+
+| Rows | Treated as | Count |
+|---|---|---|
+| Different street addresses | `additional-site` | added |
+| Same notice date (no later filing) | `additional-site` or `additional-round` | added |
+| Later notice, same site, new layoff date and new count | `additional-round` | added |
+| Later filing, same site, and the same layoff date or the same count | `amendment` | replaces |
+| Type says "amended", "revised", "rescinded"... | `amendment` | replaces |
+
+`status` is `amended` only when there is an `amendment`. `employees_max` is the largest total at any
+point. `site_address` is on each filing; it isn't part of a notice's id, so URLs don't depend on it.
+The "later notice" rows are judgment calls: when it matters, check the state's own list.
+
+## When the workflow fails
+
+The job summary lists each source, its last success and the reason. A source counts as failing when
+it errors, returns under half its usual rows, or its hand-loaded files are 3 or more days old.
+
+- **"refused this machine"**: the state blocks GitHub's servers. Don't work around it with proxies
+  or browser impersonation. Either ask the agency for access (Texas: warn.list@twc.texas.gov), or
+  download the files from its WARN page in your browser, commit them unchanged to
+  `scripts/warn/manual/{TX or CA}/{YYYY-MM-DD}/` (the download date), and rerun. Include every file
+  for the last two years: Texas's yearly spreadsheets, or California's spreadsheet and two PDFs.
+  They're used only while the live source fails and only if newer than the last success.
+- **Columns or layout changed**: update `STATE_PREFERENCES` in `warnlib/scraper.py` or the headers in
+  `warnlib/direct.py`, with a captured sample in `tests/fixtures/captured/`.
+- **Waiting on someone else**: add `source,until,reason` to `known_outages.csv`, for example
+  `warn-feed,2027-01-31,upstream stopped publishing`. The end date is required; after it, the
+  workflow fails again.
+- **New York every January**: its dashboard lists one calendar year, so the row count drops and the
+  source is flagged. Last year's notices are kept, not withdrawn. Add a known outage.
 
 ## Outputs (`src/data/warn/`)
 
@@ -76,6 +116,8 @@ growing the budget 25% (`--index-budget`).
 
 - `layoffsfyi_annotations.csv`: `company_slug,industry,layoffsfyi_url,note,checked_on`. Add
   tech companies you've checked on layoffs.fyi; links must be layoffs.fyi URLs.
+- `known_outages.csv`: `source,until,reason`, failures that shouldn't fail the workflow yet.
+- `manual/{ST}/{YYYY-MM-DD}/`: California or Texas files downloaded in a browser.
 - `index_overrides.csv`: `url_path,action,reason,date` with `action` = `noindex`.
 
 ## Setup for the founder
@@ -97,13 +139,13 @@ needs roughly 5–15 minutes a day. The report's plan of a separate public data 
 (`novapivots-warn-data`, unlimited free minutes) also works: move `scripts/warn` and the
 workflow there and have it open a pull request here.
 
-## Not verified yet
+## Known limits
 
-- warn-scraper was not run on this machine: the CLI syntax and output file names come from
-  its docs and source. New York's scraper reads the post-April-2025 Tableau dashboard
-  export, and its own code comment says that URL returned 403 in 2026; if the NY row in the
-  job summary fails, New York has only WARN Feed rows (stale) until it's fixed upstream or
-  notices are downloaded from https://dol.ny.gov/warn-dashboard by hand.
-- Washington, Illinois and New York headers weren't visible in the scraper code (they come
-  from the state's own table or export), so their mappings use generic synonyms. The job
-  summary shows what each state mapped.
+- **Texas** refuses GitHub's servers (warn-scraper issues 767 and 800 report bot protection), so
+  expect it to fail in the workflow unless its files are added by hand. It reads fine elsewhere.
+- **California** started failing in the workflow on 9 Dec 2026 while the same requests worked from a
+  home connection. The old error didn't say which URL or status; the new one does.
+- **Illinois** publishes no layoff date (its "Impact Date" is for federal Trade petitions), so its
+  notices have no effective date and can't be indexed.
+- **New Jersey** publishes only a month name with no year, so its notices have no notice date and
+  can't be indexed.
