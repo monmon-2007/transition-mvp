@@ -1,7 +1,7 @@
 "use client";
 import React, { createContext, useContext } from "react";
 import { SessionProvider, signIn as nextSignIn, signOut as nextSignOut, useSession } from "next-auth/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 type AuthContextType = {
   signingIn: boolean;
@@ -50,17 +50,18 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const { status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const search = useSearchParams();
 
   const publicPath = pathname ? isPublicPath(pathname) : true;
 
   React.useEffect(() => {
     if (!pathname || publicPath) return;
     if (status === "unauthenticated") {
-      const next = pathname + (search?.toString() ? `?${search.toString()}` : "");
+      // Read the query here, not with useSearchParams: this gate wraps every page, and that hook
+      // makes Next.js send static pages (home, pricing) without any text for crawlers.
+      const next = pathname + window.location.search;
       router.push(`/login?next=${encodeURIComponent(next)}`);
     }
-  }, [status, pathname, router, search, publicPath]);
+  }, [status, pathname, router, publicPath]);
 
   // For protected routes: render nothing while session is loading or user is not authenticated
   // This prevents the flash of protected content before redirect

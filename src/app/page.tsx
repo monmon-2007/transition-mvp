@@ -108,7 +108,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
-                <TrackedLink href="/login?mode=register" location="hero">
+                <TrackedLink href="/plan" location="hero">
                   Build my plan, free <ArrowRight aria-hidden />
                 </TrackedLink>
               </Button>
@@ -271,7 +271,7 @@ export default function Home() {
             Five minutes now saves you from the deadline you didn&apos;t know about.
           </p>
           <Button asChild size="lg" className="mt-8 bg-signal text-signal-foreground hover:bg-signal/90">
-            <TrackedLink href="/login?mode=register" location="bottom">
+            <TrackedLink href="/plan" location="bottom">
               Build my plan, free <ArrowRight aria-hidden />
             </TrackedLink>
           </Button>

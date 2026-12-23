@@ -28,6 +28,11 @@ export default function Header() {
   const signedIn = mounted && status === "authenticated" && !!session?.user;
   const ready = mounted && status !== "loading";
 
+  // The free plan needs no account. On the plan itself, the next step is saving it.
+  const start = pathname === "/plan"
+    ? { href: "/login?mode=register", label: "Create free account" }
+    : { href: "/plan", label: "Build my plan" };
+
   const handleSignOut = async () => {
     // Remove this user's drafts and cached data so the next person on this browser can't see them.
     clearUserLocalStorage();
@@ -74,7 +79,7 @@ export default function Header() {
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild size="sm" className="ml-1">
-                  <Link href="/login?mode=register">Build my plan</Link>
+                  <Link href={start.href}>{start.label}</Link>
                 </Button>
               </>
             )}
@@ -115,7 +120,7 @@ export default function Header() {
                   <li><Link className="block rounded-md px-2 py-2.5 hover:bg-muted" href="/login">Sign in</Link></li>
                   <li className="pt-1">
                     <Button asChild className="w-full">
-                      <Link href="/login?mode=register">Build my plan</Link>
+                      <Link href={start.href}>{start.label}</Link>
                     </Button>
                   </li>
                 </>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { analytics } from '@/lib/analytics';
@@ -32,10 +32,19 @@ const FAQ = [
   },
 ];
 
-export default function PricingPage() {
+/** Kept apart, in its own Suspense, so reading the query doesn't stop the page text being pre-rendered. */
+function CancelledNotice() {
   const searchParams = useSearchParams();
   const cancelled = searchParams.get('checkout') === 'cancelled' || searchParams.get('subscription') === 'cancelled';
+  if (!cancelled) return null;
+  return (
+    <Alert variant="warning" className="mx-auto mb-8 max-w-3xl">
+      <AlertDescription>Checkout was cancelled and you weren&apos;t charged. You can try again anytime.</AlertDescription>
+    </Alert>
+  );
+}
 
+export default function PricingPage() {
   useEffect(() => {
     analytics.pricingPageViewed();
   }, []);
@@ -43,11 +52,9 @@ export default function PricingPage() {
   return (
     <main className="bg-background px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        {cancelled && (
-          <Alert variant="warning" className="mx-auto mb-8 max-w-3xl">
-            <AlertDescription>Checkout was cancelled and you weren&apos;t charged. You can try again anytime.</AlertDescription>
-          </Alert>
-        )}
+        <Suspense fallback={null}>
+          <CancelledNotice />
+        </Suspense>
 
         <header className="mx-auto mb-12 max-w-2xl text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
