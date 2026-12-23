@@ -42,9 +42,13 @@ export default function PrivacyPage() {
 
       <Section title="Documents and AI">
         <p>
-          When you upload a document, we read its text and send that text to Anthropic&apos;s Claude API to pull out
-          dates and terms. We keep the extracted details and a short summary in your account. We don&apos;t keep the
-          uploaded file itself after it&apos;s processed.
+          When you upload a document, we send the file or its text to Anthropic&apos;s Claude API to pull out dates and
+          terms, and we keep the extracted details in your account.
+        </p>
+        <p>
+          If you upload an agreement for the agreement preview, we also store the file, encrypted, and delete it on the
+          schedule under &ldquo;How long we keep it&rdquo; below. We don&apos;t keep other uploaded files, such as
+          resumes and termination letters, after they&apos;re processed.
         </p>
         <p>
           Anthropic processes this content on our behalf. Under its commercial terms it doesn&apos;t use API content to
@@ -81,8 +85,14 @@ export default function PrivacyPage() {
         <p>
           We keep your account data while your account is open. When you ask us to delete your account, we delete
           your data from our systems within 30 days, except records we must keep by law, such as payment records.
-          Uploaded files aren&apos;t kept after processing.
         </p>
+        <p>Agreements uploaded for the agreement preview have their own schedule, and you can delete them sooner at any time:</p>
+        <ul>
+          <li><strong>Without a pass:</strong> we delete the file 7 days after you upload it, and what we pulled from it after 30 days.</li>
+          <li><strong>With a pass:</strong> we delete both 30 days after the pass ends.</li>
+          <li><strong>After a refund:</strong> we delete the file within 7 days. We delete what we pulled from it 30 days after you uploaded it or 7 days after the refund, whichever is later.</li>
+        </ul>
+        <p>Other uploaded files aren&apos;t kept after they&apos;re processed.</p>
       </Section>
 
       <Section title="Security">
