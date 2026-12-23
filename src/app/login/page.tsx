@@ -189,7 +189,7 @@ export default function AuthPage() {
         return;
       }
 
-      posthog.capture("user_signed_up", { email });
+      posthog.capture("user_signed_up");
       setSuccess("Account created! Check your email to verify your account before signing in.");
       setTimeout(() => switchMode("signin"), 3000);
     } catch (err) {

@@ -6,6 +6,7 @@ import { AuthProvider, AuthGate } from "../components/auth/AuthProvider";
 import Header from "../components/Header";
 import PostHogProvider from "../components/PostHogProvider";
 import CookieConsent from "../components/CookieConsent";
+import VercelAnalytics from "../components/VercelAnalytics";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -114,6 +115,7 @@ export default function RootLayout({
           </PostHogProvider>
           <CookieConsent />
         </AuthProvider>
+        <VercelAnalytics />
       </body>
     </html>
   );

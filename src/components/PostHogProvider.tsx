@@ -1,93 +1,68 @@
 "use client";
 import posthog from "posthog-js";
-import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
+import { PostHogProvider as PHProvider } from "posthog-js/react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { useEffect, Suspense } from "react";
+import { scrubAnalyticsProperties } from "@/lib/analyticsUrl";
+import { hasAnalyticsConsent, useAnalyticsConsent } from "@/lib/cookieConsent";
 
-const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY || "phc_PLACEHOLDER_REPLACE_WITH_YOUR_KEY";
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 
-// Query params that must never be sent to analytics (reset/verify tokens, emails).
-const SENSITIVE_PARAMS = ["token", "email"];
+/** Pages that show someone's own details: clicks there are never captured automatically. */
+const PRIVATE_PAGES = [/\/(app|onboarding|agreement|brief|login|reset-password|verify-email)(\/|\?|#|$)/];
 
-function stripSensitiveParams(url: string): string {
-  try {
-    const parsed = new URL(url, "http://placeholder.invalid");
-    let changed = false;
-    for (const key of SENSITIVE_PARAMS) {
-      if (parsed.searchParams.has(key)) {
-        parsed.searchParams.delete(key);
-        changed = true;
-      }
-    }
-    if (!changed) return url;
-    const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(url);
-    const rest = parsed.pathname + (parsed.search || "") + parsed.hash;
-    return isAbsolute ? parsed.origin + rest : rest;
-  } catch {
-    return url;
+/** Matches PostHog's own opt-in state to the cookie banner choice. */
+function syncConsent() {
+  if (hasAnalyticsConsent()) {
+    if (!posthog.has_opted_in_capturing()) posthog.opt_in_capturing({ captureEventName: false });
+  } else if (!posthog.has_opted_out_capturing()) {
+    posthog.opt_out_capturing();
   }
 }
 
-const URL_PROPERTIES = ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer", "$pathname"];
-
-if (typeof window !== "undefined" && POSTHOG_KEY !== "phc_PLACEHOLDER_REPLACE_WITH_YOUR_KEY") {
-  const consent = localStorage.getItem("novapivots:cookie-consent");
+if (typeof window !== "undefined" && POSTHOG_KEY) {
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
     person_profiles: "identified_only",
     capture_pageview: false, // We track manually below
     capture_pageleave: true,
+    autocapture: { url_ignorelist: PRIVATE_PAGES },
     // No session replay anywhere: the free tools promise that nothing you type leaves the browser.
     disable_session_recording: true,
-    opt_out_capturing_by_default: consent !== "accepted",
-    // Also scrub URLs on automatically captured events (pageleave, autocapture).
-    sanitize_properties: (properties: Record<string, any>) => {
-      for (const key of URL_PROPERTIES) {
-        if (typeof properties[key] === "string") {
-          properties[key] = stripSensitiveParams(properties[key]);
-        }
-      }
-      return properties;
+    // The security policy blocks PostHog's extra scripts (surveys, replay), and we don't use them.
+    disable_external_dependency_loading: true,
+    opt_out_capturing_by_default: true,
+    // Last stop before anything is sent: no tokens, emails or private ids in URLs.
+    before_send: (event) => {
+      if (!event || !hasAnalyticsConsent()) return null;
+      return {
+        ...event,
+        properties: scrubAnalyticsProperties(event.properties),
+        $set: event.$set && scrubAnalyticsProperties(event.$set),
+        $set_once: event.$set_once && scrubAnalyticsProperties(event.$set_once),
+      };
     },
   });
-  // If user previously accepted, opt in
-  if (consent === "accepted") posthog.opt_in_capturing();
+  // Earlier versions used the account email as the visitor id. Swap it for a random one.
+  if (posthog.get_distinct_id()?.includes("@")) posthog.reset();
+  syncConsent();
 }
 
 function PageviewTracker() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const ph = usePostHog();
+  const query = useSearchParams()?.toString() ?? "";
+  const consented = useAnalyticsConsent();
 
   useEffect(() => {
-    if (pathname) {
-      const params = new URLSearchParams(searchParams?.toString() ?? "");
-      SENSITIVE_PARAMS.forEach((key) => params.delete(key));
-      const query = params.toString();
-      const url = window.location.origin + pathname + (query ? `?${query}` : "");
-      ph?.capture("$pageview", { $current_url: url });
-    }
-  }, [pathname, searchParams, ph]);
-
-  return null;
-}
-
-function IdentityTracker() {
-  const { data: session, status } = useSession();
-  const ph = usePostHog();
-
-  useEffect(() => {
-    if (status === "authenticated" && session?.user?.email) {
-      ph?.identify(session.user.email, {
-        email: session.user.email,
-        name: session.user.name,
+    if (!POSTHOG_KEY) return;
+    syncConsent();
+    if (consented && pathname) {
+      posthog.capture("$pageview", {
+        $current_url: window.location.origin + pathname + (query ? `?${query}` : ""),
       });
-    } else if (status === "unauthenticated") {
-      ph?.reset();
     }
-  }, [status, session, ph]);
+  }, [pathname, query, consented]);
 
   return null;
 }
@@ -97,7 +72,6 @@ export default function PostHogProvider({ children }: { children: React.ReactNod
     <PHProvider client={posthog}>
       <Suspense fallback={null}>
         <PageviewTracker />
-        <IdentityTracker />
       </Suspense>
       {children}
     </PHProvider>

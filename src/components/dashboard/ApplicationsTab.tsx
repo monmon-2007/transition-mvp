@@ -243,7 +243,7 @@ function PipelineView({
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setCoverLetterText(data.coverLetter || "");
-      analytics.coverLetterGenerated(form.company);
+      analytics.coverLetterGenerated();
     } catch {
       setCoverLetterText("Failed to generate. Please try again.");
     } finally {

@@ -1,10 +1,13 @@
 import posthog from 'posthog-js';
 
-/** Centralized analytics events — all PostHog captures go through here */
+/**
+ * Centralized analytics events. Never pass names, emails, employers or job titles: /trust
+ * says PostHog only gets pages visited and events, with a random identifier.
+ */
 export const analytics = {
   // Auth
-  userSignedUp: (email: string) =>
-    posthog.capture('user_signed_up', { email }),
+  userSignedUp: () =>
+    posthog.capture('user_signed_up'),
   userLoggedIn: (method: 'credentials' | 'google') =>
     posthog.capture('user_logged_in', { method }),
 
@@ -15,10 +18,10 @@ export const analytics = {
   // Resume
   resumeUploaded: () =>
     posthog.capture('resume_uploaded'),
-  resumeTailored: (jobTitle?: string) =>
-    posthog.capture('resume_tailored', { jobTitle }),
-  coverLetterGenerated: (company?: string) =>
-    posthog.capture('cover_letter_generated', { company }),
+  resumeTailored: () =>
+    posthog.capture('resume_tailored'),
+  coverLetterGenerated: () =>
+    posthog.capture('cover_letter_generated'),
 
   // Applications
   applicationAdded: (status: string) =>
@@ -31,8 +34,8 @@ export const analytics = {
     posthog.capture('task_completed', { category }),
 
   // Jobs
-  jobSaved: (company: string, position: string) =>
-    posthog.capture('job_saved', { company, position }),
+  jobSaved: () =>
+    posthog.capture('job_saved'),
   jobSuggestionsViewed: () =>
     posthog.capture('job_suggestions_viewed'),
 

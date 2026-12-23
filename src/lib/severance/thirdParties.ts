@@ -9,7 +9,7 @@ export function frontendThirdParties(env: Record<string, string | undefined> = p
   const out: ThirdParty[] = [
     {
       name: "Vercel",
-      purpose: "Hosts the NovaPivots website and its server functions.",
+      purpose: "Hosts the NovaPivots website and its server functions, and counts page views if you accepted analytics cookies.",
       dataShared: "Requests to the website, including your IP address and anything you submit.",
       contact: "https://vercel.com/legal/privacy-policy",
     },

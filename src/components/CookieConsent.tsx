@@ -1,15 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-const CONSENT_KEY = "novapivots:cookie-consent";
+import { readCookieConsent, saveCookieConsent } from "@/lib/cookieConsent";
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem(CONSENT_KEY);
-    if (!consent) {
+    if (!readCookieConsent()) {
       // Small delay so it doesn't flash on load
       const timer = setTimeout(() => setVisible(true), 1000);
       return () => clearTimeout(timer);
@@ -17,18 +15,13 @@ export default function CookieConsent() {
   }, []);
 
   function accept() {
-    localStorage.setItem(CONSENT_KEY, "accepted");
+    saveCookieConsent("accepted");
     setVisible(false);
   }
 
   function decline() {
-    localStorage.setItem(CONSENT_KEY, "declined");
+    saveCookieConsent("declined");
     setVisible(false);
-    // Disable PostHog if user declines
-    try {
-      const posthog = (window as any).posthog;
-      if (posthog?.opt_out_capturing) posthog.opt_out_capturing();
-    } catch {}
   }
 
   if (!visible) return null;
