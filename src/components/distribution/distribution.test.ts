@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import { coreEntries, SITEMAP_IDS, sitemapFor, stateEntries } from "./sitemaps";
-import { WARN_DATA } from "./warn/data";
+import { SAMPLE_DATA } from "./warn/__fixtures__/sample";
 import type { GateContext } from "./warn/gates";
 import { ogTagline, sharePrefill, SHARE_HEADING, whatsAppShareUrl } from "./share/share";
 import { buildChecklist } from "./freeplan/checklist";
@@ -18,25 +18,25 @@ describe("sitemaps", () => {
   });
 
   it("lists calculators but no WARN pages while the data is fixture data", () => {
-    const core = urls(coreEntries(WARN_DATA, fixtureCtx));
+    const core = urls(coreEntries(SAMPLE_DATA, fixtureCtx));
     expect(core).toContain("https://www.novapivots.com/tools/cobra-deadline-calculator");
     expect(core).toContain("https://www.novapivots.com/free-plan");
     expect(core.some((u) => u.includes("/layoffs") || u.includes("/warn/"))).toBe(false);
     expect(core.some((u) => u.includes("/embed/"))).toBe(false);
-    for (const code of WARN_STATE_CODES) expect(stateEntries(code, WARN_DATA, fixtureCtx)).toEqual([]);
+    for (const code of WARN_STATE_CODES) expect(stateEntries(code, SAMPLE_DATA, fixtureCtx)).toEqual([]);
   });
 
   it("lists only gate-passing notice and company pages once the data is live", () => {
-    const ca = sitemapFor("warn-ca", WARN_DATA, liveCtx);
+    const ca = sitemapFor("warn-ca", SAMPLE_DATA, liveCtx);
     const caUrls = urls(ca);
-    const indexable = WARN_DATA.notices.filter((n) => n.state === "CA" && n.indexable && n.status !== "no-longer-listed");
+    const indexable = SAMPLE_DATA.notices.filter((n) => n.state === "CA" && n.indexable && n.status !== "no-longer-listed");
     for (const n of indexable) expect(caUrls).toContain(`https://www.novapivots.com/layoffs/${n.company_slug}/${n.url_key}`);
     expect(caUrls.some((u) => u.includes("example-manufacturing"))).toBe(false); // older than 18 months
     expect(caUrls.some((u) => u.includes("example-small-studio"))).toBe(false); // 12 people, not a closure
     const notice = ca.find((e) => e.url.endsWith("/ca-2027-01-15"))!;
     expect((notice.lastModified as Date).toISOString().slice(0, 10)).toBe("2026-11-28");
-    expect(urls(coreEntries(WARN_DATA, liveCtx))).toContain("https://www.novapivots.com/warn/california");
-    expect(sitemapFor("warn-zz", WARN_DATA, liveCtx)).toEqual([]);
+    expect(urls(coreEntries(SAMPLE_DATA, liveCtx))).toContain("https://www.novapivots.com/warn/california");
+    expect(sitemapFor("warn-zz", SAMPLE_DATA, liveCtx)).toEqual([]);
   });
 });
 

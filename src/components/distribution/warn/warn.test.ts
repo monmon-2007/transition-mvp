@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SAMPLE_DATA } from "./__fixtures__/sample";
 import { WARN_DATA, WARN_META, getNotice } from "./data";
 import { companyIndexable, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
 import { byNewest, findNotice, lastChecked, monthRange, monthlyCounts, monthsWithNotices, noticeChanges } from "./queries";
@@ -8,23 +9,49 @@ import { WARN_STATE_CODES, WARN_STATES, stateBySlug } from "../states";
 import type { WarnNotice } from "./types";
 
 const real: GateContext = { fixture: false, reviewerSet: true, stateReady: () => true };
-const notice = (over: Partial<WarnNotice> = {}): WarnNotice => ({ ...WARN_DATA.notices[0], indexable: true, status: "current", ...over });
+const notice = (over: Partial<WarnNotice> = {}): WarnNotice => ({ ...SAMPLE_DATA.notices[0], indexable: true, status: "current", ...over });
 
-describe("fixture dataset", () => {
-  it("is marked as fixture data and has the report's schema", () => {
-    expect(WARN_META.fixture).toBe(true);
-    expect(WARN_META.schema_version).toBe(1);
-    for (const n of WARN_DATA.notices) {
-      expect(WARN_STATE_CODES).toContain(n.state);
-      expect(n.url_key).toMatch(/^(ca|ny|tx|wa|nj|il)-(notice-)?\d{4}-\d{2}-\d{2}/);
-      expect(n.company_slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(["state-direct", "warn-feed"]).toContain(n.origin);
-      expect(n.source_url).toMatch(/^https:\/\//);
-    }
+const SAMPLE_NAME = /^(Example|Sample|Demo|Fixture|Placeholder) /;
+
+describe.each([
+  ["sample", SAMPLE_DATA],
+  ["live", WARN_DATA],
+])("%s dataset", (_name, data) => {
+  it("has the report's schema", () => {
+    expect(data.meta.schema_version).toBe(1);
+    expect(data.notices.length).toBeGreaterThan(0);
+    // Collect failures first: thousands of live notices make one expect() per field slow.
+    const bad = data.notices.filter(
+      (n) =>
+        !WARN_STATE_CODES.includes(n.state) ||
+        !/^(ca|ny|tx|wa|nj|il)-(notice-)?\d{4}-\d{2}-\d{2}/.test(n.url_key) ||
+        !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n.company_slug) ||
+        !["state-direct", "warn-feed"].includes(n.origin) ||
+        !n.source_url.startsWith("https://"),
+    );
+    expect(bad.map((n) => n.notice_id)).toEqual([]);
   });
 
-  it("uses only made-up company names", () => {
-    for (const c of WARN_DATA.companies) expect(c.company_canonical).toMatch(/^(Example|Sample|Demo|Fixture|Placeholder) /);
+  it("gives every notice its own URL", () => {
+    expect(new Set(data.notices.map((n) => `${n.company_slug}/${n.url_key}`)).size).toBe(data.notices.length);
+  });
+});
+
+describe("sample and live data stay apart", () => {
+  it("marks the sample as fixture data with only made-up company names", () => {
+    expect(SAMPLE_DATA.meta.fixture).toBe(true);
+    for (const c of SAMPLE_DATA.companies) expect(c.company_canonical).toMatch(SAMPLE_NAME);
+  });
+
+  it("publishes no sample companies as live data", () => {
+    expect(WARN_META.fixture).toBe(false);
+    const sampleSlugs = new Set(SAMPLE_DATA.companies.map((c) => c.company_slug));
+    expect(WARN_DATA.companies.filter((c) => sampleSlugs.has(c.company_slug))).toEqual([]);
+  });
+
+  it("looks up a live notice by its URL", () => {
+    const n = WARN_DATA.notices[0];
+    expect(getNotice(n.company_slug, n.url_key)).toEqual({ notice: n, redirect: false });
   });
 });
 
@@ -61,33 +88,33 @@ describe("indexing gates", () => {
 
 describe("queries", () => {
   it("looks up notices by company and URL key, following aliases", () => {
-    const n = WARN_DATA.notices.find((x) => x.status === "amended")!;
-    expect(getNotice(n.company_slug, n.url_key)).toEqual({ notice: n, redirect: false });
-    expect(getNotice(n.company_slug, "ca-1999-01-01")).toBeNull();
-    const data = { ...WARN_DATA, notices: [{ ...n, url_aliases: ["ca-2027-01-01"] }] };
+    const n = SAMPLE_DATA.notices.find((x) => x.status === "amended")!;
+    expect(findNotice(SAMPLE_DATA, n.company_slug, n.url_key)).toEqual({ notice: n, redirect: false });
+    expect(findNotice(SAMPLE_DATA, n.company_slug, "ca-1999-01-01")).toBeNull();
+    const data = { ...SAMPLE_DATA, notices: [{ ...n, url_aliases: ["ca-2027-01-01"] }] };
     expect(findNotice(data, n.company_slug, "ca-2027-01-01")?.redirect).toBe(true);
   });
 
   it("sorts newest first and counts notices per month", () => {
-    const sorted = [...WARN_DATA.notices].sort(byNewest);
+    const sorted = [...SAMPLE_DATA.notices].sort(byNewest);
     expect(sorted[0].notice_date! >= sorted[sorted.length - 1].notice_date!).toBe(true);
     expect(monthRange(new Date(Date.UTC(2026, 0, 15)), 3)).toEqual(["2025-11", "2025-12", "2026-01"]);
-    const counts = monthlyCounts(WARN_DATA.notices.filter((n) => n.state === "CA"), new Date(Date.UTC(2026, 10, 28)), 12);
+    const counts = monthlyCounts(SAMPLE_DATA.notices.filter((n) => n.state === "CA"), new Date(Date.UTC(2026, 10, 28)), 12);
     expect(counts).toHaveLength(12);
     expect(counts.at(-1)).toMatchObject({ month: "2026-11", notices: 2 });
-    expect(monthsWithNotices(WARN_DATA.notices)[0]).toBe("2026-11");
+    expect(monthsWithNotices(SAMPLE_DATA.notices)[0]).toBe("2026-11");
   });
 
   it("uses the source's last successful check for current notices", () => {
-    const n = WARN_DATA.notices.find((x) => x.status === "current" && x.origin === "state-direct")!;
-    expect(lastChecked(WARN_DATA, n)).toBe(WARN_META.sources?.[`state-direct:${n.state}`]?.last_success);
-    const gone = WARN_DATA.notices.find((x) => x.status === "no-longer-listed")!;
-    expect(lastChecked(WARN_DATA, gone)).toBe(gone.last_seen);
+    const n = SAMPLE_DATA.notices.find((x) => x.status === "current" && x.origin === "state-direct")!;
+    expect(lastChecked(SAMPLE_DATA, n)).toBe(SAMPLE_DATA.meta.sources?.[`state-direct:${n.state}`]?.last_success);
+    const gone = SAMPLE_DATA.notices.find((x) => x.status === "no-longer-listed")!;
+    expect(lastChecked(SAMPLE_DATA, gone)).toBe(gone.last_seen);
   });
 
   it("collects a notice's change history", () => {
-    const amended = WARN_DATA.notices.find((x) => x.status === "amended")!;
-    expect(noticeChanges(WARN_DATA, amended).map((c) => c.kind)).toEqual(["amended", "added"]);
+    const amended = SAMPLE_DATA.notices.find((x) => x.status === "amended")!;
+    expect(noticeChanges(SAMPLE_DATA, amended).map((c) => c.kind)).toEqual(["amended", "added"]);
   });
 });
 
