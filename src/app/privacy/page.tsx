@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           <li><strong>Documents you upload:</strong> severance agreements, termination letters and resumes. See &ldquo;Documents and AI&rdquo; below for how these are handled.</li>
           <li><strong>Resumes and job-search content</strong> you create or save.</li>
           <li><strong>Payments:</strong> if you buy the Severance Pass, Stripe processes the payment. We receive a customer ID and whether the payment succeeded. We never see or store your card number.</li>
-          <li><strong>Usage and technical data:</strong> error reports, and, only if you accept analytics cookies, which pages and features you use.</li>
+          <li><strong>Usage and technical data:</strong> error reports, and which pages and main features are used. See &ldquo;Cookies and visit counts&rdquo; below.</li>
         </ul>
       </Section>
 
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <li>To build and show your deadline plan, calculators and action plan.</li>
           <li>To provide the Severance Pass features you ask for, such as explaining your agreement.</li>
           <li>To run your account: signing in, verification and password-reset emails, receipts and support.</li>
-          <li>To keep the service working and secure, and, with your consent, to understand how it&apos;s used so we can improve it.</li>
+          <li>To keep the service working and secure, and to understand how it&apos;s used so we can improve it.</li>
         </ul>
         <p>We don&apos;t sell or rent your personal data, share it for advertising, or use it to make decisions about you such as credit, insurance or employment.</p>
       </Section>
@@ -65,16 +65,28 @@ export default function PrivacyPage() {
           <li><strong>Stripe</strong>, for payments.</li>
           <li><strong>HealthCare.gov (the Centers for Medicare &amp; Medicaid Services)</strong>, when you use the health coverage comparison: we send your ZIP code, the ages in your household, expected income and tobacco use to get plan prices and tax-credit estimates. We don&apos;t save these answers.</li>
           <li><strong>Our email provider</strong>, to send you account and receipt emails, a few follow-ups after you sign up, and deadline reminders if you turn them on.</li>
-          <li><strong>Sentry</strong>, for error reports, and <strong>PostHog</strong> and <strong>Vercel</strong>, for usage analytics if you accept analytics cookies.</li>
+          <li><strong>Sentry</strong>, for error reports, and <strong>PostHog</strong> and <strong>Vercel</strong>, to count visits and see how the site is used.</li>
         </ul>
         <p>We may also disclose information if the law requires it, or to protect people&apos;s safety.</p>
       </Section>
 
-      <Section title="Cookies">
+      <Section title="Cookies and visit counts">
         <p>
-          We use cookies that are needed to keep you signed in. Analytics cookies are off unless you choose
-          &ldquo;Accept&rdquo; on the cookie banner, and you can decline them. We don&apos;t use advertising cookies or
-          track you across other websites.
+          We use cookies that are needed to keep you signed in. We don&apos;t use advertising cookies or track you
+          across other websites.
+        </p>
+        <p>
+          <strong>Visit counts, for everyone:</strong> we count visits without cookies, and store nothing on your device
+          to do it. We see which pages are opened, main steps such as starting a plan or signing up, the site you came
+          from, your approximate location, and your browser and device type. We don&apos;t include your name, your email
+          address or your answers. To tell visitors apart, PostHog and Vercel turn technical details such as your IP
+          address and browser type into a code that lasts about a day. This happens whether you accept or decline
+          analytics cookies.
+        </p>
+        <p>
+          <strong>Analytics cookies, only if you choose &ldquo;Accept&rdquo;:</strong> PostHog also stores a random ID on
+          your device for up to a year, so we can see repeat visits, and records your IP address and which buttons and
+          links you click on our public pages.
         </p>
         <p>
           You can change your choice at any time: <CookieChoicesButton className="font-medium text-primary underline" />.
@@ -107,7 +119,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Edit most of your details at any time in the app.</li>
           <li>Ask for a copy of your data, or ask us to correct or delete it.</li>
-          <li>Withdraw consent for analytics or for health data processing at any time.</li>
+          <li>Withdraw consent for analytics cookies or for health data processing at any time.</li>
         </ul>
         <p>
           Depending on where you live, you may have additional rights under state privacy laws. We&apos;ll answer

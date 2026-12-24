@@ -21,7 +21,7 @@ export function saveCookieConsent(choice: CookieConsentChoice) {
   try {
     localStorage.setItem(CONSENT_KEY, choice);
   } catch {
-    // Storage is blocked: analytics stays off.
+    // Storage is blocked: analytics cookies stay off.
   }
   window.dispatchEvent(new Event(CONSENT_EVENT));
 }
@@ -48,7 +48,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** True once the visitor accepts analytics; updates without a page reload. */
+/** True once the visitor accepts analytics cookies; updates without a page reload. */
 export function useAnalyticsConsent(): boolean {
   return useSyncExternalStore(subscribe, hasAnalyticsConsent, () => false);
 }

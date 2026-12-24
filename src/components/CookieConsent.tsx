@@ -37,7 +37,7 @@ export default function CookieConsent() {
     >
       <div className="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl shadow-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div className="flex-1 text-sm text-gray-600">
-          We use cookies for analytics to improve your experience.
+          We count visits without cookies. Can we also use cookies to see how people use the site over time?
           See our{" "}
           <a href="/privacy" className="text-primary hover:underline font-medium">
             Privacy Policy

@@ -2,15 +2,14 @@
 
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import { redactAnalyticsUrl } from "@/lib/analyticsUrl";
-import { hasAnalyticsConsent, useAnalyticsConsent } from "@/lib/cookieConsent";
+import { isEmbedPath } from "@/lib/anonymousAnalytics";
 
 function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
-  if (!hasAnalyticsConsent()) return null;
   const url = redactAnalyticsUrl(event.url);
-  return url ? { ...event, url } : null;
+  return url && !isEmbedPath(new URL(url).pathname) ? { ...event, url } : null;
 }
 
-/** Vercel Web Analytics, loaded only after the visitor accepts analytics (see /privacy). */
+/** Vercel Web Analytics. It counts every visit and stores nothing on the device (see /privacy). */
 export default function VercelAnalytics() {
-  return useAnalyticsConsent() ? <Analytics beforeSend={beforeSend} /> : null;
+  return <Analytics beforeSend={beforeSend} />;
 }

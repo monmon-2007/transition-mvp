@@ -2,7 +2,8 @@ import posthog from 'posthog-js';
 
 /**
  * Centralized analytics events. Never pass names, emails, employers or job titles: /trust
- * says PostHog only gets pages visited and events, with a random identifier.
+ * says PostHog only gets pages visited and events. New properties must also be allowed in
+ * anonymousAnalytics.ts to be sent for people who haven't accepted analytics cookies.
  */
 export const analytics = {
   // Auth

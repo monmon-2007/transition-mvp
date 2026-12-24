@@ -9,7 +9,7 @@ export function frontendThirdParties(env: Record<string, string | undefined> = p
   const out: ThirdParty[] = [
     {
       name: "Vercel",
-      purpose: "Hosts the NovaPivots website and its server functions, and counts page views if you accepted analytics cookies.",
+      purpose: "Hosts the NovaPivots website and its server functions, and counts page views without cookies.",
       dataShared: "Requests to the website, including your IP address and anything you submit.",
       contact: "https://vercel.com/legal/privacy-policy",
     },
@@ -57,8 +57,8 @@ export function frontendThirdParties(env: Record<string, string | undefined> = p
   if (env.NEXT_PUBLIC_POSTHOG_KEY) {
     out.push({
       name: "PostHog",
-      purpose: "Counts page views and product events, if you accepted analytics cookies.",
-      dataShared: "Pages visited and events, with a random identifier.",
+      purpose: "Counts page views and product events. It uses cookies only if you accepted analytics cookies.",
+      dataShared: "Pages visited and events, plus your browser type and IP address, which are turned into a code that changes daily. If you accepted analytics cookies, a random identifier is used instead.",
       contact: "https://posthog.com/privacy",
     });
   }
