@@ -64,7 +64,7 @@ export default function PrivacyPage() {
           <li><strong>Anthropic</strong>, for the AI features described above.</li>
           <li><strong>Stripe</strong>, for payments.</li>
           <li><strong>HealthCare.gov (the Centers for Medicare &amp; Medicaid Services)</strong>, when you use the health coverage comparison: we send your ZIP code, the ages in your household, expected income and tobacco use to get plan prices and tax-credit estimates. We don&apos;t save these answers.</li>
-          <li><strong>Our email provider</strong>, for account and receipt emails.</li>
+          <li><strong>Our email provider</strong>, to send you account and receipt emails, a few follow-ups after you sign up, and deadline reminders if you turn them on.</li>
           <li><strong>Sentry</strong>, for error reports, and <strong>PostHog</strong> and <strong>Vercel</strong>, for usage analytics if you accept analytics cookies.</li>
         </ul>
         <p>We may also disclose information if the law requires it, or to protect people&apos;s safety.</p>

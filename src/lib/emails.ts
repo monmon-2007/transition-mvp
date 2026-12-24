@@ -154,7 +154,7 @@ export async function sendRunwayReminderEmail(email: string, name: string, unsub
   const content = `
     <h2 style="margin:0 0 12px;font-size:20px;font-weight:600;color:#111827;">Do you know your financial runway, ${firstName}?</h2>
     <p style="margin:0 0 16px;font-size:15px;color:#6b7280;line-height:1.6;">
-      Most people we talk to don't know exactly how many months their savings will last. That uncertainty makes every decision harder.
+      It helps to know how many months your savings will last before you make other decisions.
     </p>
     <p style="margin:0 0 24px;font-size:15px;color:#6b7280;line-height:1.6;">
       Your NovaPivots dashboard has a <strong>financial runway calculator</strong> that shows you exactly where you stand — and what moves extend your timeline.

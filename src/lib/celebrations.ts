@@ -43,7 +43,7 @@ const CATEGORY_CELEBRATIONS: Record<string, Celebration> = {
   },
   "network-outreach": {
     title: "Network message sent!",
-    description: "80% of jobs come through connections. You're playing the smart game.",
+    description: "People who know your work can tell you about openings and refer you.",
     emoji: "🤝",
   },
   "setup-finances": {
