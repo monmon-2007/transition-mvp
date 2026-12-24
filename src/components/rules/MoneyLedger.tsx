@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { parseDate } from "@/lib/deadlines/dates";
 import { buildLedger, LEDGER_COLUMNS, LEDGER_FOOTER, type LedgerLine } from "@/lib/rules/ledger";
 import { loanOffsetDeadline } from "@/lib/rules/loanOffset";
@@ -12,8 +13,14 @@ import { estimateUnemployment } from "@/lib/unemploymentData";
 import { RuleCard } from "./RuleCard";
 import type { PlanCardProps } from "./LoanOffsetCard";
 
+type Props = Omit<PlanCardProps, "update"> & {
+  update?: PlanCardProps["update"];
+  /** On the lawyer brief there are no cards above: say where the numbers come from, and don't print an empty section. */
+  onBrief?: boolean;
+};
+
 /** Edge 27: three labeled columns, never a total. */
-export function MoneyLedger({ plan, separation }: Omit<PlanCardProps, "update"> & { update?: PlanCardProps["update"] }) {
+export function MoneyLedger({ plan, separation, onBrief = false }: Props) {
   const state = plan.workState ?? null;
   const salary = plan.annualSalary ?? null;
   const paymentYear = parseDate(plan.severanceFirstPaymentDate)?.getUTCFullYear() ?? null;
@@ -81,8 +88,18 @@ export function MoneyLedger({ plan, separation }: Omit<PlanCardProps, "update"> 
   const empty = !ledger.comingToYou.length && !ledger.benefitsToClaim.length && !ledger.atRisk.length;
 
   return (
-    <RuleCard id="ledger" title="Your money, item by item" description="Every dollar item from the cards above, in three columns. We never add them up, because they aren't the same kind of money.">
-      {empty ? (
+    <RuleCard
+      id="ledger"
+      title="Your money, item by item"
+      description={`Every dollar item from ${onBrief ? "your plan" : "the cards above"}, in three columns. We never add them up, because they aren't the same kind of money.`}
+      className={onBrief && empty ? "print:hidden" : undefined}
+    >
+      {empty && onBrief ? (
+        <p className="text-muted-foreground">
+          Nothing entered yet. Add your numbers on your <Link href="/app/money" className="underline">Money</Link> and{" "}
+          <Link href="/app/deadlines" className="underline">Deadlines</Link> pages and they appear here. This section won&apos;t print while it&apos;s empty.
+        </p>
+      ) : empty ? (
         <p className="text-muted-foreground">Fill in the cards above (severance, final pay, unemployment, health, 401(k) loan) and your items appear here.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">

@@ -21,6 +21,7 @@ import { fetchLayoffIntake } from "@/lib/api/layoffIntake";
 import { explainerFor, GENERAL_QUESTIONS } from "@/lib/severance/clauseLibrary";
 import { BRIEF_FOOTER, BRIEF_NOTICE } from "@/lib/severance/copy";
 import { stateFromText } from "@/lib/severance/barReferral";
+import { briefEmployer } from "@/lib/severance/briefCover";
 import { DOCUMENTS, EMPTY_NOTES, loadNotes, notesKey, saveNotes, sortedTimeline, type BriefNotes } from "@/lib/severance/briefNotes";
 import { isUnlocked, type BriefData, type UnlockedClause } from "@/lib/severance/types";
 
@@ -155,7 +156,7 @@ export default function BriefPage() {
         <p className="mt-2 rounded-md border border-border px-3 py-2 text-sm text-foreground">{BRIEF_NOTICE}</p>
         <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           {[
-            ["Employer", cover.employer],
+            ["Employer", briefEmployer(brief)],
             ["Role", cover.role],
             ["Hire date (entered by you)", fmt(notes.cover.hireDate)],
             ["Notice date (entered by you)", fmt(notes.cover.noticeDate)],
@@ -202,7 +203,7 @@ export default function BriefPage() {
 
       {ledgerInput && (
         <div className="brief-section mt-8 break-inside-avoid-page">
-          <MoneyLedger plan={ledgerInput.plan} separation={ledgerInput.separation} />
+          <MoneyLedger plan={ledgerInput.plan} separation={ledgerInput.separation} onBrief />
         </div>
       )}
 
