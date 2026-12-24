@@ -14,10 +14,10 @@ export default function RefundsPage() {
   return (
     <LegalPage
       title="Refund policy"
-      updated="December 1, 2026"
+      updated="December 24, 2026"
       intro={
         <p>
-          The Transition Pass is a one-time payment of ${PASS_PRICE_USD} (USD) for {PASS_DAYS} days of access. It is not a
+          The Severance Pass is a one-time payment of ${PASS_PRICE_USD} (USD) for {PASS_DAYS} days of access. It is not a
           subscription: it never renews and we never charge your card again.
         </p>
       }

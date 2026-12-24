@@ -17,7 +17,7 @@ export function frontendThirdParties(env: Record<string, string | undefined> = p
   if (env.STRIPE_SECRET_KEY) {
     out.push({
       name: "Stripe",
-      purpose: "Processes payments and refunds for the Transition Pass.",
+      purpose: "Processes payments and refunds for the Severance Pass.",
       dataShared: "Your email, payment details you give Stripe, and the purchase.",
       contact: "https://stripe.com/privacy",
     });

@@ -1,7 +1,7 @@
 import { backendFetch } from "@/lib/backendClient";
 
 /**
- * The Transition Pass as the browser may see it (no payment ids).
+ * The Severance Pass as the browser may see it (no payment ids).
  * status: none | active | expired | refunded | disputed | revoked.
  */
 export type PassInfo = {
@@ -78,7 +78,7 @@ export async function fetchPassInternal(userId: string): Promise<PassInfoInterna
   }
 }
 
-/** Server-only: the user's Transition Pass status from the backend. Fails closed. */
+/** Server-only: the user's Severance Pass status from the backend. Fails closed. */
 export async function fetchPass(userId: string): Promise<PassInfo> {
   return publicPass(await fetchPassInternal(userId));
 }

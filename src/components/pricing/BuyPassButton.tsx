@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export default function BuyPassButton({
   source,
   previewId,
-  label = "Get the Transition Pass",
+  label = "Get the Severance Pass",
   className,
   size = "md",
   showNote = true,

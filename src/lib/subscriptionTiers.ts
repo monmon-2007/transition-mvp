@@ -4,7 +4,11 @@
  */
 export type SubscriptionTier = "free" | "pro" | "pro_plus";
 
-/** Feature limits per tier */
+/**
+ * Feature limits per tier. The Severance Pass (tier pro_plus) is about the severance agreement.
+ * Job-search tools are free for everyone; the ones that call the AI share a monthly allowance
+ * kept by the backend (see lib/aiWriting.ts), the same with or without a pass.
+ */
 export const TIER_LIMITS: Record<SubscriptionTier, {
   maxApplications: number;
   maxResumes: number;
@@ -12,6 +16,7 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
   aiCoverLetter: boolean;
   aiJobMatch: boolean;
   aiSeveranceAnalysis: boolean;
+  /** The email to HR about severance terms. The job-offer guide is free. */
   offerNegotiation: boolean;
   salaryBenchmark: boolean;
   prioritySupport: boolean;
@@ -20,10 +25,10 @@ export const TIER_LIMITS: Record<SubscriptionTier, {
 }> = {
   free: {
     maxApplications: 10,
-    maxResumes: 1,
-    aiResumeTailoring: false,
-    aiCoverLetter: false,
-    aiJobMatch: false,
+    maxResumes: Infinity,
+    aiResumeTailoring: true,
+    aiCoverLetter: true,
+    aiJobMatch: true,
     aiSeveranceAnalysis: false,
     offerNegotiation: false,
     salaryBenchmark: false,

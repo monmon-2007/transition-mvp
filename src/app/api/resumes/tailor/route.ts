@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { computeRunway } from "@/lib/runway";
 import { backendFetch } from "@/lib/backendClient";
-import { checkFeatureAccess } from "@/lib/checkSubscription";
+import { takeAiDraft } from "@/lib/aiWriting";
 import { z } from "zod";
 import { computeJDMatch } from "@/lib/jdMatch";
 import { resumeContentToPlainText } from "@/lib/resumeText";
@@ -166,15 +166,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Subscription gate — requires Pro or higher
-  const access = await checkFeatureAccess("aiResumeTailoring");
-  if (!access.allowed) {
-    return NextResponse.json(
-      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "AI resume tailoring requires a Pro subscription" },
-      { status: 403 }
-    );
-  }
-
   let rawBody: unknown;
   try {
     rawBody = await req.json();
@@ -247,6 +238,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Free for everyone, within the monthly allowance.
+  const draft = await takeAiDraft(userId);
+  if (!draft.ok) return draft.response;
+
   // Call Claude
   let tailorResult: { tailoredContent: string; whatChanged: string[]; suggestions: string[] };
   try {
@@ -263,6 +258,7 @@ export async function POST(req: NextRequest) {
       timeoutMs: 120_000,
     });
     if (!result.ok) {
+      await draft.giveBack();
       return NextResponse.json(
         { error: "AI service is unavailable — please try again later" },
         { status: 503 }
@@ -271,6 +267,7 @@ export async function POST(req: NextRequest) {
     tailorResult = JSON.parse(result.text);
   } catch (err) {
     console.error("Tailor generation error:", err);
+    await draft.giveBack();
     return NextResponse.json(
       { error: "AI service is unavailable — please try again later" },
       { status: 503 }

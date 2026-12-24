@@ -5,7 +5,7 @@ export const alt = SHARE_IMAGE.alt;
 export const size = { width: SHARE_IMAGE.width, height: SHARE_IMAGE.height };
 export const contentType = "image/png";
 
-const TOPICS = ["Severance", "Health coverage", "Unemployment", "Stock", "Visa"];
+const TOPICS = ["Exact words", "Every date", "Questions to ask", "A brief for a lawyer"];
 
 /** The image shown when a NovaPivots link is shared. Colors are the light theme's, as hex. */
 export default function Image() {
@@ -22,9 +22,9 @@ export default function Image() {
           </svg>
           <span style={{ fontSize: 42, letterSpacing: -1 }}>novapivots</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 78, lineHeight: 1.1, letterSpacing: -2.5 }}>
-          <span>Laid off? Know your deadlines,</span>
-          <span>and what you&apos;re signing.</span>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 68, lineHeight: 1.1, letterSpacing: -2.5 }}>
+          <span>Got a severance agreement?</span>
+          <span>Know what to ask before you sign.</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
           <div style={{ display: "flex", gap: 14 }}>
@@ -32,7 +32,7 @@ export default function Image() {
               <span key={topic} style={{ background: "#dfe7df", color: "#1f4d3a", borderRadius: 999, padding: "10px 24px", fontSize: 27 }}>{topic}</span>
             ))}
           </div>
-          <span style={{ fontSize: 28, color: "#586159" }}>Free deadline plan, with the source for every date</span>
+          <span style={{ fontSize: 28, color: "#586159" }}>Your own agreement, explained clause by clause. Free to start.</span>
         </div>
       </div>
     ),

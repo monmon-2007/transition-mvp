@@ -137,7 +137,7 @@ export default function SeverancePage() {
         <CardContent className="space-y-6">
           {!pass?.active ? (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Email drafting is part of the Transition Pass.</p>
+              <p className="text-sm text-muted-foreground">Email drafting is part of the Severance Pass.</p>
               <BuyPassButton source="severance-email" className="sm:max-w-sm" />
             </div>
           ) : (

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { checkFeatureAccess } from "@/lib/checkSubscription";
+import { takeAiDraft } from "@/lib/aiWriting";
 import { callClaude, models } from "@/lib/ai/claude";
 import { z } from "zod";
 import { resumeContentToPlainText } from "@/lib/resumeText";
@@ -40,15 +40,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Subscription gate — requires Pro or higher
-    const access = await checkFeatureAccess("aiCoverLetter");
-    if (!access.allowed) {
-      return NextResponse.json(
-        { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "AI cover letter generation requires a Pro subscription" },
-        { status: 403 }
-      );
-    }
-
     if (!checkRateLimit(userId)) {
       return NextResponse.json({ error: "Rate limit exceeded. Please wait a moment." }, { status: 429 });
     }
@@ -71,6 +62,10 @@ export async function POST(request: NextRequest) {
         source: "template",
       });
     }
+
+    // Free for everyone, within the monthly allowance.
+    const draft = await takeAiDraft(userId);
+    if (!draft.ok) return draft.response;
 
     const systemPrompt = `You are an expert career coach who writes compelling, personalized cover letters.
 Your cover letters are:
@@ -102,6 +97,7 @@ Write the complete cover letter. Start with "Dear Hiring Manager," and end with 
       effort: "low",
     });
     if (!result.ok) {
+      await draft.giveBack();
       return NextResponse.json({ coverLetter: generateTemplate(companyName, roleName), source: "template" });
     }
     return NextResponse.json({ coverLetter: result.text, source: "ai" });

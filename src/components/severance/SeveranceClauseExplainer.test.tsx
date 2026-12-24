@@ -32,7 +32,7 @@ describe("SeveranceClauseExplainer", () => {
       expect(text).not.toContain(byId(id).meaning);
       for (const q of byId(id).questions) if (!GENERAL_LAWYER_QUESTIONS.includes(q)) expect(text).not.toContain(q);
     }
-    expect(text.split("Get the Transition Pass")).toHaveLength(2);
+    expect(text.split("Get the Severance Pass")).toHaveLength(2);
   });
 
   it("without a pass, still shows every date and the general lawyer questions", () => {
@@ -44,6 +44,6 @@ describe("SeveranceClauseExplainer", () => {
   it("with a pass, explains every term and shows no offer", () => {
     const text = render(true);
     for (const c of clauses) expect(text).toContain(c.meaning);
-    expect(text).not.toContain("Get the Transition Pass");
+    expect(text).not.toContain("Get the Severance Pass");
   });
 });

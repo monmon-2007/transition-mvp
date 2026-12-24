@@ -12,7 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 const FAQ = [
   {
     q: 'Is this a subscription?',
-    a: `No. The Transition Pass is a single $${PASS_PRICE_USD} payment for ${PASS_DAYS} days of access. It never renews and we never charge your card again.`,
+    a: `No. The Severance Pass is a single $${PASS_PRICE_USD} payment for ${PASS_DAYS} days of access. It never renews and we never charge your card again.`,
   },
   {
     q: 'What if it isn’t right for me?',
@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: 'What stays free?',
-    a: 'Your deadline plan, the money calculators and a free preview of your own agreement: every date it contains and two clauses explained in full.',
+    a: 'Your deadline plan, the money calculators and a free preview of your own agreement: every date it contains and two clauses explained in full. The job-search tools are free too, with up to 10 AI resume and cover-letter drafts a month.',
   },
   {
     q: 'Is this legal advice?',
@@ -61,8 +61,8 @@ export default function PricingPage() {
             Go into the severance conversation prepared
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your deadline plan is free. The Transition Pass explains your own agreement, clause by clause, and gives you questions and a brief to take to
-            a lawyer. One payment for {PASS_DAYS} days, no subscription.
+            Every date in your agreement and two clauses are free. The Severance Pass explains all of it, clause by clause, and gives you questions and a
+            brief to take to a lawyer. One payment for {PASS_DAYS} days, no subscription.
           </p>
         </header>
 

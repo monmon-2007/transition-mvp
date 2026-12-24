@@ -3,7 +3,7 @@ import { backendFetch } from "@/lib/backendClient";
 import { clientMeta, forward, sessionUserId, siteUrl, unauthorized } from "../_lib/server";
 
 /**
- * The live calendar feed (a Transition Pass perk).
+ * The live calendar feed (a Severance Pass perk).
  * GET: status. POST: create the link, or reset it (the old one stops working); the link is
  * returned once and never stored in readable form. DELETE: turn the feed off.
  */
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     });
     const data = (await res.json().catch(() => null)) as { token?: string; createdAt?: string; code?: string; error?: string } | null;
     if (res.status === 403) {
-      return NextResponse.json({ error: data?.error ?? "The live calendar feed is part of the Transition Pass", code: "PASS_REQUIRED" }, { status: 403 });
+      return NextResponse.json({ error: data?.error ?? "The live calendar feed is part of the Severance Pass", code: "PASS_REQUIRED" }, { status: 403 });
     }
     if (!res.ok || !data?.token || !/^[A-Za-z0-9_-]{20,64}$/.test(data.token)) {
       return NextResponse.json({ error: "Couldn't create the calendar link. Please try again." }, { status: 502 });

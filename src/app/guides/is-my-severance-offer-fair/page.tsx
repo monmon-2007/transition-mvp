@@ -9,6 +9,7 @@ import { FEDERAL_LINKS } from "@/components/distribution/states";
 import { BAR_FALLBACK, findingALawyerParts } from "@/lib/severance/barReferral";
 import { CLAUSE_LIBRARY, GENERAL_QUESTIONS, ITEMS_SOMETIMES_DISCUSSED, type ClauseType } from "@/lib/severance/clauseLibrary";
 import { NOT_A_SUBSTITUTE } from "@/lib/severance/copy";
+import { EXAMPLE_PATH } from "@/lib/severance/startLink";
 
 const guide = GUIDES["is-my-severance-offer-fair"];
 
@@ -137,8 +138,12 @@ export default function SeveranceOfferPage() {
         <p className="text-[15px] leading-relaxed text-muted-foreground">
           The terms above are general. NovaPivots can also go through your own agreement and explain each clause next to its exact words, with questions for a lawyer. It
           doesn&apos;t say whether the offer is fair or whether to sign.{" "}
+          <Link href={EXAMPLE_PATH} className="font-medium text-primary underline-offset-2 hover:underline">
+            Read a full example
+          </Link>
+          , or{" "}
           <Link href="/pricing" className="font-medium text-primary underline-offset-2 hover:underline">
-            See what&apos;s free and what&apos;s paid
+            see what&apos;s free and what&apos;s paid
           </Link>
           .
         </p>

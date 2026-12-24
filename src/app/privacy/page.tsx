@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="December 23, 2026"
+      updated="December 24, 2026"
       intro={
         <p>
           NovaPivots helps people after a layoff. To do that it handles sensitive information about your job, money,
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           <li><strong>Health coverage information:</strong> whether you have health coverage, when it ends, COBRA terms and HSA or FSA accounts. This counts as consumer health data in some states; see our <Link href="/privacy/health-data">consumer health data policy</Link>.</li>
           <li><strong>Documents you upload:</strong> severance agreements, termination letters and resumes. See &ldquo;Documents and AI&rdquo; below for how these are handled.</li>
           <li><strong>Resumes and job-search content</strong> you create or save.</li>
-          <li><strong>Payments:</strong> if you buy the Transition Pass, Stripe processes the payment. We receive a customer ID and whether the payment succeeded. We never see or store your card number.</li>
+          <li><strong>Payments:</strong> if you buy the Severance Pass, Stripe processes the payment. We receive a customer ID and whether the payment succeeded. We never see or store your card number.</li>
           <li><strong>Usage and technical data:</strong> error reports, and, only if you accept analytics cookies, which pages and features you use.</li>
         </ul>
       </Section>
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
       <Section title="How we use it">
         <ul>
           <li>To build and show your deadline plan, calculators and action plan.</li>
-          <li>To provide the Transition Pass features you ask for, such as explaining your agreement or tailoring your resume.</li>
+          <li>To provide the Severance Pass features you ask for, such as explaining your agreement.</li>
           <li>To run your account: signing in, verification and password-reset emails, receipts and support.</li>
           <li>To keep the service working and secure, and, with your consent, to understand how it&apos;s used so we can improve it.</li>
         </ul>

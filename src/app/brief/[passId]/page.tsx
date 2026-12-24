@@ -62,7 +62,7 @@ export default function BriefPage() {
     fetch(`/api/passes/${passId}/brief`, { cache: "no-store" })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.code === "PASS_REQUIRED" ? "The brief is part of an active Transition Pass." : d.error ?? "We couldn't load your brief.");
+        if (!r.ok) throw new Error(d.code === "PASS_REQUIRED" ? "The brief is part of an active Severance Pass." : d.error ?? "We couldn't load your brief.");
         setBrief(d as BriefData);
       })
       .catch((e) => setError(e.message));

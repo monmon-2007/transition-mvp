@@ -3,7 +3,7 @@
  * page, /pricing, paywall cards, Stripe Checkout's custom text and the success page all read
  * these strings, so the price a buyer sees never changes between screens.
  *
- * The Transition Pass is a one-time payment for 90 days of access with no auto-renewal.
+ * The Severance Pass is a one-time payment for 90 days of access with no auto-renewal.
  * Existing monthly subscribers keep their plan until they cancel; monthly plans aren't sold.
  *
  * Copy rules: urgency only from the user's own dates; "guarantee" only because every
@@ -64,20 +64,20 @@ export const PLANS: Plan[] = [
     name: "Free",
     price: "$0",
     cadence: "always free",
-    description: "Every deadline and the money math, sorted in minutes.",
+    description: "See what's in your agreement, and every deadline around it.",
     features: [
+      "A preview of your own agreement: every date it contains and 2 clauses explained",
       "Personal deadline plan: severance, COBRA, unemployment, equity and visa",
-      "Every date with the rule and source behind it",
-      "A free preview of your own agreement: every date it contains and 2 clauses explained",
+      "Every plan date with the rule and source behind it",
       "Runway, unemployment and COBRA-vs-Marketplace calculators",
-      "One resume",
+      "Job-search tools, with up to 10 AI resume and cover-letter drafts a month",
     ],
     cta: "Build my plan",
     highlighted: false,
   },
   {
     id: "pass",
-    name: "Transition Pass",
+    name: "Severance Pass",
     price: `$${PASS_PRICE_USD}`,
     cadence: `one-time · ${PASS_DAYS} days`,
     description: "Know what your agreement says and what to ask, before you talk to HR or a lawyer.",
@@ -86,10 +86,9 @@ export const PLANS: Plan[] = [
       "Questions you may want to ask a lawyer, clause by clause",
       "A lawyer-ready brief to print or save as PDF",
       "Find in my agreement: the exact quote and page for any topic",
-      "AI resume tailoring and cover letters",
       `${PASS_DAYS} days of access. It never renews or charges you again.`,
     ],
-    cta: "Get the Transition Pass",
+    cta: "Get the Severance Pass",
     highlighted: true,
   },
 ];

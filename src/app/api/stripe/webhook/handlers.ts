@@ -1,5 +1,5 @@
 /**
- * Stripe webhook logic for the Transition Pass, separated from the route so it can be tested
+ * Stripe webhook logic for the Severance Pass, separated from the route so it can be tested
  * with fakes. Every event is claimed in the backend's stripe_event table first (idempotency),
  * handled, then marked processed; handlers are also idempotent on their own.
  *
@@ -107,7 +107,7 @@ export async function handleRefundFailed(deps: Deps, refund: Stripe.Refund) {
   const founder = deps.founderEmail();
   if (email) {
     await deps.sendEmail(email, "Your NovaPivots refund didn't go through", [
-      "Your bank or card issuer didn't accept the refund for your Transition Pass. Nothing else is needed from you right now: we've been notified and will contact you to send the money another way.",
+      "Your bank or card issuer didn't accept the refund for your Severance Pass. Nothing else is needed from you right now: we've been notified and will contact you to send the money another way.",
       "If you have questions, reply to this email.",
     ]);
   }

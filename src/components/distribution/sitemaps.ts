@@ -9,6 +9,8 @@ import { finalPayStateSlug, verifiedFinalPayStates } from "@/lib/rules/finalPay"
 import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { TOOL_LIST, toolPath } from "./calculators/registry";
 import { GUIDE_LIST, guidePath } from "./guides";
+import { EXAMPLE_READ_ON } from "@/lib/severance/exampleAgreement";
+import { EXAMPLE_PATH } from "@/lib/severance/startLink";
 import { absoluteUrl } from "./site";
 import { WARN_STATE_CODES, type WarnStateCode } from "./states";
 import { companyIndexable, hubIndexable, indexPageIndexable, noticeIndexable, type GateContext } from "./warn/gates";
@@ -25,6 +27,7 @@ export function coreEntries(data: WarnDataset, ctx: GateContext): MetadataRoute.
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/plan"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/get-ready"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.6 },
+    { url: absoluteUrl(EXAMPLE_PATH), lastModified: day(EXAMPLE_READ_ON), changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/pricing"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/trust"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/tools"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },

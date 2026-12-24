@@ -7,7 +7,7 @@ import { CHECKOUT_SUBMIT_NOTE, PASS_DAYS } from "@/lib/pricing";
 import { sessionUser, uuidParam } from "@/lib/severance/server";
 
 /**
- * Starts Stripe-hosted Checkout for the one-time Transition Pass (report edges 4 and 7):
+ * Starts Stripe-hosted Checkout for the one-time Severance Pass (report edges 4 and 7):
  * mode "payment" (nothing renews), one PASS_PRICE_ID line item, client_reference_id = user id,
  * metadata carrying the preview the buyer came from, the account's verified email, a Customer
  * always created (so "delete everything" can later redact it in Stripe) and the approved line
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { plan?: string; previewId?: string };
   if (body.plan === "pro" || body.plan === "pro_plus") {
     return NextResponse.json(
-      { error: "Monthly plans are no longer offered. The Transition Pass is a one-time payment." },
+      { error: "Monthly plans are no longer offered. The Severance Pass is a one-time payment." },
       { status: 410 },
     );
   }
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   // Don't sell access the buyer already has.
   const pass = await fetchPass(user.id);
   if (pass.active) {
-    return NextResponse.json({ error: "You already have an active Transition Pass.", code: "PASS_ACTIVE" }, { status: 409 });
+    return NextResponse.json({ error: "You already have an active Severance Pass.", code: "PASS_ACTIVE" }, { status: 409 });
   }
   let customerId: string | undefined;
   try {
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       const data = await res.json();
       if ((data.plan === "pro" || data.plan === "pro_plus") && isEntitledStatus(data.status)) {
         return NextResponse.json(
-          { error: "Your subscription already includes everything in the Transition Pass.", code: "SUBSCRIBED" },
+          { error: "Your subscription already includes everything in the Severance Pass.", code: "SUBSCRIBED" },
           { status: 409 },
         );
       }

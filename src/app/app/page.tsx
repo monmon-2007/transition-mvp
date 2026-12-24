@@ -144,8 +144,8 @@ export default function DashboardPage() {
                   <Sparkles className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="font-bold text-primary-foreground text-sm">Get the Transition Pass</p>
-                  <p className="text-xs text-primary-foreground/80">Severance explained, AI resume tools and offer help. One payment, 90 days, never renews.</p>
+                  <p className="font-bold text-primary-foreground text-sm">Get the Severance Pass</p>
+                  <p className="text-xs text-primary-foreground/80">Every clause in your agreement explained, and a brief for a lawyer. One payment, 90 days, never renews.</p>
                 </div>
               </div>
               <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-white px-4 py-2 rounded-lg shadow-sm group-hover:shadow-md transition-all">
@@ -410,7 +410,6 @@ export default function DashboardPage() {
             hoverShadow="hover:shadow-primary/10"
             badge={resumes.length > 0 ? `${resumes.length}` : undefined}
             badgeClass="bg-secondary text-primary"
-            proBadge="pro"
           />
           <ToolCard
             icon={<Briefcase className="w-5 h-5" />}

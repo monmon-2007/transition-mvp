@@ -15,8 +15,6 @@ import {
   deleteResume as apiDelete,
 } from '@/lib/api/resumes';
 import { analytics } from '@/lib/analytics';
-import { useSubscription } from '@/hooks/useSubscription';
-import UpgradePrompt from '@/components/UpgradePrompt';
 import { resumeContentToPlainText } from "@/lib/resumeText";
 import AiNotice from "@/components/AiNotice";
 
@@ -367,7 +365,7 @@ export default function CompleteResumeSystem({ intakeContext }: { intakeContext?
                   {currentView === 'library' && `${resumes.length} resume${resumes.length !== 1 ? 's' : ''}`}
                   {currentView === 'templates' && 'Choose a template'}
                   {currentView === 'builder' && 'Build your resume'}
-                  {currentView === 'tailor' && <span className="flex items-center gap-1.5">Tailor to job posting <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-primary bg-secondary border border-border px-1 py-0.5 rounded-full leading-none">Pro</span></span>}
+                  {currentView === 'tailor' && 'Tailor to job posting'}
                 </p>
               </div>
             </div>
@@ -692,7 +690,6 @@ function LibraryView({
                         </button>
                         <button onClick={() => { tailorResume(resume); setShowMenu(null); }} className="w-full px-3.5 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2.5 text-gray-700">
                           <Wand2 className="w-3.5 h-3.5" /> Tailor to Job
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-primary bg-secondary border border-border px-1 py-0.5 rounded-full leading-none ml-auto">Pro</span>
                         </button>
                         <button onClick={() => { downloadResume(resume); setShowMenu(null); }} className="w-full px-3.5 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2.5 text-gray-700">
                           <Download className="w-3.5 h-3.5" /> Download
@@ -2261,13 +2258,7 @@ function TailorView({ resume, resumes, saveResumes, showNotification, intakeCont
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [saved, setSaved] = useState<boolean>(false);
   const [tailorError, setTailorError] = useState<string | null>(null);
-  // All hooks must run before the early return below (Rules of Hooks).
   const [savingToLibrary, setSavingToLibrary] = useState(false);
-  const { isPro, loading: subLoading } = useSubscription();
-
-  if (!subLoading && !isPro) {
-    return <UpgradePrompt feature="AI Resume Tailoring" requiredPlan="pro" />;
-  }
 
   // Convert structured resume data to readable plain text for the AI prompt.
   // Builder resumes keep JSON in `content`, so prefer the structured data.

@@ -46,7 +46,7 @@ export default function PurchaseSuccessPage() {
       {pass ? (
         <>
           <CheckCircle2 className="mx-auto size-10 text-success" aria-hidden />
-          <h1 className="mt-4 text-2xl font-semibold text-foreground">Your Transition Pass is active</h1>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground">Your Severance Pass is active</h1>
           <p className="mt-2 text-muted-foreground">
             Until {pass.endsAt ? new Date(pass.endsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "the end of your pass"}.
           </p>

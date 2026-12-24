@@ -16,7 +16,7 @@ import type { Household, UnsupportedState } from "@/lib/marketplace/types";
 /**
  * COBRA vs Marketplace comparison using HealthCare.gov's plan data.
  * Everyone signed in gets the summary (tax credit, cheapest price, savings vs COBRA);
- * the plan-by-plan list needs the Transition Pass. Nothing here is stored.
+ * the plan-by-plan list needs the Severance Pass. Nothing here is stored.
  */
 
 const Body = z.object({

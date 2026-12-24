@@ -35,11 +35,11 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "NovaPivots: your layoff deadlines and severance agreement, explained",
+    default: "NovaPivots: your severance agreement explained before you sign",
     template: "%s | NovaPivots",
   },
   description:
-    "Laid off? See your severance, COBRA, unemployment, equity and visa dates in order, with the source for each one, and what your severance agreement says in plain language. Free to start.",
+    "Got a severance agreement? See each clause in its exact words, what it generally means, and what to ask HR or a lawyer before you sign. Every date and two clauses are free.",
   authors: [{ name: "NovaPivots" }],
   creator: "NovaPivots",
   publisher: "NovaPivots",

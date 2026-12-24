@@ -54,7 +54,7 @@ export default function HardshipPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <PageHeader eyebrow="Free pass" title="Ask for a free Transition Pass" description={HARDSHIP_LINK_COPY} />
+      <PageHeader eyebrow="Free pass" title="Ask for a free Severance Pass" description={HARDSHIP_LINK_COPY} />
       {existing === undefined ? null : open ? (
         <Alert variant={existing!.status === "granted" ? "success" : "info"}>
           <AlertDescription>{STATUS_TEXT[existing!.status]}</AlertDescription>

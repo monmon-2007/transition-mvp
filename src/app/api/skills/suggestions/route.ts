@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { checkFeatureAccess } from "@/lib/checkSubscription";
+import { takeAiDraft } from "@/lib/aiWriting";
 import { anthropicConfigured, callClaude, models, objectSchema } from "@/lib/ai/claude";
 
 const SUGGESTIONS_SCHEMA = objectSchema({
@@ -20,15 +20,6 @@ export async function POST(req: NextRequest) {
   const session = (await getServerSession(authOptions as never)) as { user?: { id?: string; email?: string; name?: string } } | null;
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  // AI feature: paid plans only (same tier as AI job matching).
-  const access = await checkFeatureAccess("aiJobMatch");
-  if (!access.allowed) {
-    return NextResponse.json(
-      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "AI skill suggestions require a Pro subscription" },
-      { status: 403 }
-    );
   }
 
   if (!anthropicConfigured()) {
@@ -65,6 +56,10 @@ Focus on skills that are:
 3. Practical and learnable within weeks/months
 4. A mix of technical and soft skills`;
 
+  // Free for everyone, within the monthly allowance.
+  const draft = await takeAiDraft(session.user.id);
+  if (!draft.ok) return draft.response;
+
   try {
     const result = await callClaude({
       model: models.writing(),
@@ -75,6 +70,7 @@ Focus on skills that are:
       schema: SUGGESTIONS_SCHEMA,
     });
     if (!result.ok) {
+      await draft.giveBack();
       return NextResponse.json({ error: "Failed to generate suggestions" }, { status: 502 });
     }
     const parsed = JSON.parse(result.text) as { suggestions?: unknown[] };
@@ -84,6 +80,7 @@ Focus on skills that are:
     });
   } catch (error) {
     console.error("Skill suggestions error:", error);
+    await draft.giveBack();
     return NextResponse.json({ error: "Failed to generate suggestions" }, { status: 500 });
   }
 }

@@ -87,7 +87,7 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<boo
     </p>
     <ol style="margin:0 0 24px;padding-left:20px;font-size:15px;color:#374151;line-height:1.8;">
       <li><strong>Complete your intake</strong> — answer a few questions so we can build your plan</li>
-      <li><strong>Upload your resume</strong> — our AI will tailor it to every job you apply to</li>
+      <li><strong>Upload your resume</strong> — use it to draft a version for each job you apply to</li>
       <li><strong>Check your tasks</strong> — we've prioritized your first week based on deadlines</li>
     </ol>
     <a href="${appUrl}/onboarding"
@@ -142,24 +142,24 @@ export async function sendJobAlertEmail(
   return sendEmail(email, subject, wrapEmail(html));
 }
 
-/** Sent ~4 days after signup — nudge to try AI job match */
+/** Sent ~4 days after signup: the free job-search tools */
 export async function sendJobMatchEmail(email: string, name: string): Promise<boolean> {
   const appUrl = getAppUrl();
   const firstName = name.split(" ")[0] || "there";
 
   const html = wrapEmail(`
-    <h2 style="margin:0 0 12px;font-size:20px;font-weight:600;color:#111827;">Jobs matched to your resume, ${firstName}</h2>
+    <h2 style="margin:0 0 12px;font-size:20px;font-weight:600;color:#111827;">Job-search tools, when you're ready, ${firstName}</h2>
     <p style="margin:0 0 16px;font-size:15px;color:#6b7280;line-height:1.6;">
-      Applying to every listing is exhausting and ineffective. NovaPivots Pro analyzes your resume against real job postings and shows you the best matches — with a keyword-match score so you know where you stand.
+      NovaPivots can look for current postings that fit your resume and show how each one compares with it. You can also draft a tailored resume or cover letter for a role, up to 10 a month.
     </p>
     <p style="margin:0 0 24px;font-size:15px;color:#6b7280;line-height:1.6;">
-      Try it with a 7-day free trial. If it doesn't save you hours, cancel anytime.
+      It's all free. AI writes the drafts, so check them before you send anything.
     </p>
-    <a href="${appUrl}/pricing"
+    <a href="${appUrl}/app"
        style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
-      See AI job matches
+      Open my job search
     </a>
   `);
 
-  return sendEmail(email, `${firstName}, we found jobs that match your resume`, html);
+  return sendEmail(email, "Free job-search tools in your NovaPivots account", html);
 }

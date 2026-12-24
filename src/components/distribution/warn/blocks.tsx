@@ -392,7 +392,7 @@ export function MonthlyChart({ data, stateName }: { data: { month: string; notic
 export function PassMention() {
   return (
     <p className="text-sm text-muted-foreground">
-      If you were offered a severance agreement, NovaPivots&apos; Transition Pass explains each clause of your own agreement and prepares questions for a lawyer:{" "}
+      If you were offered a severance agreement, NovaPivots&apos; Severance Pass explains each clause of your own agreement and prepares questions for a lawyer:{" "}
       {PASS_PRICE_LINE}.{" "}
       <Link href="/pricing" className="font-medium text-primary underline-offset-2 hover:underline">
         What&apos;s included

@@ -19,7 +19,7 @@ export async function GET() {
     return NextResponse.json({ plan: "pro_plus", status: "active" });
   }
 
-  // An active Transition Pass grants full access until it expires.
+  // An active Severance Pass grants full access until it expires.
   const pass = await fetchPass(userId);
   if (pass.active) {
     return NextResponse.json({ plan: "pro_plus", status: "active", passExpiresAt: pass.expiresAt });

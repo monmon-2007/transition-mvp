@@ -262,7 +262,7 @@ export function RemindersSettings() {
             </CardHeader>
             <CardContent className="space-y-5">
               {settings.passActive && settings.emailReminders && (
-                <p className="text-sm text-muted-foreground">Included with your Transition Pass and on by default. You can turn them off any time.</p>
+                <p className="text-sm text-muted-foreground">Included with your Severance Pass and on by default. You can turn them off any time.</p>
               )}
               <Field label={consentText} orientation="horizontal">
                 <Checkbox checked={enabled} onCheckedChange={(v) => setEnabled(v === true)} />

@@ -7,10 +7,11 @@ import { HARDSHIP_LINK_COPY, PLANS, PRICE_STRING, type Plan } from "@/lib/pricin
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { EXAMPLE_PATH } from "@/lib/severance/startLink";
 import { cn } from "@/lib/utils";
 import BuyPassButton from "./BuyPassButton";
 
-/** Free and Transition Pass cards, shared by the landing page and /pricing. One price string everywhere. */
+/** Free and Severance Pass cards, shared by the landing page and /pricing. One price string everywhere. */
 export default function PricingPlans({ source }: { source: "landing" | "pricing" }) {
   const { status } = useSession();
   return (
@@ -22,6 +23,8 @@ export default function PricingPlans({ source }: { source: "landing" | "pricing"
       </div>
       <p className="text-center text-xs text-muted-foreground">
         {PRICE_STRING}.{" "}
+        <Link href={EXAMPLE_PATH} className="underline hover:text-foreground">See a full example</Link>
+        {" · "}
         <Link href="/refunds" className="underline hover:text-foreground">Refund policy</Link>
         {" · "}
         <Link href="/trust" className="underline hover:text-foreground">Who runs NovaPivots</Link>

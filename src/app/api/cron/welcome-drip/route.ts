@@ -7,7 +7,7 @@ import { sendRunwayReminderEmail, sendJobMatchEmail } from "@/lib/emails";
  * Cron endpoint: Send drip emails to users based on account age.
  * Run daily. Sends:
  *   - Day 2: Runway calculator nudge
- *   - Day 4: AI job match nudge
+ *   - Day 4: the free job-search tools
  *
  * Protected by CRON_SECRET.
  */
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Fetch users created 2 days ago (runway email) and 4 days ago (job match email)
+    // Fetch users created 2 days ago (runway email) and 4 days ago (job-search tools email)
     const [day2Res, day4Res] = await Promise.all([
       backendFetch("/api/users/by-age?daysAgo=2"),
       backendFetch("/api/users/by-age?daysAgo=4"),

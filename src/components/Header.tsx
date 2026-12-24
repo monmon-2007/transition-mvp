@@ -10,6 +10,9 @@ import { clearUserLocalStorage } from "@/lib/userStorage";
 import { AccountMenu, ThemeToggle } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AGREEMENT_START_HREF, EXAMPLE_PATH } from "@/lib/severance/startLink";
+
+const AGREEMENT_PAGES = new Set(["/", "/pricing", EXAMPLE_PATH, "/guides/is-my-severance-offer-fair"]);
 
 /** Header for public pages (landing, pricing, auth, legal). The signed-in app uses AppShell. */
 export default function Header() {
@@ -28,9 +31,12 @@ export default function Header() {
   const signedIn = mounted && status === "authenticated" && !!session?.user;
   const ready = mounted && status !== "loading";
 
-  // The free plan needs no account. On the plan itself, the next step is saving it.
+  // The free plan needs no account. On the plan itself, the next step is saving it. Pages about
+  // the agreement lead there instead, so the header repeats the page's own main button.
   const start = pathname === "/plan"
     ? { href: "/login?mode=register", label: "Create free account" }
+    : pathname && AGREEMENT_PAGES.has(pathname)
+    ? { href: AGREEMENT_START_HREF, label: "Upload my agreement" }
     : { href: "/plan", label: "Build my plan" };
 
   const handleSignOut = async () => {

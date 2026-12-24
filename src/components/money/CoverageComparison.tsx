@@ -319,7 +319,7 @@ function LockedPlans({ count }: { count: number }) {
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> See all {count} plans with prices, deductibles and ratings
         </p>
         <Button asChild size="sm">
-          <Link href="/pricing">Get the Transition Pass</Link>
+          <Link href="/pricing">Get the Severance Pass</Link>
         </Button>
         <p className="text-xs text-muted-foreground">${PASS_PRICE_USD} once for {PASS_DAYS} days. Never renews.</p>
       </div>

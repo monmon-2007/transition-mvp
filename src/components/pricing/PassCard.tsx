@@ -91,7 +91,7 @@ export default function PassCard() {
   return (
     <section aria-labelledby="pass-heading" className="space-y-4 rounded-2xl border border-border bg-card p-6">
       <h2 id="pass-heading" className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Ticket className="size-5 text-primary" aria-hidden /> Transition Pass
+        <Ticket className="size-5 text-primary" aria-hidden /> Severance Pass
       </h2>
       {justRefunded && (
         <Alert variant="success"><AlertDescription>Your refund is on its way. {RECEIPT_NOTE.replace(/^Changed your mind\? /, "")}</AlertDescription></Alert>

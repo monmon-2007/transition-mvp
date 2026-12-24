@@ -105,7 +105,7 @@ export default function SeveranceClauseExplainer({
               {locked.length === 1 ? "1 more term we found" : `${locked.length} more terms we found`}
             </CardTitle>
             <CardDescription>
-              The Transition Pass explains {locked.length === 1 ? "it" : "each one"} in plain language, with questions to ask.
+              The Severance Pass explains {locked.length === 1 ? "it" : "each one"} in plain language, with questions to ask.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5 text-sm">

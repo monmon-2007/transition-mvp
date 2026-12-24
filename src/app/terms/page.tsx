@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of use"
-      updated="November 27, 2026"
+      updated="December 24, 2026"
       intro={<p>By using NovaPivots you agree to these terms. They&apos;re written to be read, so please read them.</p>}
     >
       <Section title="What NovaPivots is, and isn't">
@@ -46,9 +46,9 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="The Transition Pass">
+      <Section title="The Severance Pass">
         <p>
-          The Transition Pass is a one-time payment of ${PASS_PRICE_USD} that unlocks paid features for {PASS_DAYS} days
+          The Severance Pass is a one-time payment of ${PASS_PRICE_USD} that unlocks paid features for {PASS_DAYS} days
           from purchase. It does not renew and we will not charge you again. Buying another pass adds {PASS_DAYS} days.
           Payments are processed by Stripe. Refunds are covered by our <Link href="/refunds">refund policy</Link>.
         </p>

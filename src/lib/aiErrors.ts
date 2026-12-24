@@ -5,7 +5,7 @@
 export function aiErrorMessage(status: number, backendError?: unknown): string {
   switch (status) {
     case 429:
-      return "You've reached the free AI limit. Upgrade to keep using AI features.";
+      return "You've reached the limit for reading files with AI. You can enter the details yourself, or contact us if you need more.";
     case 404:
       return "We couldn't find your account. Please sign out and sign in again.";
     case 503:

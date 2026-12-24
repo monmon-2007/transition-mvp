@@ -8,7 +8,7 @@ type SubscriptionData = {
   status: string;
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
-  /** End of an active Transition Pass (ISO), if any. */
+  /** End of an active Severance Pass (ISO), if any. */
   passExpiresAt?: string | null;
 };
 
@@ -51,16 +51,11 @@ export function useSubscription() {
 
   function canUseFeature(feature: string): boolean {
     switch (feature) {
-      case 'ai_resume_tailoring':
-      case 'ai_cover_letter':
-      case 'ai_job_match':
-        return isPro;
       case 'ai_severance_analysis':
       case 'offer_negotiation':
       case 'salary_benchmark':
         return isProPlus;
       case 'unlimited_applications':
-      case 'unlimited_resumes':
         return isPro;
       default:
         return true; // Free features

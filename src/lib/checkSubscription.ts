@@ -8,7 +8,7 @@ type SubscriptionInfo = {
   userId: string;
   plan: SubscriptionTier;
   status: string;
-  /** End of an active Transition Pass, if the user has one. */
+  /** End of an active Severance Pass, if the user has one. */
   passExpiresAt?: string | null;
 };
 
@@ -35,7 +35,7 @@ export async function getSubscription(): Promise<SubscriptionInfo | null> {
     return { userId, plan: "pro_plus", status: "active" };
   }
 
-  // An active Transition Pass unlocks everything (same features as Pro+).
+  // An active Severance Pass unlocks everything (same features as Pro+).
   const pass = await fetchPass(userId);
   if (pass.active) {
     return { userId, plan: "pro_plus", status: "active", passExpiresAt: pass.expiresAt };

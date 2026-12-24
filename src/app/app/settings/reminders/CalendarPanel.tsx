@@ -25,7 +25,7 @@ function when(iso: string | null): string | null {
 }
 
 /**
- * Live calendar feed (report edge 12), a Transition Pass perk beside the one-time .ics
+ * Live calendar feed (report edge 12), a Severance Pass perk beside the one-time .ics
  * download on the Deadlines page. The link is shown once, right after it's created; after
  * that only "Reset link" makes a new one. Calendar alerts from the feed aren't advertised
  * until tested in Google Calendar and Outlook.
@@ -123,10 +123,10 @@ export function CalendarPanel({
       <CardContent className="space-y-4 text-sm">
         {!available ? (
           <div className="space-y-3">
-            <p>The live calendar feed is part of the Transition Pass.</p>
+            <p>The live calendar feed is part of the Severance Pass.</p>
             <p className="text-muted-foreground">{PRICE_STRING}</p>
             <Button asChild variant="outline" size="sm">
-              <Link href="/pricing">See the Transition Pass</Link>
+              <Link href="/pricing">See the Severance Pass</Link>
             </Button>
           </div>
         ) : links ? (

@@ -184,7 +184,7 @@ export default function ProfilePage() {
           </form>
         </div>
 
-        {/* Transition Pass: status, one-click 14-day refund (report edge 4) */}
+        {/* Severance Pass: status, one-click 14-day refund (report edge 4) */}
         <div className="mb-6">
           <PassCard />
         </div>

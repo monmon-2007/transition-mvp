@@ -161,11 +161,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Subscription gate — requires Pro or higher
+  // Free for every signed-in user. Runs only when someone opens it, and results are kept for the day.
   const access = await checkFeatureAccess("aiJobMatch");
   if (!access.allowed) {
     return NextResponse.json(
-      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "AI job match suggestions require a Pro subscription" },
+      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "Job matches aren't available on your plan" },
       { status: 403 }
     );
   }

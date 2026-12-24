@@ -29,12 +29,12 @@ export function getStripe(): Stripe {
 export const PRICE_IDS = {
   pro_monthly: process.env.STRIPE_PRO_PRICE_ID || "",
   pro_plus_monthly: process.env.STRIPE_PRO_PLUS_PRICE_ID || "",
-  /** One-time price for the 90-day Transition Pass. */
+  /** One-time price for the 90-day Severance Pass. */
   pass: process.env.STRIPE_PASS_PRICE_ID || "",
 } as const;
 
 export function getPassPriceId(): string {
-  if (!PRICE_IDS.pass) throw new Error("Stripe price ID not configured for the Transition Pass");
+  if (!PRICE_IDS.pass) throw new Error("Stripe price ID not configured for the Severance Pass");
   return PRICE_IDS.pass;
 }
 

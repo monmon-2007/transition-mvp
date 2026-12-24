@@ -164,11 +164,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Subscription gate — requires Pro+
+  // Part of the Severance Pass
   const access = await checkFeatureAccess("offerNegotiation");
   if (!access.allowed) {
     return NextResponse.json(
-      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "Negotiation email generation requires a Pro+ subscription" },
+      { error: "UPGRADE_REQUIRED", requiredPlan: access.requiredPlan, message: "The HR email draft is part of the Severance Pass" },
       { status: 403 }
     );
   }

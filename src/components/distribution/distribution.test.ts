@@ -21,7 +21,7 @@ describe("sitemaps", () => {
     const core = urls(coreEntries(SAMPLE_DATA, fixtureCtx));
     expect(core).toContain("https://www.novapivots.com/tools/cobra-deadline-calculator");
     expect(core).toContain("https://www.novapivots.com/free-plan");
-    for (const path of ["tools/savings-runway-calculator", "tools/cobra-vs-marketplace", "guides/what-to-do-after-a-layoff", "guides/is-my-severance-offer-fair"]) {
+    for (const path of ["tools/savings-runway-calculator", "tools/cobra-vs-marketplace", "guides/what-to-do-after-a-layoff", "guides/is-my-severance-offer-fair", "example-severance-agreement"]) {
       expect(core).toContain(`https://www.novapivots.com/${path}`);
     }
     expect(core.some((u) => u.includes("/layoffs") || u.includes("/warn/"))).toBe(false);
@@ -74,7 +74,7 @@ describe("free checklist", () => {
       const keys = items.map((i) => i.key);
       expect(keys).toEqual(expect.arrayContaining(["unemployment", "cobra", "marketplace", "final-pay", "severance", "visa"]));
       const text = JSON.stringify(items).toLowerCase();
-      expect(text).not.toMatch(/novapivots\.com|\/pricing|transition pass|\$59|upgrade/);
+      expect(text).not.toMatch(/novapivots\.com|\/pricing|(?:severance|transition) pass|\$59|upgrade/);
       for (const item of items) for (const link of item.links) expect(link.url).toMatch(/^https:\/\//);
     }
   });
