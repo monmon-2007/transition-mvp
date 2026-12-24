@@ -99,7 +99,7 @@ export function generateCoachingInsights(state: UserState): CoachingInsight[] {
     insights.push({
       id: "network-underused",
       title: "Your network is your most underused asset",
-      body: `You have ${state.contactCount} contacts tracked. Research shows 80% of jobs are filled through connections, not job boards. This week, reach out to 5 former colleagues, managers, or industry peers. A simple "I'm exploring new opportunities and would love your perspective" is enough.`,
+      body: `You have ${state.contactCount} contacts tracked. People who know your work can tell you about openings and refer you. This week, reach out to 5 former colleagues, managers, or industry peers. A simple "I'm exploring new opportunities and would love your perspective" is enough.`,
       category: "action",
       priority: 2,
     });

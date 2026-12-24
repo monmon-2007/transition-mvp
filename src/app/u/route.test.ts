@@ -70,6 +70,27 @@ describe("/u one-click unsubscribe", () => {
     expect(backendBody(0)).toEqual({ token: TOKEN, method: "email_link" });
   });
 
+  it("a follow-up link says it stops follow-ups, and posts the same token", async () => {
+    // Same shape as the backend's token: purpose|user|scope|expiry (TokenService, FollowUpService.TOKEN_SCOPE).
+    const token = `v1.${Buffer.from("u|user-1|follow-ups|1800000000").toString("base64url")}.AAAAAAAAAAAAAAAAAAAAAA`;
+    const page = await (await GET(new Request(`https://novapivots.com/u?t=${token}`))).text();
+    expect(page).toContain("Stop follow-up emails?");
+    expect(page).toContain(`value="${token}"`);
+    expect(page).not.toContain("Stop reminder emails");
+    expect(backendFetch).not.toHaveBeenCalled();
+
+    backendFetch.mockResolvedValue(new Response("{}", { status: 200 }));
+    const done = await POST(
+      new Request("https://novapivots.com/u", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: `t=${token}`,
+      }),
+    );
+    expect(await done.text()).toContain("You won&#39;t get follow-up emails anymore");
+    expect(backendBody(0)).toEqual({ token, method: "email_link" });
+  });
+
   it("rejects malformed tokens without calling the backend", async () => {
     expect((await GET(new Request("https://novapivots.com/u?t=nope"))).status).toBe(400);
     const res = await POST(new Request("https://novapivots.com/u?t=<script>", { method: "POST", body: "List-Unsubscribe=One-Click" }));

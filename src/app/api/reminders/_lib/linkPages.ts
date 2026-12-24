@@ -68,6 +68,16 @@ export function cleanToken(value: string | null | undefined): string | null {
   return /^v1\.[A-Za-z0-9_-]{8,400}\.[A-Za-z0-9_-]{16,64}$/.test(token) ? token : null;
 }
 
+/**
+ * True when an unsubscribe token is for the follow-up emails after sign-up, not for deadline
+ * reminders. Only picks the page's wording: the backend checks the signature and reads the
+ * same field (FollowUpService.TOKEN_SCOPE) to decide what stops.
+ */
+export function isFollowUpToken(token: string): boolean {
+  const payload = Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8");
+  return payload.split("|")[2] === "follow-ups";
+}
+
 /** The token from ?t= or, for a form post, the t field. */
 export async function tokenFrom(req: Request, form: URLSearchParams | null): Promise<string | null> {
   const fromQuery = cleanToken(new URL(req.url).searchParams.get("t"));

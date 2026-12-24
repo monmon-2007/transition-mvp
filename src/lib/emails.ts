@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/app/api/reminders/_lib/linkPages";
+
 const RESEND_API_URL = "https://api.resend.com/emails";
 const FROM = "NovaPivots <hello@contact.novapivots.com>";
 
@@ -13,11 +15,18 @@ function getAppUrl(): string {
  * The one Resend sender for user-facing email from Next.js. Without RESEND_API_KEY the
  * message is logged in development and skipped in production. No tracking pixels.
  */
-export async function sendEmail(to: string, subject: string, html: string, text?: string): Promise<boolean> {
+export async function sendEmail(
+  to: string,
+  subject: string,
+  html: string,
+  text?: string,
+  headers?: Record<string, string>,
+): Promise<boolean> {
   const key = getResendKey();
   if (!key) {
     if (process.env.NODE_ENV !== "production") {
-      console.log(`\n[dev email] ${subject} → ${to}\n  ${(text ?? html.replace(/<[^>]+>/g, " ")).replace(/\s+\n/g, "\n").trim()}\n`);
+      const headerLines = Object.entries(headers ?? {}).map(([name, value]) => `  ${name}: ${value}\n`).join("");
+      console.log(`\n[dev email] ${subject} → ${to}\n${headerLines}  ${(text ?? html.replace(/<[^>]+>/g, " ")).replace(/\s+\n/g, "\n").trim()}\n`);
     } else {
       console.error("RESEND_API_KEY not set — skipping email:", subject);
     }
@@ -31,7 +40,7 @@ export async function sendEmail(to: string, subject: string, html: string, text?
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(text ? { text } : {}) }),
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(text ? { text } : {}), ...(headers ? { headers } : {}) }),
     });
     if (!res.ok) {
       console.error("Resend error:", res.status, await res.text().catch(() => ""));
@@ -44,7 +53,7 @@ export async function sendEmail(to: string, subject: string, html: string, text?
   }
 }
 
-function wrapEmail(content: string): string {
+function wrapEmail(content: string, footer = ""): string {
   const appUrl = getAppUrl();
   return `<!DOCTYPE html>
 <html>
@@ -65,7 +74,7 @@ function wrapEmail(content: string): string {
             <hr style="border:none;border-top:1px solid #f3f4f6;margin:28px 0;">
             <p style="margin:0;font-size:12px;color:#9ca3af;">
               <a href="${appUrl}" style="color:#1f4d3a;text-decoration:none;">NovaPivots</a> · Career transition made clear
-            </p>
+            </p>${footer}
           </td>
         </tr>
       </table>
@@ -73,6 +82,41 @@ function wrapEmail(content: string): string {
   </table>
 </body>
 </html>`;
+}
+
+/** Plain text of simple email HTML, with link addresses written out. */
+function toPlainText(html: string): string {
+  return html
+    .replace(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (_, href: string, label: string) => `${label.trim()}: ${href}`)
+    .replace(/\s+/g, " ")
+    .replace(/<\/(p|h2)>|<\/?div>/g, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    .replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Sends one of the two follow-ups after sign-up. Unlike account email, these carry an
+ * unsubscribe link, one-click List-Unsubscribe headers (RFC 8058) and, when POSTAL_ADDRESS
+ * is set, the mailing address. The backend leaves out anyone who unsubscribed or whose
+ * address bounced, and signs the token (FollowUpService). There is no mailto: in the header
+ * because nothing reads that mailbox automatically.
+ */
+async function sendFollowUp(to: string, subject: string, content: string, unsubscribeToken: string): Promise<boolean> {
+  const unsubscribeUrl = `${getAppUrl()}/u?t=${encodeURIComponent(unsubscribeToken)}`;
+  const postalAddress = process.env.POSTAL_ADDRESS?.trim();
+  const line = (html: string) => `
+            <p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#6b7280;">${html}</p>`;
+  // The backend keeps this sentence with each opt-out (ConsentText.FOLLOW_UPS): change both together.
+  const footer =
+    line("You're getting this email because you signed up for NovaPivots.") +
+    line(`<a href="${unsubscribeUrl}" style="color:#1f4d3a;">Unsubscribe</a>`) +
+    (postalAddress ? line(`NovaPivots, ${escapeHtml(postalAddress)}`) : "");
+  return sendEmail(to, subject, wrapEmail(content, footer), toPlainText(`${content}<div>--</div>${footer}`), {
+    "List-Unsubscribe": `<${unsubscribeUrl}>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  });
 }
 
 /** Sent immediately after registration + email verification */
@@ -103,11 +147,11 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<boo
 }
 
 /** Sent ~2 days after signup — nudge to use runway calculator */
-export async function sendRunwayReminderEmail(email: string, name: string): Promise<boolean> {
+export async function sendRunwayReminderEmail(email: string, name: string, unsubscribeToken: string): Promise<boolean> {
   const appUrl = getAppUrl();
   const firstName = name.split(" ")[0] || "there";
 
-  const html = wrapEmail(`
+  const content = `
     <h2 style="margin:0 0 12px;font-size:20px;font-weight:600;color:#111827;">Do you know your financial runway, ${firstName}?</h2>
     <p style="margin:0 0 16px;font-size:15px;color:#6b7280;line-height:1.6;">
       Most people we talk to don't know exactly how many months their savings will last. That uncertainty makes every decision harder.
@@ -119,9 +163,9 @@ export async function sendRunwayReminderEmail(email: string, name: string): Prom
        style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       Calculate my runway
     </a>
-  `);
+  `;
 
-  return sendEmail(email, `${firstName}, do you know how many months you have?`, html);
+  return sendFollowUp(email, `${firstName}, do you know how many months you have?`, content, unsubscribeToken);
 }
 
 /** Sent by job alert cron — new matched jobs for a saved search */
@@ -143,11 +187,11 @@ export async function sendJobAlertEmail(
 }
 
 /** Sent ~4 days after signup: the free job-search tools */
-export async function sendJobMatchEmail(email: string, name: string): Promise<boolean> {
+export async function sendJobMatchEmail(email: string, name: string, unsubscribeToken: string): Promise<boolean> {
   const appUrl = getAppUrl();
   const firstName = name.split(" ")[0] || "there";
 
-  const html = wrapEmail(`
+  const content = `
     <h2 style="margin:0 0 12px;font-size:20px;font-weight:600;color:#111827;">Job-search tools, when you're ready, ${firstName}</h2>
     <p style="margin:0 0 16px;font-size:15px;color:#6b7280;line-height:1.6;">
       NovaPivots can look for current postings that fit your resume and show how each one compares with it. You can also draft a tailored resume or cover letter for a role, up to 10 a month.
@@ -159,7 +203,7 @@ export async function sendJobMatchEmail(email: string, name: string): Promise<bo
        style="display:inline-block;background:#1f4d3a;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">
       Open my job search
     </a>
-  `);
+  `;
 
-  return sendEmail(email, "Free job-search tools in your NovaPivots account", html);
+  return sendFollowUp(email, "Free job-search tools in your NovaPivots account", content, unsubscribeToken);
 }

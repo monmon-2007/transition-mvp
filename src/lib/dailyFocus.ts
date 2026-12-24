@@ -22,7 +22,7 @@ const PHASE_NUDGES: Record<TimelinePhase, DailyFocus> = {
   },
   prepare: {
     title: "Update your resume",
-    description: "Tailor your resume for the roles you're targeting. A focused resume gets 3x more callbacks.",
+    description: "Tailor your resume for the roles you're targeting. Put the experience each job asks for near the top.",
     href: "/app/resume",
     category: "important",
   },
@@ -62,7 +62,7 @@ const DAY_NUDGES: Record<number, DailyFocus> = {
   },
   14: {
     title: "Start reaching out to your network",
-    description: "80% of jobs come through connections. Send 5 messages today to former colleagues, mentors, or industry contacts.",
+    description: "People who know your work can tell you about openings and refer you. Send 5 messages today to former colleagues, mentors, or industry contacts.",
     href: "/app",
     category: "important",
   },

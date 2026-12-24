@@ -1,10 +1,11 @@
 import { backendFetch } from "@/lib/backendClient";
-import { cleanToken, renderLinkPage } from "@/app/api/reminders/_lib/linkPages";
+import { cleanToken, isFollowUpToken, renderLinkPage } from "@/app/api/reminders/_lib/linkPages";
 import { clientMeta } from "@/app/api/reminders/_lib/clientMeta";
 
 /**
- * One-click unsubscribe for reminder email (List-Unsubscribe, RFC 8058). Scope: reminder
- * email only; the account and the plan are untouched.
+ * One-click unsubscribe (List-Unsubscribe, RFC 8058). Each link stops only the kind of email
+ * it came in: deadline reminders, or the follow-ups after sign-up. The account and the plan
+ * are untouched.
  *
  * POST acts at once, without cookies or sign-in: mail apps send
  * "List-Unsubscribe=One-Click" (form-encoded or multipart) to the URL in the header, and
@@ -16,6 +17,17 @@ const SETTINGS = "/app/settings/reminders";
 export async function GET(req: Request) {
   const token = cleanToken(new URL(req.url).searchParams.get("t"));
   if (!token) return invalid();
+  if (isFollowUpToken(token)) {
+    return renderLinkPage({
+      title: "Stop follow-up emails?",
+      lines: [
+        "This stops the follow-up emails NovaPivots sends after you sign up. Your plan and your account stay as they are.",
+        "You'll still get account emails, such as password resets and receipts. Deadline reminders have their own setting.",
+      ],
+      form: { action: "/u", token, button: "Stop follow-up emails" },
+      links: [{ href: SETTINGS, label: "Reminder settings" }],
+    });
+  }
   return renderLinkPage({
     title: "Stop reminder emails?",
     lines: [
@@ -58,6 +70,13 @@ export async function POST(req: Request) {
     return renderLinkPage({ title: "Something went wrong", lines: ["Please try again in a few minutes."], status: 503 });
   }
   if (!ok) return invalid();
+  if (isFollowUpToken(token)) {
+    return renderLinkPage({
+      title: "You won't get follow-up emails anymore",
+      lines: ["Your plan and your account are unchanged. Deadline reminders have their own setting."],
+      links: [{ href: SETTINGS, label: "Reminder settings" }],
+    });
+  }
   return renderLinkPage({
     title: "You won't get reminder emails anymore",
     lines: ["Your plan and your account are unchanged. You can turn reminders back on in your settings any time."],
