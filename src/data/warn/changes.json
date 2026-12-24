@@ -1,6 +1,8 @@
 {
-"meta": {"data_changed_on": "2026-12-23", "fixture": false, "generated_on": "2026-12-23", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-24", "fixture": false, "generated_on": "2026-12-24", "schema_version": 1},
 "changes": [
+{"company_key": "sodexo sdh services west|llc", "company_slug": "sodexo-sdh-services-west", "date": "2026-12-24", "kind": "added", "notice_id": "a908e8a2828baa6a", "state": "NY", "url_key": "ny-2026-12-31"},
+{"company_key": "paramount skydance|corp", "company_slug": "paramount-skydance", "date": "2026-12-24", "kind": "added", "notice_id": "7c4f58a709ac8147", "state": "NY", "url_key": "ny-2026-08-20"},
 {"company_key": "amazon mab8|", "company_slug": "amazon-mab8", "date": "2026-12-23", "fields": {"location_as_filed": [null, "6911 Warner Avenue Huntington Beach CA 92647"]}, "kind": "updated", "notice_id": "fffbe49c11a6db70", "state": "CA", "url_key": "ca-2026-04-28"},
 {"company_key": "amazon sjc31 facility|", "company_slug": "amazon-sjc31-facility", "date": "2026-12-23", "fields": {"location_as_filed": [null, "1100 Discovery Way Sunnyvale CA 94089"]}, "kind": "updated", "notice_id": "ffeb74db2240bc79", "state": "CA", "url_key": "ca-2025-07-07"},
 {"company_key": "partnerships to uplift communities los angeles|", "company_slug": "partnerships-to-uplift-communities-los-angeles", "date": "2026-12-23", "fields": {"location_as_filed": [null, "1855 N. Main Street Los Angeles CA 90031"]}, "kind": "updated", "notice_id": "ffe122e629ebeb0c", "state": "CA", "url_key": "ca-2026-06-05"},

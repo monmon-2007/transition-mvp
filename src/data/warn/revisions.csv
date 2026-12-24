@@ -6794,3 +6794,15 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-23,6d6c76f8e604ab0e,CA,wedriveu|inc,merged,6d6c76f8e604ab0e,2c4500bdd3e5e5d1,state-direct
 2026-12-23,a9f87d6e2e63fd23,NJ,jp morgan chase|,removed,,removed (older than 730 days),state-direct
 2026-12-23,5fd9c47b4002da68,NY,fac management group|llc,added,,35,state-direct
+2026-12-24,7c4f58a709ac8147,NY,paramount skydance|corp,added,,71,state-direct
+2026-12-24,a908e8a2828baa6a,NY,sodexo sdh services west|llc,added,,41,state-direct
+2026-12-24,f3ebc821a833f9f1,CA,d and d gear|inc,removed,,removed (older than 730 days),state-direct
+2026-12-24,4519566add7ecddc,CA,dart container|corp,removed,,removed (older than 730 days),state-direct
+2026-12-24,9dad0deadd6eecf2,CA,dart container|corp,removed,,removed (older than 730 days),state-direct
+2026-12-24,66f3ec2fa7a5cbd0,CA,georg fischer signet|llc,removed,,removed (older than 730 days),state-direct
+2026-12-24,f142ff6dea47f50f,CA,jabil|inc,removed,,removed (older than 730 days),state-direct
+2026-12-24,3bc08249de329d75,CA,jabil|inc,removed,,removed (older than 730 days),state-direct
+2026-12-24,b39aaa4acda4db20,CA,nestle usa|,removed,,removed (older than 730 days),state-direct
+2026-12-24,e6e2c44e13b8fc2a,CA,snohetta architecture landscape architecture|pc,removed,,removed (older than 730 days),state-direct
+2026-12-24,0c982d5a53236dfc,CA,twelve benefit|corp,removed,,removed (older than 730 days),state-direct
+2026-12-24,67f39d11bf72d351,CA,upwork|inc,removed,,removed (older than 730 days),state-direct
