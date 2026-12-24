@@ -172,7 +172,7 @@ export function generateCoachingInsights(state: UserState): CoachingInsight[] {
     insights.push({
       id: "early-momentum",
       title: "You're building real momentum",
-      body: `${state.tasksCompleted} tasks completed. Most people who go through a layoff never build a structured plan — you have. Keep going. The next few weeks are where consistency separates those who land quickly from those who drift.`,
+      body: `${state.tasksCompleted} tasks completed. You have a plan and you're working through it. Keep going: a little progress each week adds up.`,
       category: "encouragement",
       priority: 5,
     });

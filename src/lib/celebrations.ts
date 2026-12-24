@@ -23,7 +23,7 @@ const CATEGORY_CELEBRATIONS: Record<string, Celebration> = {
   },
   "negotiate-severance": {
     title: "Negotiation email sent!",
-    description: "Most people don't even try. You just took a step that could pay off significantly.",
+    description: "Asking takes nerve. Whatever the answer, you put your request in writing.",
     emoji: "💪",
   },
   "update-resume": {

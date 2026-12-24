@@ -305,7 +305,7 @@ If you're unsure about anything, consult an employment attorney before signing.`
 • Advise on any potential claims worth preserving
 
 Most offer a 1-hour consultation. Cost: typically $200–400.`,
-        why: "Many people discover too late they waived rights worth more than their severance. A small upfront cost can prevent a much larger loss.",
+        why: "An agreement can ask you to give up legal rights. A lawyer can explain what you'd be giving up before you sign.",
         status: "Not started",
         priority: "medium",
         estimatedTime: "1–2 hours",
@@ -339,7 +339,7 @@ Your options:
 • Spouse or partner's plan — Typically the cheapest if available.${cobraMentioned && intake.cobraContributionDetails ? `\n\nFrom your documents: ${intake.cobraContributionDetails}` : ""}
 
 Compare at healthcare.gov before defaulting to COBRA.`,
-    why: "A single ER visit without coverage can mean thousands in debt. This has a hard 60-day deadline. Most people overpay on COBRA without knowing their alternatives.",
+    why: "A single ER visit without coverage can mean thousands in debt. This has a hard 60-day deadline. Compare COBRA with a marketplace plan before you choose.",
     status: "Not started",
     priority: "high",
     estimatedTime: "2–3 hours",
@@ -359,7 +359,7 @@ ${!isLumpSum && !isContinuation ? "• Whether you can file now depends on how s
 ${intake.terminationDate ? `\nYour termination date: ${intake.terminationDate}.` : ""}
 
 File as soon as eligible — benefits take 2–4 weeks to arrive and most states have a waiting period.`,
-    why: "Unemployment pays 40–60% of prior wages (up to state caps). On a $120K salary, that could be $1,500+/week for up to 26 weeks. Don't leave this on the table.",
+    why: "Unemployment replaces part of your pay while you look for work. Each state sets its own weekly maximum and number of weeks, so check your state's figures before you budget around them.",
     status: "Not started",
     priority: "high",
     estimatedTime: "1–2 hours",
@@ -594,7 +594,7 @@ Think through:
 • What matters most right now: compensation, growth, autonomy, impact, balance?
 
 Write your answers down.`,
-    why: "Most people rush straight into applications without this reflection and spend months searching toward the same frustrations they just escaped. Two hours here saves two months of misalignment.",
+    why: "It's easy to rush into applications and end up with the same frustrations you just left. A couple of hours here helps you aim for the right roles.",
     status: "Not started",
     priority: isUrgent ? "medium" : "high",
     estimatedTime: "2–3 hours",
@@ -648,7 +648,7 @@ Be specific. ${ROLE_TARGET_EXAMPLE[roleCategory] ?? ROLE_TARGET_EXAMPLE.other}`,
 4. Update "About" section with your narrative and what you're targeting
 5. Request 2–3 LinkedIn recommendations from former colleagues now
 6. Connect with anyone you haven't connected with from ${company !== "your employer" ? company : "your last company"}`,
-    why: "60–70% of jobs are filled through connections. Recruiters actively source on LinkedIn. A polished, keyword-rich profile generates inbound interest that reduces the outbound effort needed.",
+    why: "Recruiters look for candidates on LinkedIn, and people you know may look at your profile before they refer you. A clear, current profile helps with both.",
     status: "Not started",
     priority: "high",
     estimatedTime: "2–3 hours",
@@ -703,7 +703,7 @@ Beyond personal contacts, look in:
 ${ROLE_NETWORKING_VENUES[roleCategory] ?? ROLE_NETWORKING_VENUES.other}
 
 Aim for 20–30 names. You won't reach all of them — but having the list means you can move quickly when opportunities arise.`,
-    why: "Most jobs are never posted. Most offers come through warm introductions. This list is your highest-leverage search asset.",
+    why: "Some openings are never posted, and people who know your work can refer you. This list tells you who to reach out to first.",
     status: "Not started",
     priority: isUrgent ? "high" : "medium",
     estimatedTime: "1–2 hours",

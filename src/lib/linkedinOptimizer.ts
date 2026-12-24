@@ -107,7 +107,7 @@ export function getLinkedInSuggestions(profile: {
     id: "featured",
     section: "Featured",
     title: "Pin 2-3 items to your Featured section",
-    suggestion: "Feature your best work: a case study, a talk, an article, a portfolio link. This is prime real estate that most people leave empty.",
+    suggestion: "Feature your best work: a case study, a talk, an article, a portfolio link. It sits near the top of your profile, where visitors will see it.",
     priority: "medium",
   });
 
@@ -146,7 +146,7 @@ export function getLinkedInSuggestions(profile: {
     id: "activity",
     section: "Activity",
     title: "Post or engage 2-3x per week",
-    suggestion: "Active profiles get 5x more views. You don't need to write essays — comment thoughtfully on others' posts, share an insight from your experience, or repost industry news with your take.",
+    suggestion: "Posting and commenting keeps you visible to your network. You don't need to write essays — comment thoughtfully on others' posts, share an insight from your experience, or repost industry news with your take.",
     priority: "medium",
   });
 
@@ -311,7 +311,7 @@ export const PIVOT_MAP: Record<string, CareerPivot[]> = {
       gapSkills: ["dbt", "Data warehouse design", "DataOps practices"],
       difficulty: "easy",
       timeEstimate: "1-2 months",
-      reasoning: "Analytics engineering is booming. Your analytical thinking plus SQL skills are 80% of the requirement.",
+      reasoning: "Analytics engineering builds on skills you may already have: analytical thinking and SQL.",
     },
   ],
 };
