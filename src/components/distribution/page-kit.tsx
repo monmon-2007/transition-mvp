@@ -49,10 +49,14 @@ export function PrivacyLine({ text = CALCULATOR_PRIVACY_LINE }: { text?: string 
 }
 
 /** "Last reviewed by {name}, {date}" once a real person has reviewed; until then, the rules' check date. */
-export function ReviewLine({ className }: { className?: string }) {
+/**
+ * `warnPage`: the WARN pages PAGE_REVIEW covers. Everywhere else the line says when we last
+ * checked the rules, because that person hasn't reviewed those pages.
+ */
+export function ReviewLine({ className, warnPage = false }: { className?: string; warnPage?: boolean }) {
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
-      {PAGE_REVIEW ? `Last reviewed by ${PAGE_REVIEW.name}, ${longDate(PAGE_REVIEW.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`} General
+      {warnPage && PAGE_REVIEW ? `Last reviewed by ${PAGE_REVIEW.name}, ${longDate(PAGE_REVIEW.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`} General
       information, not legal advice.
     </p>
   );

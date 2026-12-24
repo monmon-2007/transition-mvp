@@ -15,8 +15,8 @@ export const SHARE_IMAGE = {
 };
 
 /**
- * The real person who reviewed the rule content on these pages, and when. Set it when that
- * review happens; never invent credentials. Until it's set, pages show "Rules last checked"
+ * The real person who reviewed the rule content on the WARN pages (/layoffs and /warn), and when. Set it when that
+ * review happens; never invent credentials. Until it's set, those pages show "Rules last checked"
  * instead, and WARN pages stay noindex (report edge 19: "a real named reviewer").
  */
 export const PAGE_REVIEW: { name: string; date: string } | null = null;

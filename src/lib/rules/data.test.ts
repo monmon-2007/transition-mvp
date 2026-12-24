@@ -52,7 +52,7 @@ describe("rule data tables carry provenance on every row", () => {
       expect(p.citation).toBeTruthy();
       expect(p.verifiedOn).toMatch(ISO);
     }
-    expect(warnProvenance("WA").tier).toBe("secondary");
+    expect(warnProvenance("WA").tier).toBe("primary");
   });
 
   it("matches the vendor-free shape: no copied vendor sentences, only our own rule text", () => {

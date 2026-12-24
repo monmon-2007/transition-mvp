@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Check, Landmark, Plus } from "lucide-react";
 import { estimateUnemployment, STATE_OPTIONS } from "@/lib/unemploymentData";
-import { severanceWeeksAffected, UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiMaxSource, uiRow, uiSummary } from "@/lib/rules/unemployment";
+import { severanceWeeksAffected, UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiMaxSource, uiRow, uiSeveranceSource, uiSummary } from "@/lib/rules/unemployment";
 import { usd } from "@/lib/rules/format";
 import type { PlanInputs } from "@/lib/planInputs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,7 @@ export default function UnemploymentEstimator({
   const summary = state ? uiSummary(state) : null;
   const row = state ? uiRow(state) : null;
   const maxSource = uiMaxSource(state);
+  const severanceSource = uiSeveranceSource(state);
   const affected = row
     ? severanceWeeksAffected(row, { severance: plan.severanceGross ?? null, weeklyWage: plan.annualSalary ? plan.annualSalary / 52 : null })
     : null;
@@ -102,8 +103,9 @@ export default function UnemploymentEstimator({
         )}
 
         {maxSource && <SourceNote source={maxSource} prefix="Maximum weekly benefit" />}
+        {severanceSource && <SourceNote source={severanceSource} prefix="Severance and unemployment" />}
         <SourceNote source={UI_BENEFITS_SOURCE} />
-        <SourceNote source={UI_FLAGS_SOURCE} prefix="Severance, notice-pay, vacation and waiting-week flags" />
+        <SourceNote source={UI_FLAGS_SOURCE} prefix={severanceSource ? "Notice-pay, vacation and waiting-week flags" : "Severance, notice-pay, vacation and waiting-week flags"} />
       </CardContent>
     </Card>
   );

@@ -24,7 +24,7 @@
     "CA": {
       "name": "California",
       "noticeDays": 60,
-      "employerThreshold": "75 or more employees",
+      "employerThreshold": "75 or more employees at the site in the past 12 months",
       "layoffThreshold": "50 or more laid off within 30 days, regardless of percentage",
       "notes": ["Back pay is capped at half the number of days employed.", "From 2026, notices must describe the support available to workers."],
       "citation": "Cal. Lab. Code § 1400 et seq.",
@@ -33,20 +33,20 @@
       "listUrl": "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN/",
       "listLabel": "California EDD WARN reports",
       "tier": "primary",
-      "verifiedOn": "2026-11-28"
+      "verifiedOn": "2026-12-24"
     },
     "NY": {
       "name": "New York",
       "noticeDays": 90,
       "employerThreshold": "50 or more full-time employees in New York",
-      "layoffThreshold": "25 or more full-time employees affected at one site",
+      "layoffThreshold": "25 or more full-time employees at one site; unless the site is closing, they must also be at least 33% of its workers (or number 250 or more)",
       "citation": "N.Y. Lab. Law art. 25-A",
       "sourceLabel": "New York State Department of Labor, WARN",
       "sourceUrl": "https://dol.ny.gov/worker-adjustment-and-retraining-notification-warn",
       "listUrl": "https://dol.ny.gov/warn-dashboard",
       "listLabel": "New York DOL WARN dashboard",
       "tier": "primary",
-      "verifiedOn": "2026-11-27"
+      "verifiedOn": "2026-12-24"
     },
     "NJ": {
       "name": "New Jersey",
@@ -61,22 +61,21 @@
       "listUrl": "https://nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice",
       "listLabel": "NJ Department of Labor WARN page (links to the notice archive)",
       "tier": "primary",
-      "verifiedOn": "2026-11-27"
+      "verifiedOn": "2026-12-24"
     },
     "WA": {
       "name": "Washington",
       "noticeDays": 60,
-      "employerThreshold": "50 or more employees in Washington",
-      "layoffThreshold": "a mass layoff or site closing as the state law defines it",
+      "employerThreshold": "50 or more employees in Washington, not counting part-time",
+      "layoffThreshold": "a site closing, or a layoff within 30 days, that affects 50 or more employees, not counting part-time",
       "effectiveFrom": "2025-07-27",
-      "citation": "Washington SB 5525 (2025)",
-      "sourceLabel": "Polsinelli, Washington's mini-WARN Act goes into effect",
-      "sourceUrl": "https://www.polsinelli.com/management-labor-relations/polsinelli-at-work-blog/washingtons-mini-warn-act-goes-into-effect",
-      "vendor": "Polsinelli (law firm)",
+      "citation": "RCW 49.45.010, 49.45.020",
+      "sourceLabel": "Revised Code of Washington, chapter 49.45",
+      "sourceUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.45&full=true",
       "listUrl": "https://esd.wa.gov/about-employees/WARN",
       "listLabel": "Washington ESD WARN database",
-      "tier": "secondary",
-      "verifiedOn": "2026-11-27"
+      "tier": "primary",
+      "verifiedOn": "2026-12-24"
     }
   },
   "lists": {

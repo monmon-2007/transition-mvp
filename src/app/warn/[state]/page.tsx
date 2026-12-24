@@ -105,7 +105,7 @@ export default async function StateHubPage({ params }: Params) {
       <FreePlanCta />
       <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency={st.agency} />
       <p className="text-xs text-muted-foreground">Data last refreshed {longDate(WARN_META.generated_on)}.</p>
-      <ReviewLine />
+      <ReviewLine warnPage />
     </PageShell>
   );
 }

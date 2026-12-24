@@ -3,7 +3,9 @@
  * Benefit amounts and weeks: DOL Significant Provisions, July 2026 (re-transcribe each
  * January and July). When a state announces a new maximum before DOL's next table, it goes in
  * that row's `next` with the state's own source, and applies itself on its start date;
- * remove it when the DOL figure catches up. Waiting-week, severance, notice-pay and vacation flags: DOL's 2023
+ * remove it when the DOL figure catches up. Where DOL's one-line severance summary leaves out
+ * something that changes the answer, `severanceRule` states the state's own rule instead,
+ * with its own source. Waiting-week, severance, notice-pay and vacation flags: DOL's 2023
  * Comparison, the latest DOL has published, labeled as such wherever shown.
  */
 
@@ -27,6 +29,16 @@ export type UiMaxChange = {
   verifiedOn: string;
 };
 
+/** The state's own severance rule, shown instead of DOL's summary. */
+export type UiSeveranceRule = {
+  text: string;
+  label: string;
+  shortLabel: string;
+  url: string;
+  citation: string;
+  verifiedOn: string;
+};
+
 export type UiRow = {
   wbaMin: number[];
   wbaMax: number[];
@@ -41,6 +53,7 @@ export type UiRow = {
   severance: UiCode;
   severanceNote?: string;
   severanceFormula?: "florida_weeks" | "colorado_postponement";
+  severanceRule?: UiSeveranceRule;
   vacation: UiCode;
   vacationNote?: string;
   next?: UiMaxChange;
@@ -100,6 +113,12 @@ export function uiMaxSource(code: string | null | undefined, today?: string): Pr
   const row = uiRow(code, today);
   if (!row?.previousMax || !row.next) return null;
   return { label: row.next.label, url: row.next.url, citation: row.next.label, tier: "primary", verifiedOn: row.next.verifiedOn };
+}
+
+/** The state's own source for its severance rule, where we show that instead of DOL's summary. */
+export function uiSeveranceSource(code: string | null | undefined): Provenance | null {
+  const rule = uiRow(code)?.severanceRule;
+  return rule ? { label: rule.label, url: rule.url, citation: rule.citation, tier: "primary", verifiedOn: rule.verifiedOn } : null;
 }
 
 export function uiStates(): string[] {
@@ -228,13 +247,15 @@ export function uiSummary(code: string, today?: string): {
   const maxSourceLabel = row.previousMax && row.next ? row.next.shortLabel : DATA.meta.benefits.shortLabel;
   return {
     stateName,
-    severanceSentence: `In ${stateName}, DOL's summary says severance (dismissal pay) ${severancePhrase(row)}.`,
+    severanceSentence: row.severanceRule?.text ?? `In ${stateName}, DOL's summary says severance (dismissal pay) ${severancePhrase(row)}.`,
     noticeSentence: `Pay in lieu of notice is treated separately: ${noticePayText(row)}.`,
     maxSentence: `Maximum weekly benefit: ${maxWbaText(row)}, for up to ${row.weeks[1]} weeks, so up to ${maxTotalText(row)} if you qualify for the maximum (${maxSourceLabel}).`,
     waitingLine: waitingWeekLine(row),
     vacationLine: vacationLine(row),
     closing: "Report every payment when the state asks. The state decides eligibility, so file even if you received severance.",
-    flagsAsOf: "Severance and notice-pay rules: DOL summary as of January 2023, the latest DOL has published.",
+    flagsAsOf: row.severanceRule
+      ? `Severance rule: ${row.severanceRule.shortLabel}. Notice-pay rule: DOL summary as of January 2023, the latest DOL has published.`
+      : "Severance and notice-pay rules: DOL summary as of January 2023, the latest DOL has published.",
     filing: { label: DATA.meta.filing.label, url: DATA.meta.filing.url },
   };
 }

@@ -99,7 +99,7 @@ export default async function NoticePage({ params }: Params) {
         <ChangeHistory n={n} changes={getNoticeChanges(n)} />
       </Section>
 
-      <ReviewLine />
+      <ReviewLine warnPage />
       <PassMention />
     </PageShell>
   );

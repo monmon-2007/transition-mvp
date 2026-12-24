@@ -83,7 +83,7 @@ export default async function LayoffsPage({ searchParams }: Props) {
       <FreePlanCta />
       <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency="the six state agencies listed on each notice" />
       <p className="text-xs text-muted-foreground">Data last refreshed {longDate(WARN_META.generated_on)}.</p>
-      <ReviewLine />
+      <ReviewLine warnPage />
     </PageShell>
   );
 }

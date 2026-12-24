@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { uiMaxSource, uiRow, uiStates, uiSummary } from "./unemployment";
+import { uiMaxSource, uiRow, uiSeveranceSource, uiStates, uiSummary } from "./unemployment";
 
 const DEC_31 = "2026-12-31";
 const JAN_1 = "2027-01-01";
@@ -31,7 +31,26 @@ describe("announced unemployment maximums", () => {
       if (!next) continue;
       expect(next.from, s).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(next.url, s).toMatch(/^https:\/\//);
-      expect(next.wbaMax[0], s).toBeGreaterThan(uiRow(s, DEC_31)!.wbaMax[0]);
+      expect(next.wbaMax[0], s).toBeGreaterThan(uiRow(s, "2026-07-01")!.wbaMax[0]);
     }
+  });
+
+  it("uses Texas's October 2026 maximum", () => {
+    expect(uiRow("TX", "2026-10-03")!.wbaMax).toEqual([605]);
+    expect(uiSummary("TX", DEC_31)!.maxSentence).toContain("$619 as of October 4, 2026 ($605 before that)");
+  });
+});
+
+describe("states whose own severance rule replaces DOL's summary", () => {
+  it.each(["NY", "TX", "WA"])("shows %s's rule with the state's source", (code) => {
+    const summary = uiSummary(code)!;
+    expect(summary.severanceSentence).not.toContain("DOL's summary");
+    expect(summary.flagsAsOf).toMatch(/^Severance rule: /);
+    expect(uiSeveranceSource(code)!.url).toMatch(/^https:\/\/[^/]*(\.gov|nysenate\.gov)\//);
+  });
+
+  it("keeps DOL's summary everywhere else", () => {
+    expect(uiSeveranceSource("CA")).toBeNull();
+    expect(uiSummary("CA")!.severanceSentence).toContain("DOL's summary");
   });
 });

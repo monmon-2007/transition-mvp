@@ -100,7 +100,7 @@ export default async function CompanyPage({ params }: Params) {
         agency={c.states.map((s) => WARN_STATES[s].agency).join(", ")}
         layoffsFyiUrl={c.layoffsfyi?.url}
       />
-      <ReviewLine />
+      <ReviewLine warnPage />
     </PageShell>
   );
 }
