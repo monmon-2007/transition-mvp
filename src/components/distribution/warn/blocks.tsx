@@ -6,7 +6,7 @@ import { UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiMaxSource, uiSeveranceSource, ui
 import { warnLaw, warnLawFor, warnProvenance } from "@/lib/rules/warn";
 import { ExternalTextLink, SourceNote } from "@/components/rules/RuleCard";
 import { Badge } from "@/components/ui/badge";
-import { CORRECTIONS_HREF, PAGE_REVIEW, PASS_PRICE_LINE } from "../site";
+import { CORRECTIONS_HREF, PASS_PRICE_LINE, reviewFor } from "../site";
 import { WARN_STATES, type WarnStateCode } from "../states";
 import { OfficialLinks } from "../page-kit";
 import { count, longDateText, monthLabel, noticeDateText, shortDateText } from "../format";
@@ -184,7 +184,19 @@ export function StateFinalPay({ state }: { state: WarnStateCode }) {
   );
 }
 
-export function HowThisPageWasMade({ origins, agency, layoffsFyiUrl }: { origins: Set<WarnNotice["origin"]>; agency: string; layoffsFyiUrl?: string | null }) {
+export function HowThisPageWasMade({
+  origins,
+  agency,
+  states,
+  layoffsFyiUrl,
+}: {
+  origins: Set<WarnNotice["origin"]>;
+  agency: string;
+  /** The states whose rules the page is about, for the reviewer line. */
+  states: readonly WarnStateCode[];
+  layoffsFyiUrl?: string | null;
+}) {
+  const review = reviewFor(states);
   const credits = [
     ...(origins.has("warn-feed") ? ["WARN Feed (CC BY 4.0)"] : []),
     agency,
@@ -197,7 +209,7 @@ export function HowThisPageWasMade({ origins, agency, layoffsFyiUrl }: { origins
       </h2>
       <p className="text-muted-foreground">
         Automated from public WARN data, refreshed daily from the state&apos;s own notice list, with no AI-written text. The dates come from the rules each one
-        cites. {PAGE_REVIEW ? `Rules reviewed by ${PAGE_REVIEW.name} on ${longDate(PAGE_REVIEW.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`}
+        cites. {review ? `Rules reviewed by ${review.name} on ${longDate(review.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`}
       </p>
       <p className="text-muted-foreground">
         Credit: {credits.join(", ")}

@@ -4,7 +4,7 @@
  * budget. A page is indexed only if, on top of that:
  *   - the data is real (fixture data is never indexed),
  *   - the state's deadline block renders (final-pay and unemployment rules exist for it),
- *   - a real, named reviewer is set (PAGE_REVIEW).
+ *   - the state is open (OPEN_WARN_STATES).
  */
 
 import { computeFinalPay } from "@/lib/rules/finalPay";
@@ -14,8 +14,9 @@ import type { WarnMeta, WarnNotice } from "./types";
 
 export type GateContext = {
   fixture: boolean;
-  reviewerSet: boolean;
-  /** Whether the state's rule block (final pay + unemployment) renders. */
+  /** Whether any state is open, for /layoffs itself. */
+  anyOpen: boolean;
+  /** Whether the state's rule block (final pay + unemployment) renders and the state is open. */
   stateReady: (code: WarnStateCode) => boolean;
 };
 
@@ -25,14 +26,18 @@ export function stateBlockReady(code: WarnStateCode): boolean {
   return computeFinalPay(code, { lastDay: probe }) !== null && uiRow(code) !== null;
 }
 
-export function gateContext(meta: Pick<WarnMeta, "fixture">, reviewer: unknown): GateContext {
-  return { fixture: !!meta.fixture, reviewerSet: reviewer != null, stateReady: stateBlockReady };
+export function gateContext(meta: Pick<WarnMeta, "fixture">, openStates: readonly WarnStateCode[]): GateContext {
+  return {
+    fixture: !!meta.fixture,
+    anyOpen: openStates.length > 0,
+    stateReady: (code) => openStates.includes(code) && stateBlockReady(code),
+  };
 }
 
 export function noticeIndexable(n: WarnNotice, ctx: GateContext): boolean {
   return (
     !ctx.fixture &&
-    ctx.reviewerSet &&
+    ctx.anyOpen &&
     n.indexable &&
     n.status !== "no-longer-listed" &&
     isWarnState(n.state) &&
@@ -46,12 +51,12 @@ export function companyIndexable(notices: WarnNotice[], ctx: GateContext): boole
 }
 
 export function hubIndexable(code: WarnStateCode, ctx: GateContext): boolean {
-  return !ctx.fixture && ctx.reviewerSet && ctx.stateReady(code);
+  return !ctx.fixture && ctx.anyOpen && ctx.stateReady(code);
 }
 
 /** /layoffs itself: indexed when real data is showing and no filter is applied. */
 export function indexPageIndexable(filtered: boolean, ctx: GateContext): boolean {
-  return !filtered && !ctx.fixture && ctx.reviewerSet;
+  return !filtered && !ctx.fixture && ctx.anyOpen;
 }
 
 export function robots(index: boolean): { index: boolean; follow: boolean } {

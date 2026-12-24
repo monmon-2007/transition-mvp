@@ -8,7 +8,7 @@ import { ShareBlock } from "@/components/distribution/share/ShareBlock";
 import { getLastChecked, getNotice, getNoticeChanges, WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext, noticeIndexable, robots } from "@/components/distribution/warn/gates";
 import { companyPath, hubPath, noticePath, planHref } from "@/components/distribution/warn/urls";
-import { absoluteUrl, CALCULATOR_PRIVACY_LINE, PAGE_REVIEW } from "@/components/distribution/site";
+import { absoluteUrl, CALCULATOR_PRIVACY_LINE, OPEN_WARN_STATES } from "@/components/distribution/site";
 import { WARN_STATES } from "@/components/distribution/states";
 import { count, longDateText } from "@/components/distribution/format";
 
@@ -18,7 +18,7 @@ export const dynamicParams = true;
 
 /** Pre-render the pages that can be indexed; the rest render on first request. */
 export function generateStaticParams() {
-  const ctx = gateContext(WARN_META, PAGE_REVIEW);
+  const ctx = gateContext(WARN_META, OPEN_WARN_STATES);
   return WARN_DATA.notices.filter((n) => noticeIndexable(n, ctx)).map((n) => ({ company: n.company_slug, notice: n.url_key }));
 }
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: noticePath(n) },
-    robots: robots(noticeIndexable(n, gateContext(WARN_META, PAGE_REVIEW))),
+    robots: robots(noticeIndexable(n, gateContext(WARN_META, OPEN_WARN_STATES))),
     openGraph: { title, description, url: noticePath(n), type: "article" },
   };
 }
@@ -93,13 +93,13 @@ export default async function NoticePage({ params }: Params) {
 
       <ShareBlock url={url} title={`${n.company_canonical} WARN notice`} facts={{ company: n.company_canonical, employees: n.employees_affected, effectiveDate: n.effective_date }} />
 
-      <HowThisPageWasMade origins={new Set([n.origin])} agency={st.agency} layoffsFyiUrl={n.layoffsfyi?.url} />
+      <HowThisPageWasMade origins={new Set([n.origin])} agency={st.agency} states={[n.state]} layoffsFyiUrl={n.layoffsfyi?.url} />
 
       <Section id="history" title="Change history">
         <ChangeHistory n={n} changes={getNoticeChanges(n)} />
       </Section>
 
-      <ReviewLine warnPage />
+      <ReviewLine states={[n.state]} />
       <PassMention />
     </PageShell>
   );

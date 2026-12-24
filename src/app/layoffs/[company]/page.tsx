@@ -8,7 +8,7 @@ import { getCompany, getCompanyNotices, WARN_DATA, WARN_META } from "@/component
 import { companyIndexable, gateContext, robots } from "@/components/distribution/warn/gates";
 import { listed } from "@/components/distribution/warn/queries";
 import { companyPath, hubPath } from "@/components/distribution/warn/urls";
-import { absoluteUrl, PAGE_REVIEW } from "@/components/distribution/site";
+import { absoluteUrl, OPEN_WARN_STATES } from "@/components/distribution/site";
 import { WARN_STATES } from "@/components/distribution/states";
 import { plural } from "@/components/distribution/format";
 
@@ -17,7 +17,7 @@ type Params = { params: Promise<{ company: string }> };
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  const ctx = gateContext(WARN_META, PAGE_REVIEW);
+  const ctx = gateContext(WARN_META, OPEN_WARN_STATES);
   return WARN_DATA.companies
     .filter((c) => companyIndexable(WARN_DATA.notices.filter((n) => n.company_slug === c.company_slug), ctx))
     .map((c) => ({ company: c.company_slug }));
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: companyPath(c.company_slug) },
-    robots: robots(companyIndexable(notices, gateContext(WARN_META, PAGE_REVIEW))),
+    robots: robots(companyIndexable(notices, gateContext(WARN_META, OPEN_WARN_STATES))),
     openGraph: { title, description, url: companyPath(c.company_slug) },
   };
 }
@@ -98,9 +98,10 @@ export default async function CompanyPage({ params }: Params) {
       <HowThisPageWasMade
         origins={new Set(notices.map((n) => n.origin))}
         agency={c.states.map((s) => WARN_STATES[s].agency).join(", ")}
+        states={c.states}
         layoffsFyiUrl={c.layoffsfyi?.url}
       />
-      <ReviewLine warnPage />
+      <ReviewLine states={c.states} />
     </PageShell>
   );
 }

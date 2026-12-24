@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_DATA } from "./__fixtures__/sample";
 import { WARN_DATA, WARN_META, getNotice } from "./data";
-import { companyIndexable, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
+import { companyIndexable, gateContext, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
 import { byNewest, findNotice, lastChecked, monthRange, monthlyCounts, monthsWithNotices, noticeChanges } from "./queries";
 import { hubPath, isMonthParam, monthPath, noticePath, planHref, shareUrl } from "./urls";
 import { monthLabel, noticeDateText, weekdayDate } from "../format";
+import { OPEN_WARN_STATES, reviewFor, type PageReview } from "../site";
 import { WARN_STATE_CODES, WARN_STATES, stateBySlug } from "../states";
 import type { WarnNotice } from "./types";
 
-const real: GateContext = { fixture: false, reviewerSet: true, stateReady: () => true };
+const real: GateContext = { fixture: false, anyOpen: true, stateReady: () => true };
 const notice = (over: Partial<WarnNotice> = {}): WarnNotice => ({ ...SAMPLE_DATA.notices[0], indexable: true, status: "current", ...over });
 
 const SAMPLE_NAME = /^(Example|Sample|Demo|Fixture|Placeholder) /;
@@ -56,12 +57,12 @@ describe("sample and live data stay apart", () => {
 });
 
 describe("indexing gates", () => {
-  it("never indexes fixture data or pages without a named reviewer", () => {
+  it("never indexes fixture data, or anything while no state is open", () => {
     expect(noticeIndexable(notice(), real)).toBe(true);
     expect(noticeIndexable(notice(), { ...real, fixture: true })).toBe(false);
-    expect(noticeIndexable(notice(), { ...real, reviewerSet: false })).toBe(false);
+    expect(noticeIndexable(notice(), { ...real, anyOpen: false })).toBe(false);
     expect(hubIndexable("CA", { ...real, fixture: true })).toBe(false);
-    expect(indexPageIndexable(false, { ...real, reviewerSet: false })).toBe(false);
+    expect(indexPageIndexable(false, { ...real, anyOpen: false })).toBe(false);
   });
 
   it("respects the pipeline gates, listing status and the state block", () => {
@@ -69,6 +70,27 @@ describe("indexing gates", () => {
     expect(noticeIndexable(notice({ status: "no-longer-listed" }), real)).toBe(false);
     expect(noticeIndexable(notice(), { ...real, stateReady: () => false })).toBe(false);
     expect(hubIndexable("TX", { ...real, stateReady: (c) => c !== "TX" })).toBe(false);
+  });
+
+  it("opens only the listed states", () => {
+    const ctx = gateContext({ fixture: false }, OPEN_WARN_STATES);
+    expect(WARN_STATE_CODES.filter((c) => hubIndexable(c, ctx))).toEqual(["CA", "WA"]);
+    expect(indexPageIndexable(false, ctx)).toBe(true);
+    expect(noticeIndexable(notice({ state: "CA" }), ctx)).toBe(true);
+    expect(noticeIndexable(notice({ state: "TX" }), ctx)).toBe(false);
+    const closed = gateContext({ fixture: false }, []);
+    expect(WARN_STATE_CODES.filter((c) => hubIndexable(c, closed))).toEqual([]);
+    expect(indexPageIndexable(false, closed)).toBe(false);
+  });
+
+  it("names a reviewer only on pages the review fully covers", () => {
+    const review: PageReview = { name: "Test Reviewer", date: "2026-12-24", states: ["CA", "WA"] };
+    expect(reviewFor(["CA"], review)).toBe(review);
+    expect(reviewFor(["CA", "TX"], review)).toBeNull();
+    expect(reviewFor(WARN_STATE_CODES, review)).toBeNull();
+    expect(reviewFor(undefined, review)).toBeNull();
+    expect(reviewFor([], review)).toBeNull();
+    expect(reviewFor(["CA"], null)).toBeNull();
   });
 
   it("indexes a company page only with at least one indexed notice", () => {

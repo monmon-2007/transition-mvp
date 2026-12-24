@@ -6,8 +6,8 @@ import { ExternalTextLink } from "@/components/rules/RuleCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CALCULATOR_PRIVACY_LINE, PAGE_REVIEW } from "./site";
-import type { OfficialLink } from "./states";
+import { CALCULATOR_PRIVACY_LINE, reviewFor } from "./site";
+import type { OfficialLink, WarnStateCode } from "./states";
 
 export function PageShell({ children, className, width = "3xl" }: { children: React.ReactNode; className?: string; width?: "3xl" | "4xl" | "5xl" }) {
   const max = width === "5xl" ? "max-w-5xl" : width === "4xl" ? "max-w-4xl" : "max-w-3xl";
@@ -48,16 +48,16 @@ export function PrivacyLine({ text = CALCULATOR_PRIVACY_LINE }: { text?: string 
   );
 }
 
-/** "Last reviewed by {name}, {date}" once a real person has reviewed; until then, the rules' check date. */
 /**
- * `warnPage`: the WARN pages PAGE_REVIEW covers. Everywhere else the line says when we last
- * checked the rules, because that person hasn't reviewed those pages.
+ * "Last reviewed by {name}, {date}" when a real person has reviewed the rules for every state
+ * a WARN page is about (`states`). Everywhere else, the date we last checked the rules.
  */
-export function ReviewLine({ className, warnPage = false }: { className?: string; warnPage?: boolean }) {
+export function ReviewLine({ className, states }: { className?: string; states?: readonly WarnStateCode[] }) {
+  const review = reviewFor(states);
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
-      {warnPage && PAGE_REVIEW ? `Last reviewed by ${PAGE_REVIEW.name}, ${longDate(PAGE_REVIEW.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`} General
-      information, not legal advice.
+      {review ? `Last reviewed by ${review.name}, ${longDate(review.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`} General information, not
+      legal advice.
     </p>
   );
 }

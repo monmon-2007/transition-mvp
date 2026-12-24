@@ -8,8 +8,8 @@ import { buildChecklist } from "./freeplan/checklist";
 import { WARN_STATE_CODES } from "./states";
 import { PASS_PRICE_LINE } from "./site";
 
-const fixtureCtx: GateContext = { fixture: true, reviewerSet: false, stateReady: () => true };
-const liveCtx: GateContext = { fixture: false, reviewerSet: true, stateReady: () => true };
+const fixtureCtx: GateContext = { fixture: true, anyOpen: false, stateReady: () => true };
+const liveCtx: GateContext = { fixture: false, anyOpen: true, stateReady: () => true };
 const urls = (entries: { url: string }[]) => entries.map((e) => e.url);
 
 describe("sitemaps", () => {

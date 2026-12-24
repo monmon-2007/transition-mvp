@@ -6,7 +6,7 @@ import { allNotices, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext, indexPageIndexable, robots } from "@/components/distribution/warn/gates";
 import { listed } from "@/components/distribution/warn/queries";
 import { hubPath } from "@/components/distribution/warn/urls";
-import { PAGE_REVIEW } from "@/components/distribution/site";
+import { OPEN_WARN_STATES } from "@/components/distribution/site";
 import { stateByCode, WARN_STATE_CODES, WARN_STATES } from "@/components/distribution/states";
 import { longDate } from "@/lib/rules/format";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       "Recent WARN layoff notices in California, New York, Texas, Washington, New Jersey and Illinois. Each notice page lists the COBRA, unemployment, final-pay and visa deadlines that follow, with official sources.",
     alternates: { canonical: "/layoffs" },
     // Report edge 19: /layoffs is indexed; filter combinations are noindex,follow.
-    robots: robots(indexPageIndexable(filtered, gateContext(WARN_META, PAGE_REVIEW))),
+    robots: robots(indexPageIndexable(filtered, gateContext(WARN_META, OPEN_WARN_STATES))),
   };
 }
 
@@ -81,9 +81,9 @@ export default async function LayoffsPage({ searchParams }: Props) {
       </Section>
 
       <FreePlanCta />
-      <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency="the six state agencies listed on each notice" />
+      <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency="the six state agencies listed on each notice" states={WARN_STATE_CODES} />
       <p className="text-xs text-muted-foreground">Data last refreshed {longDate(WARN_META.generated_on)}.</p>
-      <ReviewLine warnPage />
+      <ReviewLine states={WARN_STATE_CODES} />
     </PageShell>
   );
 }

@@ -7,7 +7,7 @@ import { getStateNotices, WARN_META } from "@/components/distribution/warn/data"
 import { gateContext, hubIndexable, robots } from "@/components/distribution/warn/gates";
 import { listed, monthlyCounts, monthsWithNotices } from "@/components/distribution/warn/queries";
 import { hubPath, monthPath } from "@/components/distribution/warn/urls";
-import { PAGE_REVIEW, SHARE_IMAGE } from "@/components/distribution/site";
+import { OPEN_WARN_STATES, SHARE_IMAGE } from "@/components/distribution/site";
 import { stateBySlug, WARN_STATES } from "@/components/distribution/states";
 import { monthLabel } from "@/components/distribution/format";
 import { longDate } from "@/lib/rules/format";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: hubPath(st.code) },
-    robots: robots(hubIndexable(st.code, gateContext(WARN_META, PAGE_REVIEW))),
+    robots: robots(hubIndexable(st.code, gateContext(WARN_META, OPEN_WARN_STATES))),
     openGraph: { title, description, url: hubPath(st.code), images: [SHARE_IMAGE] },
   };
 }
@@ -103,9 +103,9 @@ export default async function StateHubPage({ params }: Params) {
       </Section>
 
       <FreePlanCta />
-      <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency={st.agency} />
+      <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency={st.agency} states={[st.code]} />
       <p className="text-xs text-muted-foreground">Data last refreshed {longDate(WARN_META.generated_on)}.</p>
-      <ReviewLine warnPage />
+      <ReviewLine states={[st.code]} />
     </PageShell>
   );
 }

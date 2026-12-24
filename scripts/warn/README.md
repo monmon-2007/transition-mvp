@@ -104,8 +104,8 @@ it's a closure, the notice date is within 18 months, it has an effective date, i
 listed, and no override removes it. Pages already indexed keep their place, then
 layoffs.fyi-annotated companies, then the newest notices, until about 500 URLs (`/layoffs`,
 six hubs, company and notice pages) are used. The site adds two render-time conditions: the
-state's rule block exists (`src/lib/rules` final-pay and unemployment rows) and a named
-reviewer is set (`src/components/distribution/site.ts`).
+state's rule block exists (`src/lib/rules` final-pay and unemployment rows) and the
+state is open (`OPEN_WARN_STATES` in `src/components/distribution/site.ts`).
 
 These thresholds are proposals to tune in Search Console. `search_console.py` reads the
 Pages export: it lists notice pages with no impressions after 90 days (`--write` appends

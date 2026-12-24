@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITEMAP_IDS, sitemapFor } from "@/components/distribution/sitemaps";
-import { PAGE_REVIEW } from "@/components/distribution/site";
+import { OPEN_WARN_STATES } from "@/components/distribution/site";
 import { WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext } from "@/components/distribution/warn/gates";
 
@@ -14,5 +14,5 @@ export async function generateSitemaps() {
 }
 
 export default async function sitemap({ id }: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
-  return sitemapFor(await id, WARN_DATA, gateContext(WARN_META, PAGE_REVIEW));
+  return sitemapFor(await id, WARN_DATA, gateContext(WARN_META, OPEN_WARN_STATES));
 }

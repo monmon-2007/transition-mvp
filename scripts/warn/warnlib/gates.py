@@ -3,8 +3,8 @@
 A notice page may be indexed only if: its state is one of the six; 50+ employees were
 filed or it's a closure; the notice date is within 18 months; it has an effective date
 (so the deadline block can render); it's still listed; and no override removes it.
-The site adds two render-time conditions on top (the state's rule block exists and a
-named reviewer is set), so `indexable` here is necessary, not sufficient.
+The site adds two render-time conditions on top (the state's rule block exists and
+the state is open), so `indexable` here is necessary, not sufficient.
 
 Already-indexed pages keep their place first, so the index doesn't churn day to day.
 """
