@@ -70,8 +70,16 @@ export async function verifyTurnstile(token: unknown, ip: string | null): Promis
     const body = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY!, response: token });
     if (ip) body.set("remoteip", ip);
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true ? { ok: true } : { ok: false, code: "TURNSTILE_FAILED" };
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: unknown };
+    if (data.success === true) return { ok: true };
+    const codes = Array.isArray(data["error-codes"]) ? data["error-codes"].map(String) : [];
+    // Codes only: never log the token or the secret.
+    console.error("[turnstile] check refused:", codes.join(", ") || `HTTP ${res.status}`);
+    // A wrong secret is our problem, not the visitor's: say uploads are off instead of blaming them.
+    if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) {
+      return { ok: false, code: "TURNSTILE_NOT_CONFIGURED" };
+    }
+    return { ok: false, code: "TURNSTILE_FAILED" };
   } catch {
     return { ok: false, code: "TURNSTILE_FAILED" };
   }

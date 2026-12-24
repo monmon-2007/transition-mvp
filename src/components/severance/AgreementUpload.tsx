@@ -26,6 +26,8 @@ export default function AgreementUpload({ config, free }: { config: PreviewConfi
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState<string | null>(null);
+  // Each token works once, so a failed upload remounts the widget to get a new one.
+  const [checkRound, setCheckRound] = useState(0);
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +56,7 @@ export default function AgreementUpload({ config, free }: { config: PreviewConfi
     } catch (e) {
       setProgress(null);
       setToken(null);
+      setCheckRound((n) => n + 1);
       if (e instanceof UploadError && e.code === "FREE_PREVIEW_USED" && e.existingPreviewId) {
         router.push(`/agreement/${e.existingPreviewId}`);
         return;
@@ -112,7 +115,9 @@ export default function AgreementUpload({ config, free }: { config: PreviewConfi
         </label>
       </div>
 
-      {needsTurnstile && config.turnstileSiteKey && <TurnstileWidget siteKey={config.turnstileSiteKey} onToken={setToken} />}
+      {needsTurnstile && config.turnstileSiteKey && (
+        <TurnstileWidget key={checkRound} siteKey={config.turnstileSiteKey} onToken={setToken} />
+      )}
 
       {error && (
         <Alert variant="destructive">
