@@ -47,6 +47,17 @@ describe("checkout grants", () => {
     expect(passGrantFromSession(session({ mode: "subscription" }))).toBeNull();
   });
 
+  it("grants the pass when a promotion code makes it free", () => {
+    const free = session({ payment_status: "no_payment_required", amount_total: 0, payment_intent: null });
+    expect(passGrantFromSession(free)).toEqual({
+      userId: USER,
+      body: { source: "stripe", days: 90, checkoutSessionId: "cs_test_1", amountCents: 0, currency: "usd" },
+    });
+    // Money still owed, whatever the status says: no pass.
+    expect(passGrantFromSession(session({ payment_status: "no_payment_required", amount_total: 5900 }))).toBeNull();
+    expect(passGrantFromSession(session({ payment_status: "unpaid", amount_total: 0 }))).toBeNull();
+  });
+
   it("posts the grant to the backend", async () => {
     const { d, calls } = deps({ [`/api/users/${USER}/pass`]: ok({ active: true }) });
     expect(await handlePassEvent(d, event("checkout.session.completed", session()))).toBe(true);

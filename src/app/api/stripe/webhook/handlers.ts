@@ -26,9 +26,14 @@ export class RetryableError extends Error {}
 
 const post = (body: unknown) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-/** The grant request for a paid pass checkout, or null when the session isn't one. */
+/** Nothing left to pay: Stripe collected the money, or a promotion code took the total to $0. */
+function isSettled(session: Stripe.Checkout.Session): boolean {
+  return session.payment_status === "paid" || (session.payment_status === "no_payment_required" && session.amount_total === 0);
+}
+
+/** The grant request for a settled pass checkout, or null when the session isn't one. */
 export function passGrantFromSession(session: Stripe.Checkout.Session) {
-  if (session.mode !== "payment" || session.metadata?.product !== "pass" || session.payment_status !== "paid") return null;
+  if (session.mode !== "payment" || session.metadata?.product !== "pass" || !isSettled(session)) return null;
   const userId = parseUserId(session.metadata?.userId ?? session.client_reference_id ?? undefined);
   const days = Number(session.metadata?.days);
   if (!userId || !Number.isInteger(days) || days < 1) return null;
@@ -78,7 +83,7 @@ async function userEmail(deps: Deps, userId: string): Promise<string | null> {
 export async function grantPass(deps: Deps, session: Stripe.Checkout.Session) {
   const grant = passGrantFromSession(session);
   if (!grant) {
-    if (session.mode === "payment" && session.metadata?.product === "pass" && session.payment_status === "paid") {
+    if (session.mode === "payment" && session.metadata?.product === "pass" && isSettled(session)) {
       console.error("Stripe webhook: invalid pass metadata on", session.id); // not retryable
     }
     return;
