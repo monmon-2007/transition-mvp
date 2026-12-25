@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-24", "fixture": false, "generated_on": "2026-12-24", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-25", "fixture": false, "generated_on": "2026-12-25", "schema_version": 1},
 "changes": [
 {"company_key": "sodexo sdh services west|llc", "company_slug": "sodexo-sdh-services-west", "date": "2026-12-24", "kind": "added", "notice_id": "a908e8a2828baa6a", "state": "NY", "url_key": "ny-2026-12-31"},
 {"company_key": "paramount skydance|corp", "company_slug": "paramount-skydance", "date": "2026-12-24", "kind": "added", "notice_id": "7c4f58a709ac8147", "state": "NY", "url_key": "ny-2026-08-20"},
