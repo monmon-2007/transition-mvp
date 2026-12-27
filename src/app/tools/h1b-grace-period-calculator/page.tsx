@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { longDate } from "@/lib/rules/format";
+import { USCIS_OPTIONS_PAGE, VISA_RULES_CHECKED } from "@/lib/rules/visaStatus";
 import { GracePeriodCalculator } from "@/components/distribution/calculators/GracePeriodCalculator";
 import { computeGracePeriod } from "@/components/distribution/calculators/gracePeriod";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
@@ -40,8 +40,13 @@ const rules: RuleExplainer[] = [
   {
     rule: "Options USCIS has described",
     detail:
-      "The list under the calculator follows USCIS's published options for workers whose employment ends (a USCIS bulletin from December 2022). Which, if any, fits you is a legal question.",
-    links: [{ label: "USCIS bulletin (Dec. 2022)", url: "https://content.govdelivery.com/accounts/USDHSCIS/bulletins/33e5356" }],
+      "The list under the calculator follows USCIS's published options for workers whose employment ends. USCIS now marks that page as out of date, so we also link the regulations behind it. Which, if any, fits you is a legal question.",
+    links: [
+      USCIS_OPTIONS_PAGE,
+      { label: "New employer: 8 C.F.R. § 214.2(h)(2)(i)(H)", url: "https://www.law.cornell.edu/cfr/text/8/214.2" },
+      { label: "Change of status: 8 C.F.R. § 248.1", url: "https://www.law.cornell.edu/cfr/text/8/248.1" },
+      { label: "Compelling circumstances: 8 C.F.R. § 204.5(p)", url: "https://www.law.cornell.edu/cfr/text/8/204.5" },
+    ],
   },
 ];
 
@@ -83,7 +88,7 @@ const faq: Faq[] = [
   },
   {
     q: "Is the grace period being eliminated?",
-    a: `DHS proposed eliminating it on September 11, 2026 (Federal Register document 2026-18631). Public comments closed November 10, 2026. As of ${longDate(RULES_LAST_CHECKED)}, it is a proposal, not a final rule.`,
+    a: `DHS proposed eliminating it on September 11, 2026 (Federal Register document 2026-18631). Public comments closed November 10, 2026. As of ${longDate(VISA_RULES_CHECKED)}, it is a proposal, not a final rule.`,
   },
   {
     q: "When do the 60 days start?",
@@ -110,6 +115,7 @@ export default function GracePeriodCalculatorPage() {
       examples={examples}
       edgeCases={edgeCases}
       faq={faq}
+      checkedOn={VISA_RULES_CHECKED}
     />
   );
 }

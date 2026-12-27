@@ -37,7 +37,7 @@ export function buildAttentionItems(intake: LayoffIntakeApiResponse): AttentionI
     items.push({
       id: "visa",
       title: "Your work authorization requires immediate action",
-      description: `Your employment was tied to your ${intake.visaType || "work visa"}. A layoff typically starts a limited grace period — usually 60 days for H-1B. Contact an immigration attorney this week, not next week.`,
+      description: `Your employment was tied to your ${intake.visaType || "work visa"}. A layoff typically starts a limited grace period — up to 60 days for H-1B. Contact an immigration attorney this week, not next week.`,
       urgency: "critical",
     });
   }

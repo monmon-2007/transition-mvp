@@ -6,7 +6,8 @@ import { toolPath } from "@/components/distribution/calculators/registry";
 import { GUIDES, guidePath } from "@/components/distribution/guides";
 import { SHARE_IMAGE } from "@/components/distribution/site";
 import { FEDERAL_LINKS } from "@/components/distribution/states";
-import { RULES_LAST_CHECKED, SOURCES } from "@/lib/deadlines";
+import { SOURCES } from "@/lib/deadlines";
+import { VISA_RULES_CHECKED } from "@/lib/rules/visaStatus";
 import { longDate } from "@/lib/rules/format";
 
 const guide = GUIDES["what-to-do-after-a-layoff"];
@@ -69,7 +70,7 @@ const PHASES: { id: string; title: string; steps: Step[] }[] = [
       },
       {
         title: "If you're on a work visa, find your grace period",
-        body: `On an H-1B, L-1, O-1, TN or E visa, the current rule allows up to 60 days after your last day, or until your authorized stay ends if that's sooner. DHS has proposed ending this; as of ${longDate(RULES_LAST_CHECKED)}, that isn't final. An immigration attorney can advise you.`,
+        body: `On an H-1B, L-1, O-1, TN or E visa, the current rule allows up to 60 days after your last day, or until your authorized stay ends if that's sooner. DHS has proposed ending this; as of ${longDate(VISA_RULES_CHECKED)}, that isn't final. An immigration attorney can advise you.`,
         next: { label: "Estimate your grace period", href: toolPath("h1b-grace-period-calculator") },
         sources: [FEDERAL_LINKS.graceRule, FEDERAL_LINKS.graceProposal],
       },

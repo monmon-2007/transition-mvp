@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { longDate } from "@/lib/rules/format";
+import { H1B_PAYMENT_STATUS_CHECKED, USCIS_OPTIONS_NOTE, USCIS_OPTIONS_PAGE, VISA_RULES_CHECKED } from "@/lib/rules/visaStatus";
 import { VISA_RULE_MONITOR_ACTIVE } from "@/components/rules/VisaGraceCard";
 import { ExternalTextLink } from "@/components/rules/RuleCard";
 import { NativeSelect } from "@/components/rules/fields";
@@ -15,9 +15,6 @@ import { toolPath } from "./registry";
 
 /** Fragment keys (dates only; never the visa type): d = last day of employment, i = end of authorized stay. */
 const KEYS = ["d", "i"] as const;
-
-/** Keep in step with H1B_PAYMENT_STATUS_CHECKED in src/components/rules/VisaGraceCard.tsx. */
-const H1B_PAYMENT_STATUS_CHECKED = "2026-11-27";
 
 export function GracePeriodCalculator({ embed = false }: { embed?: boolean }) {
   const [classification, setClassification] = useState<GraceClassification>("H-1B");
@@ -59,7 +56,7 @@ export function GracePeriodCalculator({ embed = false }: { embed?: boolean }) {
         {result.item ? (
           <div className="space-y-4">
             <ResultList items={[result.item]} filePrefix="grace-period" />
-            <p className="text-xs text-muted-foreground">Rule last verified: {longDate(RULES_LAST_CHECKED)}.</p>
+            <p className="text-xs text-muted-foreground">Rule last verified: {longDate(VISA_RULES_CHECKED)}.</p>
             {!embed && <CopyDatesLink path={toolPath("h1b-grace-period-calculator")} values={{ d: lastDay, i: stayEnd }} keys={KEYS} />}
           </div>
         ) : (
@@ -69,7 +66,7 @@ export function GracePeriodCalculator({ embed = false }: { embed?: boolean }) {
         <div className="space-y-4 border-t border-border pt-4">
           <p>
             Proposed change: On Sept 11, 2026, DHS proposed eliminating this grace period (Federal Register document 2026-18631; docket
-            USCIS-2026-0364). Public comments closed Nov 10, 2026. As of {longDate(RULES_LAST_CHECKED)}, it is a proposal, not a final rule. If it
+            USCIS-2026-0364). Public comments closed Nov 10, 2026. As of {longDate(VISA_RULES_CHECKED)}, it is a proposal, not a final rule. If it
             becomes final, it would apply as stated in the final rule.{VISA_RULE_MONITOR_ACTIVE ? " We check for updates every week." : ""}
           </p>
 
@@ -84,6 +81,9 @@ export function GracePeriodCalculator({ embed = false }: { embed?: boolean }) {
             </ul>
             <p className="text-muted-foreground">
               Which, if any, fits your situation is a legal question. An immigration attorney or a DOJ-accredited representative can advise you.
+            </p>
+            <p className="text-muted-foreground">
+              {USCIS_OPTIONS_NOTE} <ExternalTextLink href={USCIS_OPTIONS_PAGE.url}>{USCIS_OPTIONS_PAGE.label}</ExternalTextLink>
             </p>
           </div>
 

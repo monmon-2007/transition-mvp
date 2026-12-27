@@ -4,7 +4,7 @@
  * Official links only, no sales pitch. Serializable, so the client can fill in dates.
  */
 
-import { RULES_LAST_CHECKED } from "@/lib/deadlines";
+import { VISA_RULES_CHECKED } from "@/lib/rules/visaStatus";
 import { computeFinalPay, finalPayCopy } from "@/lib/rules/finalPay";
 import { longDate } from "@/lib/rules/format";
 import { secondaryLine } from "@/lib/rules/provenance";
@@ -92,7 +92,7 @@ export function buildChecklist(code: WarnStateCode | null): ChecklistItem[] {
     {
       key: "visa",
       title: "If you're on an H-1B, L-1, O-1, TN or E visa",
-      rule: `Under the current rule, up to 60 days after your last day, or until your authorized stay ends if sooner, once per authorization period (8 C.F.R. § 214.1(l)(2)). DHS proposed ending this grace period in September 2026; as of ${longDate(RULES_LAST_CHECKED)}, it is a proposal, not a final rule. An immigration attorney or a DOJ-accredited representative can advise you.`,
+      rule: `Under the current rule, up to 60 days after your last day, or until your authorized stay ends if sooner, once per authorization period (8 C.F.R. § 214.1(l)(2)). DHS proposed ending this grace period in September 2026; as of ${longDate(VISA_RULES_CHECKED)}, it is a proposal, not a final rule. An immigration attorney or a DOJ-accredited representative can advise you.`,
       notes: [],
       links: [FEDERAL_LINKS.graceRule, FEDERAL_LINKS.graceProposal],
       engineIds: ["immigration-grace-period"],

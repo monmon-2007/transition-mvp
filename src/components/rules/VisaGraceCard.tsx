@@ -1,8 +1,9 @@
 "use client";
 
 import { addDays, earlier, formatLongDate, parseDate } from "@/lib/deadlines/dates";
-import { RULES_LAST_CHECKED, SOURCES } from "@/lib/deadlines";
+import { SOURCES } from "@/lib/deadlines";
 import { longDate } from "@/lib/rules/format";
+import { H1B_PAYMENT_STATUS_CHECKED, USCIS_OPTIONS_NOTE, USCIS_OPTIONS_PAGE, VISA_RULES_CHECKED } from "@/lib/rules/visaStatus";
 import { DateField } from "./fields";
 import { ExternalTextLink, ResultBox, RuleCard, SourceNote } from "./RuleCard";
 import type { PlanCardProps } from "./LoanOffsetCard";
@@ -12,14 +13,12 @@ import type { PlanCardProps } from "./LoanOffsetCard";
  * Until then the card doesn't promise weekly checks.
  */
 export const VISA_RULE_MONITOR_ACTIVE = false;
-/** The date the $100,000 H-1B payment's court status was last confirmed. */
-const H1B_PAYMENT_STATUS_CHECKED = "2026-11-27";
 
 /** Edge 9 (card): the grace-period estimate under the current rule, with the proposed change beside it. Free, never advice. */
 export function VisaGraceCard({ plan, update, separation }: PlanCardProps) {
   const stayEnd = parseDate(plan.authorizedStayEnd);
   const end = separation ? earlier(addDays(separation, 60), stayEnd) : null;
-  const asOf = longDate(RULES_LAST_CHECKED);
+  const asOf = longDate(VISA_RULES_CHECKED);
 
   return (
     <RuleCard id="visa" title="H-1B / L-1 / O-1 / TN / E-3 / H-1B1 / E-1 / E-2 grace period: estimate under the current rule">
@@ -62,6 +61,9 @@ export function VisaGraceCard({ plan, update, separation }: PlanCardProps) {
         </ul>
         <p className="text-muted-foreground">
           Which, if any, fits your situation is a legal question. An immigration attorney or a DOJ-accredited representative can advise you.
+        </p>
+        <p className="text-muted-foreground">
+          {USCIS_OPTIONS_NOTE} <ExternalTextLink href={USCIS_OPTIONS_PAGE.url}>{USCIS_OPTIONS_PAGE.label}</ExternalTextLink>
         </p>
       </div>
 

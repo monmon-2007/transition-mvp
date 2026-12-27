@@ -23,6 +23,7 @@ export function ToolPage({
   examples,
   edgeCases,
   faq,
+  checkedOn,
 }: {
   tool: ToolDef;
   intro: React.ReactNode;
@@ -31,6 +32,8 @@ export function ToolPage({
   examples: WorkedExample[];
   edgeCases: React.ReactNode[];
   faq: Faq[];
+  /** When this page's own rules were checked, if later than the site-wide date. */
+  checkedOn?: string;
 }) {
   const related = TOOL_LIST.filter((t) => t.slug !== tool.slug);
   return (
@@ -101,7 +104,7 @@ export function ToolPage({
         </div>
       </Section>
 
-      <ReviewLine />
+      <ReviewLine checkedOn={checkedOn} />
 
       <FreePlanCta />
 

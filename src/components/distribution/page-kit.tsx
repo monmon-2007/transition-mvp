@@ -52,11 +52,11 @@ export function PrivacyLine({ text = CALCULATOR_PRIVACY_LINE }: { text?: string 
  * "Last reviewed by {name}, {date}" when a real person has reviewed the rules for every state
  * a WARN page is about (`states`). Everywhere else, the date we last checked the rules.
  */
-export function ReviewLine({ className, states }: { className?: string; states?: readonly WarnStateCode[] }) {
+export function ReviewLine({ className, states, checkedOn = RULES_LAST_CHECKED }: { className?: string; states?: readonly WarnStateCode[]; checkedOn?: string }) {
   const review = reviewFor(states);
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
-      {review ? `Last reviewed by ${review.name}, ${longDate(review.date)}.` : `Rules last checked ${longDate(RULES_LAST_CHECKED)}.`} General information, not
+      {review ? `Last reviewed by ${review.name}, ${longDate(review.date)}.` : `Rules last checked ${longDate(checkedOn)}.`} General information, not
       legal advice.
     </p>
   );

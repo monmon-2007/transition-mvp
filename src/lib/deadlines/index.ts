@@ -141,7 +141,7 @@ export function legalReviewCovers(surface: string): boolean {
 
 /**
  * DHS proposed on Sep 11, 2026 to eliminate the 60-day grace period (comments closed
- * Nov 10, 2026). Not final as of RULES_LAST_CHECKED. Revisit when a final rule is
+ * Nov 10, 2026). Not final as of SOURCES.visaGrace.verifiedOn. Revisit when a final rule is
  * published: if adopted, set the visa source's effectiveFrom/effectiveTo by hand.
  */
 export const VISA_GRACE_NOTICE =
@@ -198,11 +198,11 @@ export const SOURCES = {
     verifiedOn: "2026-11-27",
   },
   visaGrace: {
-    label: "USCIS: options for nonimmigrant workers following termination (USCIS bulletin)",
-    url: "https://content.govdelivery.com/accounts/USDHSCIS/bulletins/33e5356",
+    label: "8 C.F.R. § 214.1 (nonimmigrant status), Legal Information Institute",
+    url: "https://www.law.cornell.edu/cfr/text/8/214.1",
     citation: "8 C.F.R. § 214.1(l)(2)",
     tier: "primary",
-    verifiedOn: "2026-11-27",
+    verifiedOn: "2026-12-26",
   },
   fsa: {
     label: "IRS Publication 969: Flexible spending arrangements",

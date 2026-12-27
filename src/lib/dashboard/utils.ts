@@ -553,7 +553,7 @@ Enroll as soon as possible — most programs have an activation window, and qual
       id: "visa-action",
       category: "Legal & Benefits",
       title: `⚠️ Priority: Understand your visa timeline${visaType}`,
-      explanation: `Your employment is tied to your visa status${visaType}. A layoff likely starts a grace period — typically 60 days for H-1B, but this varies by visa type and recent policy changes.
+      explanation: `Your employment is tied to your visa status${visaType}. A layoff likely starts a grace period — up to 60 days for H-1B, but this varies by visa type and recent policy changes.
 
 During this window, you must:
 1. Consult an immigration attorney this week — not next week
