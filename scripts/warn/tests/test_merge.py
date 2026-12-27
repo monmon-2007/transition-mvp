@@ -31,6 +31,14 @@ class MergeTest(unittest.TestCase):
         self.assertNotIn("no-longer-listed", {c["kind"] for c in result.changes})
         again = merge(notices(raw(48, site_address="1 A St"), raw(9, site_address="2 B St")), result.notices, dt.date(2026, 12, 24), {CA})
         self.assertEqual((again.changes, again.revisions), ([], []))
+        # The site finds a notice's earlier history by its previous ids, so later runs keep them.
+        self.assertEqual(again.notices[0]["previous_ids"], n["previous_ids"])
+
+    def test_previous_ids_never_include_the_notices_own_id(self):
+        (old,) = merge(notices(raw(48)), [], DAY1, {CA}).notices
+        old["previous_ids"] = ["earlier", old["notice_id"]]
+        (new,) = merge(notices(raw(48)), [old], DAY2, {CA}).notices
+        self.assertEqual(new["previous_ids"], ["earlier"])
 
     def test_a_chains_stores_in_other_counties_do_not_swap_pages(self):
         old = merge(notices(raw(8, "Kern County", location_as_filed="1 A St"), raw(8, "Yolo County", location_as_filed="2 B St")), [], DAY1, {CA}).notices

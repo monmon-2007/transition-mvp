@@ -204,8 +204,8 @@ def _merge_one(n: dict, prev: Optional[dict], run: str, out: MergeResult) -> dic
         merged["url_key"] = prev["url_key"]
     if prev.get("company_slug"):
         merged["company_slug_prev"] = prev["company_slug"]
-    if prev["notice_id"] != n["notice_id"]:
-        merged["previous_ids"] = sorted(set((prev.get("previous_ids") or []) + [prev["notice_id"]]))
+    # Kept on every run, not only when the id changes: the page's change history is looked up by them.
+    merged["previous_ids"] = sorted(set((prev.get("previous_ids") or []) + [prev["notice_id"]]) - {n["notice_id"]})
 
     changed = {}
     for fld in TRACKED_FIELDS:
