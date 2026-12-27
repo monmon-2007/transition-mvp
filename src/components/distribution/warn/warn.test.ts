@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_DATA } from "./__fixtures__/sample";
 import { WARN_DATA, WARN_META, getNotice } from "./data";
 import { companyIndexable, gateContext, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
+import { GROUP_FACT_PATHS, groupFactsFor } from "./layoffGroups";
 import { displayName } from "./names";
 import { severanceLinks } from "./SeveranceHelp";
 import { byNewest, findNotice, lastChecked, monthRange, monthlyCounts, monthsWithNotices, noticeChanges } from "./queries";
+import { addDays } from "@/lib/deadlines/dates";
 import { hubPath, isMonthParam, monthPath, noticePath, planHref, shareUrl } from "./urls";
 import { monthLabel, noticeDateText, weekdayDate } from "../format";
 import { OPEN_WARN_STATES, reviewFor, type PageReview } from "../site";
@@ -72,6 +74,30 @@ describe("severance links", () => {
     for (const code of WARN_STATE_CODES) {
       expect(severanceLinks([code]).slice(1).map((l) => l.href)).toEqual(["/guides/is-my-severance-offer-fair", "/example-severance-agreement"]);
     }
+  });
+});
+
+describe("group facts", () => {
+  const day = (iso: string, days = 0) => addDays(new Date(`${iso}T00:00:00Z`), days).toISOString().slice(0, 10);
+
+  it("belong to a notice we publish, in date order, each with a source", () => {
+    for (const path of GROUP_FACT_PATHS) {
+      const [slug, key] = path.split("/");
+      expect(getNotice(slug, key)?.redirect, path).toBe(false);
+      const facts = groupFactsFor({ company_slug: slug, url_key: key })!;
+      const dates = facts.dates.map((d) => d.date);
+      expect(dates).toEqual([...dates].sort());
+      expect(dates[0]).toBe(facts.lastDay);
+      for (const s of [...facts.dates, ...facts.pay]) expect(s.source.url).toMatch(/^https:/);
+    }
+    expect(groupFactsFor({ company_slug: "boeing", url_key: "ca-2025-01-17" })).toBeNull();
+  });
+
+  it("counts SPEEA's dates from the last payroll day", () => {
+    const { lastDay, dates } = groupFactsFor({ company_slug: "boeing", url_key: "wa-2027-01-22" })!;
+    const monthEnd = "2027-02-28";
+    // Last day, month end, 31 days, 60 days, 60 days after coverage ends, three months after month end.
+    expect(dates.map((d) => d.date)).toEqual([lastDay, monthEnd, day(lastDay, 31), day(lastDay, 60), day(monthEnd, 60), "2027-05-31"]);
   });
 });
 

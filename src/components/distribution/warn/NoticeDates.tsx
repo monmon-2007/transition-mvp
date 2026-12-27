@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { computeDeadlines, type DeadlineItem } from "@/lib/deadlines";
 import { finalPayInputsFor } from "@/lib/rules/finalPay";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,18 @@ import { longDateText } from "../format";
  * load, from the notice's effective date or the visitor's own last day. Nothing typed here
  * leaves the page.
  */
-export function NoticeDates({ state, stateName, effectiveDate }: { state: string; stateName: string; effectiveDate: string | null }) {
+export function NoticeDates({
+  state,
+  stateName,
+  effectiveDate,
+  groupDay,
+}: {
+  state: string;
+  stateName: string;
+  effectiveDate: string | null;
+  /** A group in this layoff whose last day differs from the notice's date. */
+  groupDay?: { name: string; date: string };
+}) {
   const today = useBrowserToday();
   const [ownDay, setOwnDay] = useState("");
   const [age40, setAge40] = useState(false);
@@ -48,10 +60,17 @@ export function NoticeDates({ state, stateName, effectiveDate }: { state: string
   return (
     <div className="ph-no-capture space-y-5">
       <p className="text-[15px] text-muted-foreground">
-        {effectiveDate
+        {ownDay
+          ? `Counted from the last day you chose (${longDateText(ownDay)}).`
+          : effectiveDate
           ? `Counted from the effective date in the notice (${longDateText(effectiveDate)}), as if it were your last day. If yours is different, use your own.`
           : "This notice doesn't list an effective date. Enter your last day to see your dates."}
       </p>
+      {groupDay && (
+        <Button type="button" variant="outline" size="sm" onClick={() => setOwnDay(ownDay === groupDay.date ? "" : groupDay.date)}>
+          {ownDay === groupDay.date ? "Go back to the notice's date" : `In ${groupDay.name}? Use ${longDateText(groupDay.date)}`}
+        </Button>
+      )}
       <div className="grid gap-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-2">
         <DateInput label="Use my own last day" value={ownDay} onChange={setOwnDay} hint="Optional. Stays in this browser." />
         {needs.includes("nextPayday") && (

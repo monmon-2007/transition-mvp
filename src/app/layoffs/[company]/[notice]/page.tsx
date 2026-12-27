@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { FreePlanCta, PageShell, ReviewLine, SampleDataBanner, Section } from "@/components/distribution/page-kit";
 import { ChangeHistory, HowThisPageWasMade, LocalHelp, NoticeFacts, PassMention, WarnLawBlock } from "@/components/distribution/warn/blocks";
+import { GroupFacts } from "@/components/distribution/warn/GroupFacts";
+import { groupFactsFor } from "@/components/distribution/warn/layoffGroups";
 import { SeveranceHelp } from "@/components/distribution/warn/SeveranceHelp";
 import { NoticeDates } from "@/components/distribution/warn/NoticeDates";
 import { ShareBlock } from "@/components/distribution/share/ShareBlock";
@@ -52,6 +54,7 @@ export default async function NoticePage({ params }: Params) {
   const st = WARN_STATES[n.state];
   const name = displayName(n.company_canonical);
   const url = absoluteUrl(noticePath(n));
+  const group = groupFactsFor(n);
   const place = n.city ?? n.location_as_filed ?? st.name;
 
   return (
@@ -78,10 +81,12 @@ export default async function NoticePage({ params }: Params) {
         <NoticeFacts n={n} lastChecked={getLastChecked(n)} />
       </Section>
 
+      {group && <GroupFacts facts={group} />}
+
       <SeveranceHelp states={[n.state]} />
 
       <Section id="dates" title="Your dates if you're affected">
-        <NoticeDates state={n.state} stateName={st.name} effectiveDate={n.effective_date} />
+        <NoticeDates state={n.state} stateName={st.name} effectiveDate={n.effective_date} groupDay={group ? { name: group.shortName, date: group.lastDay } : undefined} />
         <p className="text-xs text-muted-foreground">{CALCULATOR_PRIVACY_LINE}</p>
       </Section>
 
