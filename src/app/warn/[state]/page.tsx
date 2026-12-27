@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FreePlanCta, OfficialLinks, PageIntro, PageShell, ReviewLine, SampleDataBanner, Section } from "@/components/distribution/page-kit";
 import { HowThisPageWasMade, MonthlyChart, NoticeTable, StateFinalPay, StateUnemployment, WarnLawBlock } from "@/components/distribution/warn/blocks";
+import { SeveranceHelp } from "@/components/distribution/warn/SeveranceHelp";
 import { getStateNotices, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext, hubIndexable, robots } from "@/components/distribution/warn/gates";
 import { listed, monthlyCounts, monthsWithNotices } from "@/components/distribution/warn/queries";
@@ -82,6 +83,8 @@ export default async function StateHubPage({ params }: Params) {
           </p>
         )}
       </Section>
+
+      <SeveranceHelp states={[st.code]} />
 
       <Section id="by-month" title="Notices per month">
         <MonthlyChart data={chart} stateName={st.name} />

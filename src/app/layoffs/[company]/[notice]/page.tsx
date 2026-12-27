@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { FreePlanCta, PageShell, ReviewLine, SampleDataBanner, Section } from "@/components/distribution/page-kit";
 import { ChangeHistory, HowThisPageWasMade, LocalHelp, NoticeFacts, PassMention, WarnLawBlock } from "@/components/distribution/warn/blocks";
+import { SeveranceHelp } from "@/components/distribution/warn/SeveranceHelp";
 import { NoticeDates } from "@/components/distribution/warn/NoticeDates";
 import { ShareBlock } from "@/components/distribution/share/ShareBlock";
 import { getLastChecked, getNotice, getNoticeChanges, WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
@@ -76,6 +77,8 @@ export default async function NoticePage({ params }: Params) {
       <Section id="facts" title="The notice, as filed">
         <NoticeFacts n={n} lastChecked={getLastChecked(n)} />
       </Section>
+
+      <SeveranceHelp states={[n.state]} />
 
       <Section id="dates" title="Your dates if you're affected">
         <NoticeDates state={n.state} stateName={st.name} effectiveDate={n.effective_date} />

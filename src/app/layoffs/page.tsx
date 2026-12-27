@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FreePlanCta, PageIntro, PageShell, ReviewLine, SampleDataBanner, Section } from "@/components/distribution/page-kit";
 import { HowThisPageWasMade, NoticeTable } from "@/components/distribution/warn/blocks";
+import { SeveranceHelp } from "@/components/distribution/warn/SeveranceHelp";
 import { allNotices, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext, indexPageIndexable, robots } from "@/components/distribution/warn/gates";
 import { listed } from "@/components/distribution/warn/queries";
@@ -79,6 +80,8 @@ export default async function LayoffsPage({ searchParams }: Props) {
           </p>
         )}
       </Section>
+
+      <SeveranceHelp states={state ? [state.code] : WARN_STATE_CODES} />
 
       <FreePlanCta />
       <HowThisPageWasMade origins={new Set(notices.map((n) => n.origin))} agency="the six state agencies listed on each notice" states={WARN_STATE_CODES} />

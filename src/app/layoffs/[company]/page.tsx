@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FreePlanCta, PageIntro, PageShell, ReviewLine, SampleDataBanner, Section } from "@/components/distribution/page-kit";
 import { HowThisPageWasMade, NoticeTable } from "@/components/distribution/warn/blocks";
+import { SeveranceHelp } from "@/components/distribution/warn/SeveranceHelp";
 import { ShareBlock } from "@/components/distribution/share/ShareBlock";
 import { getCompany, getCompanyNotices, WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
 import { companyIndexable, gateContext, robots } from "@/components/distribution/warn/gates";
@@ -75,6 +76,8 @@ export default async function CompanyPage({ params }: Params) {
           </div>
         )}
       </Section>
+
+      <SeveranceHelp states={c.states} />
 
       <Section id="states" title="State pages">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

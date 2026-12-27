@@ -4,6 +4,7 @@ import { SAMPLE_DATA } from "./__fixtures__/sample";
 import { WARN_DATA, WARN_META, getNotice } from "./data";
 import { companyIndexable, gateContext, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
 import { displayName } from "./names";
+import { severanceLinks } from "./SeveranceHelp";
 import { byNewest, findNotice, lastChecked, monthRange, monthlyCounts, monthsWithNotices, noticeChanges } from "./queries";
 import { hubPath, isMonthParam, monthPath, noticePath, planHref, shareUrl } from "./urls";
 import { monthLabel, noticeDateText, weekdayDate } from "../format";
@@ -55,6 +56,22 @@ describe("sample and live data stay apart", () => {
   it("looks up a live notice by its URL", () => {
     const n = WARN_DATA.notices[0];
     expect(getNotice(n.company_slug, n.url_key)).toEqual({ notice: n, redirect: false });
+  });
+});
+
+describe("severance links", () => {
+  const signHref = (states: Parameters<typeof severanceLinks>[0]) => severanceLinks(states)[0].href;
+
+  it("sends New York pages to New York's law and the rest to the calculator", () => {
+    expect(signHref(["NY"])).toBe("/guides/new-york-severance-agreement");
+    expect(signHref(["WA"])).toBe("/tools/severance-review-period-calculator");
+    expect(signHref(["CA", "NY"])).toBe("/tools/severance-review-period-calculator");
+  });
+
+  it("always includes the offer guide and the example agreement", () => {
+    for (const code of WARN_STATE_CODES) {
+      expect(severanceLinks([code]).slice(1).map((l) => l.href)).toEqual(["/guides/is-my-severance-offer-fair", "/example-severance-agreement"]);
+    }
   });
 });
 
