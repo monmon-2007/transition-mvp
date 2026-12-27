@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SAMPLE_DATA } from "./__fixtures__/sample";
 import { WARN_DATA, WARN_META, getNotice } from "./data";
 import { companyIndexable, gateContext, hubIndexable, indexPageIndexable, noticeIndexable, stateBlockReady, type GateContext } from "./gates";
+import { displayName } from "./names";
 import { byNewest, findNotice, lastChecked, monthRange, monthlyCounts, monthsWithNotices, noticeChanges } from "./queries";
 import { hubPath, isMonthParam, monthPath, noticePath, planHref, shareUrl } from "./urls";
 import { monthLabel, noticeDateText, weekdayDate } from "../format";
@@ -56,6 +58,16 @@ describe("sample and live data stay apart", () => {
   });
 });
 
+describe("company names", () => {
+  it("adds the name people know when the filed one doesn't contain it", () => {
+    expect(displayName("Federal Express")).toBe("Federal Express (FedEx)");
+    expect(displayName("Federal Express Corporation - Santa Fe")).toBe("Federal Express Corporation - Santa Fe (FedEx)");
+    expect(displayName("FedEx Corporation - Plano")).toBe("FedEx Corporation - Plano");
+    expect(displayName("Federal Expressions")).toBe("Federal Expressions");
+    expect(displayName("Boeing")).toBe("Boeing");
+  });
+});
+
 describe("indexing gates", () => {
   it("never indexes fixture data, or anything while no state is open", () => {
     expect(noticeIndexable(notice(), real)).toBe(true);
@@ -81,6 +93,12 @@ describe("indexing gates", () => {
     const closed = gateContext({ fixture: false }, []);
     expect(WARN_STATE_CODES.filter((c) => hubIndexable(c, closed))).toEqual([]);
     expect(indexPageIndexable(false, closed)).toBe(false);
+  });
+
+  it("spends the page budget on the same states the site opens", () => {
+    const config = readFileSync("scripts/warn/warnlib/config.py", "utf8");
+    const states = /^OPEN_STATES = \(([^)]*)\)/m.exec(config)?.[1].match(/[A-Z]{2}/g);
+    expect(states).toEqual([...OPEN_WARN_STATES]);
   });
 
   it("names a reviewer only on pages the review fully covers", () => {

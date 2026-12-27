@@ -90,6 +90,10 @@ INDEX_MIN_EMPLOYEES = 50
 INDEX_NOTICE_MAX_AGE_MONTHS = 18
 # About 500 indexed URLs at launch across /layoffs, the six hubs, company and notice pages.
 INDEX_URL_BUDGET = 500
+# States whose pages the site lets search engines index. Keep it the same as OPEN_WARN_STATES in
+# src/components/distribution/site.ts (warn.test.ts compares them): a closed state's pages would
+# use up the budget without ever being indexed.
+OPEN_STATES = ("CA", "WA")
 # /layoffs plus six state hubs always count against the budget.
 INDEX_FIXED_URLS = 1 + len(STATES)
 

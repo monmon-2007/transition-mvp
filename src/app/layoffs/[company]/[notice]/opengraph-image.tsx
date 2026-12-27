@@ -1,4 +1,5 @@
 import { getNotice, WARN_META } from "@/components/distribution/warn/data";
+import { displayName } from "@/components/distribution/warn/names";
 import { noticeOgImage, OG_SIZE } from "@/components/distribution/share/og";
 import { WARN_STATES } from "@/components/distribution/states";
 
@@ -10,7 +11,7 @@ export default async function Image({ params }: { params: Promise<{ company: str
   const { company, notice } = await params;
   const n = getNotice(company, notice)?.notice;
   return noticeOgImage({
-    company: n?.company_canonical ?? "WARN notice",
+    company: n ? displayName(n.company_canonical) : "WARN notice",
     employees: n?.employees_affected ?? null,
     effectiveDate: n?.effective_date ?? null,
     stateName: n ? WARN_STATES[n.state].name : "",

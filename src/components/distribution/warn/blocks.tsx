@@ -11,6 +11,7 @@ import { WARN_STATES, type WarnStateCode } from "../states";
 import { OfficialLinks } from "../page-kit";
 import { count, longDateText, monthLabel, noticeDateText, shortDateText } from "../format";
 import { countyLabel, effectiveDateNote, filingLabel } from "./filings";
+import { displayName } from "./names";
 import { companyPath, noticePath } from "./urls";
 import type { WarnChange, WarnNotice } from "./types";
 
@@ -218,7 +219,7 @@ export function HowThisPageWasMade({
             {" "}(<ExternalTextLink href={layoffsFyiUrl}>layoffs.fyi</ExternalTextLink>)
           </>
         ) : null}
-        . Company names are shown as filed, without logos. We link to the agency&apos;s notices rather than copying its files.
+        . Company names are shown as filed, without logos, with a better-known name in brackets for some. We link to the agency&apos;s notices rather than copying its files.
       </p>
       <p className="text-muted-foreground">
         Spot an error?{" "}
@@ -315,7 +316,7 @@ export function NoticeTable({ notices, showCompany = true, showState = false }: 
               {showCompany && (
                 <td className="px-3 py-2">
                   <Link href={noticePath(n)} className="font-medium text-primary underline-offset-2 hover:underline">
-                    {n.company_canonical}
+                    {displayName(n.company_canonical)}
                   </Link>
                 </td>
               )}

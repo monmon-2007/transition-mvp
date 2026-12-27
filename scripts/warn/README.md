@@ -101,9 +101,11 @@ it errors, returns under half its usual rows, or its hand-loaded files are 3 or 
 
 A notice page is `indexable` only if its state is one of the six, 50+ employees were filed or
 it's a closure, the notice date is within 18 months, it has an effective date, it's still
-listed, and no override removes it. Pages already indexed keep their place, then
-layoffs.fyi-annotated companies, then the newest notices, until about 500 URLs (`/layoffs`,
-six hubs, company and notice pages) are used. The site adds two render-time conditions: the
+listed, and no override removes it. About 500 URLs (`/layoffs`, six hubs, company and notice
+pages) are then filled in this order: open states only (`OPEN_STATES` in `warnlib/config.py`)
+before closed ones; layoffs that haven't happened yet, largest first; pages already indexed;
+layoffs.fyi-annotated companies; the most recent layoffs. So a new upcoming layoff replaces
+the one furthest in the past. To open a state, change `OPEN_STATES` and the site's list together. The site adds two render-time conditions: the
 state's rule block exists (`src/lib/rules` final-pay and unemployment rows) and the
 state is open (`OPEN_WARN_STATES` in `src/components/distribution/site.ts`).
 

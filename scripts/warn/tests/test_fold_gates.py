@@ -149,8 +149,10 @@ class GatesTest(unittest.TestCase):
         self.assertIn("notice-older-than-18-months", gate_reasons(notice(notice_date="2025-05-27"), TODAY))
 
     def test_budget_counts_company_pages_and_keeps_indexed_pages_first(self):
-        old = notice(notice_id="old", company_slug="a", notice_date="2026-01-10", indexed_since="2026-02-01")
-        newer = [notice(notice_id="n%d" % i, company_slug="c%d" % i, notice_date="2026-11-%02d" % (i + 1)) for i in range(5)]
+        # All already took effect, so nothing here is an upcoming layoff.
+        past = "2026-11-20"
+        old = notice(notice_id="old", company_slug="a", notice_date="2026-01-10", effective_date=past, indexed_since="2026-02-01")
+        newer = [notice(notice_id="n%d" % i, company_slug="c%d" % i, notice_date="2026-11-%02d" % (i + 1), effective_date=past) for i in range(5)]
         notices = [old] + newer
         # Budget 7 = 1 fixed + 6: the already-indexed page (2 URLs) and two more companies (2 each).
         counts = apply_gates(notices, TODAY, budget=7, fixed_urls=1)
@@ -161,6 +163,37 @@ class GatesTest(unittest.TestCase):
         self.assertIsNone(newer[0]["indexed_since"])
         self.assertEqual(newer[4]["indexed_since"], TODAY.isoformat())
         self.assertEqual(old["indexed_since"], "2026-02-01")
+
+    def test_upcoming_layoffs_come_first_largest_first(self):
+        kept = notice(notice_id="kept", company_slug="k", effective_date="2026-11-27", indexed_since="2026-10-01")
+        small = notice(notice_id="small", company_slug="s", employees_max=60, notice_date="2026-11-25")
+        big = notice(notice_id="big", company_slug="b", employees_max=835, notice_date="2026-10-01")
+        notices = [kept, small, big]
+        apply_gates(notices, TODAY, budget=3, fixed_urls=1)
+        self.assertEqual([n["notice_id"] for n in notices if n["indexable"]], ["big"])
+        apply_gates(notices, TODAY, budget=5, fixed_urls=1)
+        self.assertEqual([n["notice_id"] for n in notices if n["indexable"]], ["small", "big"])
+        self.assertIsNone(kept["indexed_since"])
+
+    def test_the_layoff_furthest_in_the_past_drops_out_first(self):
+        # Filed earlier, but it took effect a week ago: its deadlines are still running.
+        recent = notice(notice_id="recent", company_slug="r", notice_date="2026-09-01", effective_date="2026-11-21", indexed_since="2026-10-01")
+        older = notice(notice_id="older", company_slug="o", notice_date="2026-10-01", effective_date="2026-10-02", indexed_since="2026-10-01")
+        apply_gates([older, recent], TODAY, budget=3, fixed_urls=1)
+        self.assertEqual((recent["indexable"], older["indexable"]), (True, False))
+
+    def test_a_layoff_is_upcoming_through_its_effective_date(self):
+        today = notice(notice_id="today", company_slug="t", effective_date=TODAY.isoformat())
+        kept = notice(notice_id="kept", company_slug="k", effective_date="2026-11-27", indexed_since="2026-10-01")
+        apply_gates([kept, today], TODAY, budget=3, fixed_urls=1)
+        self.assertEqual((today["indexable"], kept["indexable"]), (True, False))
+
+    def test_closed_states_use_only_what_open_states_leave(self):
+        closed = notice(notice_id="ny", state="NY", company_slug="n", employees_max=900)
+        opened = notice(notice_id="wa", state="WA", company_slug="w", effective_date="2026-01-10", notice_date="2025-12-01")
+        apply_gates([closed, opened], TODAY, budget=3, fixed_urls=1)
+        self.assertEqual((closed["indexable"], opened["indexable"]), (False, True))
+        self.assertEqual(closed["not_indexable_reasons"], ["over-index-budget"])
 
     def test_second_notice_of_an_indexed_company_costs_one_url(self):
         notices = [notice(notice_id="a1", company_slug="a"), notice(notice_id="a2", company_slug="a", url_key="ca-2027-02-01")]

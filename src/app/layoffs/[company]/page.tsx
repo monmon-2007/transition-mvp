@@ -6,6 +6,7 @@ import { HowThisPageWasMade, NoticeTable } from "@/components/distribution/warn/
 import { ShareBlock } from "@/components/distribution/share/ShareBlock";
 import { getCompany, getCompanyNotices, WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
 import { companyIndexable, gateContext, robots } from "@/components/distribution/warn/gates";
+import { displayName } from "@/components/distribution/warn/names";
 import { listed } from "@/components/distribution/warn/queries";
 import { companyPath, hubPath } from "@/components/distribution/warn/urls";
 import { absoluteUrl, OPEN_WARN_STATES } from "@/components/distribution/site";
@@ -27,10 +28,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { company } = await params;
   const c = getCompany(company);
   if (!c) return { robots: robots(false) };
+  const name = displayName(c.company_canonical);
   const notices = getCompanyNotices(company);
   const states = c.states.map((s) => WARN_STATES[s].name).join(", ");
-  const title = `${c.company_canonical} layoffs: WARN notices in ${states}`;
-  const description = `${plural(c.notice_count, "WARN notice")} from ${c.company_canonical} in ${states}, each with the COBRA, unemployment, final-pay and visa deadlines that follow and official sources.`;
+  const title = `${name} layoffs: WARN notices in ${states}`;
+  const description = `${plural(c.notice_count, "WARN notice")} from ${name} in ${states}, each with the COBRA, unemployment, final-pay and visa deadlines that follow and official sources.`;
   return {
     title,
     description,
@@ -44,6 +46,7 @@ export default async function CompanyPage({ params }: Params) {
   const { company } = await params;
   const c = getCompany(company);
   if (!c) notFound();
+  const name = displayName(c.company_canonical);
   const notices = getCompanyNotices(company);
   const current = listed(notices);
   const latest = current[0] ?? notices[0];
@@ -53,9 +56,9 @@ export default async function CompanyPage({ params }: Params) {
     <PageShell width="4xl">
       <SampleDataBanner show={WARN_META.fixture} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/layoffs" className="hover:text-foreground hover:underline">Layoffs</Link> › {c.company_canonical}
+        <Link href="/layoffs" className="hover:text-foreground hover:underline">Layoffs</Link> › {name}
       </nav>
-      <PageIntro eyebrow="WARN notices" title={`${c.company_canonical} layoffs: WARN notices`}>
+      <PageIntro eyebrow="WARN notices" title={`${name} layoffs: WARN notices`}>
         <p>
           {plural(c.notice_count, "notice")} filed in {c.states.map((s) => WARN_STATES[s].name).join(" and ")}. Each notice page lists the dates that apply to
           people in that layoff, with official sources.
@@ -90,8 +93,8 @@ export default async function CompanyPage({ params }: Params) {
       {latest && (
         <ShareBlock
           url={absoluteUrl(companyPath(c.company_slug))}
-          title={`${c.company_canonical} WARN notices`}
-          facts={{ company: c.company_canonical, employees: latest.employees_affected, effectiveDate: latest.effective_date }}
+          title={`${name} WARN notices`}
+          facts={{ company: name, employees: latest.employees_affected, effectiveDate: latest.effective_date }}
         />
       )}
 

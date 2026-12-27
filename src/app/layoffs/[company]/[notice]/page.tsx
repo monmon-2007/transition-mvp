@@ -7,6 +7,7 @@ import { NoticeDates } from "@/components/distribution/warn/NoticeDates";
 import { ShareBlock } from "@/components/distribution/share/ShareBlock";
 import { getLastChecked, getNotice, getNoticeChanges, WARN_DATA, WARN_META } from "@/components/distribution/warn/data";
 import { gateContext, noticeIndexable, robots } from "@/components/distribution/warn/gates";
+import { displayName } from "@/components/distribution/warn/names";
 import { companyPath, hubPath, noticePath, planHref } from "@/components/distribution/warn/urls";
 import { absoluteUrl, CALCULATOR_PRIVACY_LINE, OPEN_WARN_STATES } from "@/components/distribution/site";
 import { WARN_STATES } from "@/components/distribution/states";
@@ -28,9 +29,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!found) return { robots: robots(false) };
   const n = found.notice;
   const st = WARN_STATES[n.state];
+  const name = displayName(n.company_canonical);
   const effective = n.effective_date ? `, effective ${longDateText(n.effective_date)}` : "";
-  const title = `${n.company_canonical} WARN notice in ${st.name}${effective}`;
-  const description = `${n.company_canonical} filed a WARN notice${n.employees_affected != null ? ` for ${count(n.employees_affected)} people` : ""}${effective}. The COBRA, unemployment, final-pay and visa deadlines that follow, with official sources.`;
+  const title = `${name} WARN notice in ${st.name}${effective}`;
+  const description = `${name} filed a WARN notice${n.employees_affected != null ? ` for ${count(n.employees_affected)} people` : ""}${effective}. The COBRA, unemployment, final-pay and visa deadlines that follow, with official sources.`;
   return {
     title,
     description,
@@ -47,6 +49,7 @@ export default async function NoticePage({ params }: Params) {
   if (found.redirect) permanentRedirect(noticePath(found.notice));
   const n = found.notice;
   const st = WARN_STATES[n.state];
+  const name = displayName(n.company_canonical);
   const url = absoluteUrl(noticePath(n));
   const place = n.city ?? n.location_as_filed ?? st.name;
 
@@ -56,14 +59,14 @@ export default async function NoticePage({ params }: Params) {
 
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <Link href="/layoffs" className="hover:text-foreground hover:underline">Layoffs</Link> ›{" "}
-        <Link href={companyPath(n.company_slug)} className="hover:text-foreground hover:underline">{n.company_canonical}</Link> ›{" "}
+        <Link href={companyPath(n.company_slug)} className="hover:text-foreground hover:underline">{name}</Link> ›{" "}
         <Link href={hubPath(n.state)} className="hover:text-foreground hover:underline">{st.name}</Link>
       </nav>
 
       <header className="space-y-2">
         <p className="text-sm font-medium text-primary">WARN notice · {st.name}</p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
-          {n.company_canonical} WARN notice: {count(n.employees_affected)} people in {place}
+          {name} WARN notice: {count(n.employees_affected)} people in {place}
         </h1>
         <p className="text-lg text-muted-foreground">
           {n.effective_date ? `Effective ${longDateText(n.effective_date)}. ` : ""}The deadlines that follow for people in this layoff, each with its official source.
@@ -91,7 +94,7 @@ export default async function NoticePage({ params }: Params) {
         Your full deadline list, starting from this notice&apos;s date: severance, COBRA, unemployment, final pay, equity and visa. No account needed.
       </FreePlanCta>
 
-      <ShareBlock url={url} title={`${n.company_canonical} WARN notice`} facts={{ company: n.company_canonical, employees: n.employees_affected, effectiveDate: n.effective_date }} />
+      <ShareBlock url={url} title={`${name} WARN notice`} facts={{ company: name, employees: n.employees_affected, effectiveDate: n.effective_date }} />
 
       <HowThisPageWasMade origins={new Set([n.origin])} agency={st.agency} states={[n.state]} layoffsFyiUrl={n.layoffsfyi?.url} />
 

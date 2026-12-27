@@ -6,7 +6,10 @@ filed or it's a closure; the notice date is within 18 months; it has an effectiv
 The site adds two render-time conditions on top (the state's rule block exists and
 the state is open), so `indexable` here is necessary, not sufficient.
 
-Already-indexed pages keep their place first, so the index doesn't churn day to day.
+The budget goes to open states first. Within them, layoffs that haven't happened yet come
+first, largest first: those are the people looking for answers now. Then already-indexed pages
+keep their place, most recent layoff first, so the layoffs furthest in the past drop out for
+new ones, not those of a few weeks ago whose deadlines are still running.
 """
 
 from __future__ import annotations
@@ -63,15 +66,23 @@ def apply_gates(
         n["indexable"] = False
 
     eligible = [n for n in notices if not n["not_indexable_reasons"]]
-    eligible.sort(
-        key=lambda n: (
+
+    def priority(n: dict) -> tuple:
+        effective = to_date(n.get("effective_date"))
+        upcoming = effective is not None and effective >= today
+        return (
+            n["state"] not in config.OPEN_STATES,
+            not upcoming,
+            -(n.get("employees_max") or 0) if upcoming else 0,
             n.get("indexed_since") is None,  # already indexed first: no churn
             not n.get("tech"),  # then companies hand-annotated from layoffs.fyi
+            -(effective or dt.date.min).toordinal(),
             -(to_date(n.get("notice_date")) or dt.date.min).toordinal(),
             -(n.get("employees_max") or 0),
             n["notice_id"],
         )
-    )
+
+    eligible.sort(key=priority)
     remaining = max(0, budget - fixed_urls)
     companies: Set[str] = set()
     for n in eligible:

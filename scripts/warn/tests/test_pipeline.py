@@ -190,8 +190,8 @@ class PipelineTest(unittest.TestCase):
             "--annotations", ann, "--overrides", os.path.join(self.tmp, "none.csv"), "--index-budget", "9")
         notices = load(self.data)[0]
         indexed = [n["company_slug"] for n in notices["notices"] if n["indexable"]]
-        self.assertEqual(indexed[:1], ["example-fintech"])  # annotated first; 9 - 7 fixed = 2 URLs = 1 company
-        self.assertEqual(len(indexed), 1)
+        # 9 - 7 fixed = 2 URLs = 1 company: the largest upcoming layoff, ahead of an annotated smaller one.
+        self.assertEqual(indexed, ["sample-semiconductor"])
         fintech = next(n for n in notices["notices"] if n["company_slug"] == "example-fintech")
         self.assertEqual(fintech["layoffsfyi"]["url"], "https://layoffs.fyi/")
 
