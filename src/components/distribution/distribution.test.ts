@@ -21,7 +21,7 @@ describe("sitemaps", () => {
     const core = urls(coreEntries(SAMPLE_DATA, fixtureCtx));
     expect(core).toContain("https://www.novapivots.com/tools/cobra-deadline-calculator");
     expect(core).toContain("https://www.novapivots.com/free-plan");
-    for (const path of ["tools/savings-runway-calculator", "tools/cobra-vs-marketplace", "guides/what-to-do-after-a-layoff", "guides/is-my-severance-offer-fair", "example-severance-agreement"]) {
+    for (const path of ["tools/savings-runway-calculator", "tools/cobra-vs-marketplace", "guides/what-to-do-after-a-layoff", "guides/is-my-severance-offer-fair", "guides/new-york-severance-agreement", "example-severance-agreement"]) {
       expect(core).toContain(`https://www.novapivots.com/${path}`);
     }
     expect(core.some((u) => u.includes("/layoffs") || u.includes("/warn/"))).toBe(false);

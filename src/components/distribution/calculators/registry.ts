@@ -35,8 +35,8 @@ export const TOOLS: Record<ToolSlug, ToolDef> = {
     h1: "Severance agreement review period calculator",
     title: "Severance review period calculator: 21 or 45 days, then 7 to revoke",
     description:
-      "For workers 40 and older: the end of the 21- or 45-day period to consider a severance agreement and the 7-day revocation deadline, from the Older Workers Benefit Protection Act.",
-    short: "The 21- or 45-day consideration period and the 7-day revocation deadline (age 40+).",
+      "When your time to consider a severance agreement ends and the last day to revoke: the federal 21- or 45-day rule for workers 40 and older, and New York's 21-day law for any age.",
+    short: "How long you have to consider an agreement and to revoke it: age 40 and older, or any age in New York.",
     embedHeight: 860,
   },
   "h1b-grace-period-calculator": {

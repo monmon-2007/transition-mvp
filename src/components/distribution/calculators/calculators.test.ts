@@ -63,7 +63,7 @@ describe("COBRA deadline calculator", () => {
 
 describe("Severance review-period calculator", () => {
   it("gives 21 days for an individual offer and 7 days to revoke", () => {
-    const r = computeReviewPeriod({ received: "2027-03-02", program: "individual", age40: "yes", signed: "2027-03-10" }, TODAY);
+    const r = computeReviewPeriod({ received: "2027-03-02", program: "individual", age40: "yes", newYork: "no", signed: "2027-03-10" }, TODAY);
     expect(r.applies).toBe(true);
     expect(r.reviewEnds).toBe("2027-03-23");
     expect(r.revokeBy).toBe("2027-03-17");
@@ -72,25 +72,61 @@ describe("Severance review-period calculator", () => {
   });
 
   it("gives 45 days and the disclosure checklist for a group program", () => {
-    const r = computeReviewPeriod({ received: "2027-01-15", program: "group", age40: "yes" }, TODAY);
+    const r = computeReviewPeriod({ received: "2027-01-15", program: "group", age40: "yes", newYork: "no" }, TODAY);
     expect(r.reviewEnds).toBe("2027-03-01");
     expect(r.revokeBy).toBeNull();
     expect(r.checklist?.items).toHaveLength(5);
   });
 
   it("covers month ends and leap days", () => {
-    expect(computeReviewPeriod({ received: "2027-01-31", program: "individual", age40: "yes" }, TODAY).reviewEnds).toBe("2027-02-21");
-    expect(computeReviewPeriod({ received: "2026-11-30", program: "group", age40: "yes" }, TODAY).reviewEnds).toBe("2027-01-14");
-    expect(computeReviewPeriod({ received: "2028-02-29", program: "individual", age40: "yes" }, TODAY).reviewEnds).toBe("2028-03-21");
+    expect(computeReviewPeriod({ received: "2027-01-31", program: "individual", age40: "yes", newYork: "no" }, TODAY).reviewEnds).toBe("2027-02-21");
+    expect(computeReviewPeriod({ received: "2026-11-30", program: "group", age40: "yes", newYork: "no" }, TODAY).reviewEnds).toBe("2027-01-14");
+    expect(computeReviewPeriod({ received: "2028-02-29", program: "individual", age40: "yes", newYork: "no" }, TODAY).reviewEnds).toBe("2028-03-21");
   });
 
   it("says the periods don't apply under 40 and waits for answers", () => {
-    expect(computeReviewPeriod({ received: "2027-03-02", program: "group", age40: "no" }, TODAY).applies).toBe(false);
-    expect(computeReviewPeriod({ received: "2027-03-02", program: null, age40: "yes" }, TODAY).applies).toBeNull();
+    expect(computeReviewPeriod({ received: "2027-03-02", program: "group", age40: "no", newYork: "no" }, TODAY).applies).toBe(false);
+    expect(computeReviewPeriod({ received: "2027-03-02", program: null, age40: "yes", newYork: "no" }, TODAY).applies).toBeNull();
+  });
+
+  it("gives workers under 40 in New York 21 days, then 7 to revoke, in a group or alone", () => {
+    for (const program of [null, "individual", "group"] as const) {
+      const r = computeReviewPeriod({ received: "2027-01-31", program, age40: "no", newYork: "yes", signed: "2027-02-10" }, TODAY);
+      expect(r).toMatchObject({ applies: true, rule: "new-york", reviewEnds: "2027-02-21", revokeBy: "2027-02-17", signedEarly: true, checklist: null, errors: [] });
+      const review = byId(r.items, "severance-review-period")!;
+      expect(review.source.citation).toBe("N.Y. Labor Law § 215-d");
+      expect(review.basis).toBe("estimated"); // the start date isn't settled
+      expect(r.notice).toContain("that change hasn't passed");
+      for (const item of r.items) expect(item.appliesIf).toContain("start date may change");
+    }
+  });
+
+  it("leaves the revocation date open until a New York worker signs", () => {
+    const r = computeReviewPeriod({ received: "2027-01-31", program: null, age40: "no", newYork: "yes" }, TODAY);
+    expect(r.revokeBy).toBeNull();
+    expect(byId(r.items, "severance-revocation")?.basis).toBe("undated");
+  });
+
+  it("says when an agreement came before New York's law was signed", () => {
+    const notice = (received: string) => computeReviewPeriod({ received, program: null, age40: "no", newYork: "yes" }, TODAY).notice;
+    expect(notice("2026-12-13")).toContain("before the law was signed");
+    expect(notice("2026-12-14")).not.toContain("before the law was signed");
+  });
+
+  it("keeps the longer federal periods for New York workers 40 and older", () => {
+    const r = computeReviewPeriod({ received: "2027-01-15", program: "group", age40: "yes", newYork: "yes" }, TODAY);
+    expect(r).toMatchObject({ rule: "federal", notice: null, reviewEnds: "2027-03-01" });
+  });
+
+  it("asks where someone under 40 worked before answering", () => {
+    expect(computeReviewPeriod({ received: "2027-03-02", program: null, age40: "no", newYork: null }, TODAY).applies).toBeNull();
+    const early = computeReviewPeriod({ received: "2027-03-02", program: null, age40: "no", newYork: "yes", signed: "2027-03-01" }, TODAY);
+    expect(early.errors).toHaveLength(1);
+    expect(early.revokeBy).toBeNull();
   });
 
   it("flags a signing date before receipt", () => {
-    const r = computeReviewPeriod({ received: "2027-03-02", program: "individual", age40: "yes", signed: "2027-03-01" }, TODAY);
+    const r = computeReviewPeriod({ received: "2027-03-02", program: "individual", age40: "yes", newYork: "no", signed: "2027-03-01" }, TODAY);
     expect(r.errors).toHaveLength(1);
     expect(r.revokeBy).toBeNull();
   });

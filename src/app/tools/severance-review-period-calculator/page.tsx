@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SeveranceReviewCalculator } from "@/components/distribution/calculators/SeveranceReviewCalculator";
 import { computeReviewPeriod } from "@/components/distribution/calculators/reviewPeriod";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
 import { TOOLS, toolPath } from "@/components/distribution/calculators/registry";
+import { guidePath } from "@/components/distribution/guides";
 import { SHARE_IMAGE } from "@/components/distribution/site";
+import { NY_SEVERANCE_LINKS, NY_SEVERANCE_STATUS } from "@/lib/rules/nySeverance";
 
 const tool = TOOLS["severance-review-period-calculator"];
 
@@ -41,6 +44,11 @@ const rules: RuleExplainer[] = [
       "In a group program, the employer must give workers 40 and older, in writing, who was covered, the eligibility factors, the time limits, and the job titles and ages of those selected and not selected in the same unit.",
     links: [{ label: "29 U.S.C. § 626(f)(1)(H)", url: LII_626.url }, { label: "29 C.F.R. § 1625.22(f)", url: LII_1625.url }],
   },
+  {
+    rule: "New York: 21 days and 7 to revoke, at any age",
+    detail: `New York's No Severance Ultimatums Act covers workers of any age. For workers 40 and older, the federal periods are the same or longer, so we use those. ${NY_SEVERANCE_STATUS}`,
+    links: [NY_SEVERANCE_LINKS.statute, NY_SEVERANCE_LINKS.bill, NY_SEVERANCE_LINKS.memo, NY_SEVERANCE_LINKS.proposedStart],
+  },
 ];
 
 function example(title: string, given: string, input: Parameters<typeof computeReviewPeriod>[0], note?: string): WorkedExample {
@@ -60,19 +68,19 @@ const examples: WorkedExample[] = [
   example(
     "One person, signed early",
     "You're 52, received an individual offer on March 2, 2027, and signed on March 10.",
-    { received: "2027-03-02", program: "individual", age40: "yes", signed: "2027-03-10" },
+    { received: "2027-03-02", program: "individual", age40: "yes", newYork: "no", signed: "2027-03-10" },
     "Signing on day 8 is allowed; the 7 days to revoke start from the signature.",
   ),
   example(
     "A group layoff",
     "You're 44 and one of many offered the same package on January 15, 2027; you haven't signed.",
-    { received: "2027-01-15", program: "group", age40: "yes" },
+    { received: "2027-01-15", program: "group", age40: "yes", newYork: "no" },
     "No signature yet, so the revocation date isn't fixed: it's 7 days after you sign.",
   ),
 ];
 
 const edgeCases = [
-  "Under 40, these federal periods don't apply. Your agreement, plan or state law may still set a deadline.",
+  "Under 40, the federal periods don't apply. New York's law may; we don't check other states. Your agreement or plan may still set a deadline.",
   "If you received a revised offer, count from the revised one when the change is material.",
   "Your agreement may give more time than the legal minimum; the calculator shows the minimum.",
   "Deadlines that fall on a weekend or holiday aren't moved here.",
@@ -98,7 +106,15 @@ const faq: Faq[] = [
   },
   {
     q: "What if I'm under 40?",
-    a: "The 21/45-day and 7-day periods come from the Older Workers Benefit Protection Act, which covers workers 40 and older. Find the deadline in your agreement; an employment lawyer can tell you whether other rules apply.",
+    a: (
+      <>
+        The federal periods cover workers 40 and older. New York has a new law that covers any age, though its start date may change:{" "}
+        <Link href={guidePath("new-york-severance-agreement")} className="font-medium text-primary underline-offset-2 hover:underline">
+          severance agreements in New York
+        </Link>
+        . Elsewhere, find the deadline in your agreement; an employment lawyer can tell you whether other rules apply.
+      </>
+    ),
   },
 ];
 
@@ -108,8 +124,8 @@ export default function SeveranceReviewPeriodCalculatorPage() {
       tool={tool}
       intro={
         <p>
-          For workers 40 and older: when your time to consider a severance agreement ends, and the last day to revoke after you sign, under the Older
-          Workers Benefit Protection Act.
+          When your time to consider a severance agreement ends, and the last day to revoke after you sign. Covers the federal rule for workers 40 and older, and New
+          York&apos;s law for workers of any age.
         </p>
       }
       calculator={<SeveranceReviewCalculator />}

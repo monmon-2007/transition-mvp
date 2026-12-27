@@ -32,7 +32,7 @@ export function coreEntries(data: WarnDataset, ctx: GateContext): MetadataRoute.
     { url: absoluteUrl("/trust"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/tools"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     ...TOOL_LIST.map((t) => ({ url: absoluteUrl(toolPath(t.slug)), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...GUIDE_LIST.map((g) => ({ url: absoluteUrl(guidePath(g.slug)), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...GUIDE_LIST.map((g) => ({ url: absoluteUrl(guidePath(g.slug)), lastModified: day(g.checkedOn ?? RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: absoluteUrl("/tools/final-paycheck-deadline"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
     ...verifiedFinalPayStates().map((s) => ({ url: absoluteUrl(`/tools/final-paycheck-deadline/${finalPayStateSlug(s)}`), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: absoluteUrl("/free-plan"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.6 },

@@ -86,7 +86,12 @@ export default function SeveranceOfferPage() {
           <Link href={toolPath("severance-review-period-calculator")} className="font-medium text-primary underline-offset-2 hover:underline">
             review period calculator
           </Link>{" "}
-          turns those days into dates.
+          turns those days into dates.{" "}
+          If you worked in New York, a{" "}
+          <Link href={guidePath("new-york-severance-agreement")} className="font-medium text-primary underline-offset-2 hover:underline">
+            new state law
+          </Link>{" "}
+          gives similar time at any age.
         </p>
       </Section>
 

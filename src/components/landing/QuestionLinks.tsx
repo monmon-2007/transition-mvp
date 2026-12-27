@@ -8,6 +8,8 @@ const QUESTIONS = [
   { label: "How long will my savings last?", href: toolPath("savings-runway-calculator") },
   { label: "COBRA or a Marketplace plan?", href: toolPath("cobra-vs-marketplace") },
   { label: "Is my severance offer fair?", href: guidePath("is-my-severance-offer-fair") },
+  { label: "How long do I have to sign?", href: toolPath("severance-review-period-calculator") },
+  { label: "Severance agreement in New York?", href: guidePath("new-york-severance-agreement") },
 ];
 
 /** Homepage links to the free guides and calculators, by the question each one answers. */

@@ -39,7 +39,7 @@ const PHASES: { id: string; title: string; steps: Step[] }[] = [
       },
       {
         title: "Find out how long you have to sign",
-        body: "The agreement sets the deadline. If you're 40 or older and it releases age-discrimination claims, federal law gives you at least 21 days to consider it (45 in a group layoff) and 7 days to cancel after signing.",
+        body: "The agreement sets the deadline. If you're 40 or older and it releases age-discrimination claims, federal law gives you at least 21 days to consider it (45 in a group layoff) and 7 days to cancel after signing. New York has a new law with similar time for workers of any age.",
         next: { label: "Work out your review period", href: toolPath("severance-review-period-calculator") },
         sources: [FEDERAL_LINKS.owbpaStatute],
       },
