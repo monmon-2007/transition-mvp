@@ -25,6 +25,8 @@ type Step = {
   body: string;
   /** Our own page that works out the date or amount. */
   next?: { label: string; href: string };
+  /** A second page of ours, for some readers only. */
+  also?: { label: string; href: string };
   sources?: { label: string; url: string }[];
 };
 
@@ -41,6 +43,7 @@ const PHASES: { id: string; title: string; steps: Step[] }[] = [
         title: "Find out how long you have to sign",
         body: "The agreement sets the deadline. If you're 40 or older and it releases age-discrimination claims, federal law gives you at least 21 days to consider it (45 in a group layoff) and 7 days to cancel after signing. New York has a new law with similar time for workers of any age.",
         next: { label: "Work out your review period", href: toolPath("severance-review-period-calculator") },
+        also: { label: "If you worked in New York", href: guidePath("new-york-severance-agreement") },
         sources: [FEDERAL_LINKS.owbpaStatute],
       },
       {
@@ -161,10 +164,15 @@ export default function AfterALayoffPage() {
                 <h3 className="font-medium text-foreground">{step.title}</h3>
                 <p className="text-[15px] leading-relaxed text-muted-foreground">{step.body}</p>
                 {step.next && (
-                  <p className="text-sm">
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     <Link href={step.next.href} className="font-medium text-primary underline-offset-2 hover:underline">
                       {step.next.label}
                     </Link>
+                    {step.also && (
+                      <Link href={step.also.href} className="font-medium text-primary underline-offset-2 hover:underline">
+                        {step.also.label}
+                      </Link>
+                    )}
                   </p>
                 )}
                 {step.sources && (
