@@ -6807,3 +6807,8 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-24,0c982d5a53236dfc,CA,twelve benefit|corp,removed,,removed (older than 730 days),state-direct
 2026-12-24,67f39d11bf72d351,CA,upwork|inc,removed,,removed (older than 730 days),state-direct
 2026-12-25,e82ae5d86cb9659b,TX,sodexo alcon labs|,removed,,removed (older than 730 days),state-direct
+2026-12-27,b49776e8a85d4f30,NJ,for samsung electronics america|,status,current,no-longer-listed,state-direct
+2026-12-27,eec1914751d3b0ff,NJ,kiss distribution|corp,status,current,no-longer-listed,state-direct
+2026-12-27,f30c9489540773d2,CA,central valley eggs|llc,removed,,removed (older than 730 days),state-direct
+2026-12-27,b49776e8a85d4f30,NJ,for samsung electronics america|,removed,,removed (older than 730 days),state-direct
+2026-12-27,eec1914751d3b0ff,NJ,kiss distribution|corp,removed,,removed (older than 730 days),state-direct
