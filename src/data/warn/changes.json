@@ -1,6 +1,14 @@
 {
-"meta": {"data_changed_on": "2026-12-27", "fixture": false, "generated_on": "2026-12-27", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-28", "fixture": false, "generated_on": "2026-12-28", "schema_version": 1},
 "changes": [
+{"company_key": "wit services|co llc", "company_slug": "wit-services", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "dbc4eacb46f976b2", "state": "TX", "url_key": "tx-2024-12-27"},
+{"company_key": "prudential financial|inc", "company_slug": "prudential-financial", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "db36a4523ecf3dcb", "state": "NJ", "url_key": "nj-2024-12-27"},
+{"company_key": "gold bond building products|llc", "company_slug": "gold-bond-building-products", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "b0097d05d9cf2f2d", "state": "CA", "url_key": "ca-2024-12-27"},
+{"company_key": "mini pharmacy enterprises|inc", "company_slug": "mini-pharmacy-enterprises", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "6b3cef04a76cc6e6", "state": "CA", "url_key": "ca-2024-12-27"},
+{"company_key": "johnson and johnson services|", "company_slug": "johnson-and-johnson-services", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "61fe251d6da63cac", "state": "NJ", "url_key": "nj-2024-12-27"},
+{"company_key": "bayer|", "company_slug": "bayer", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "416dd0b6736993ad", "state": "NJ", "url_key": "nj-2024-12-27"},
+{"company_key": "saddle creek|corp", "company_slug": "saddle-creek", "date": "2026-12-28", "kind": "added", "notice_id": "415e7105615f7a66", "state": "TX", "url_key": "tx-2027-02-28"},
+{"company_key": "amazon|", "company_slug": "amazon", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "11f23972dc9d5966", "state": "CA", "url_key": "ca-2024-12-27"},
 {"company_key": "kiss distribution|corp", "company_slug": "kiss-distribution", "date": "2026-12-27", "kind": "no-longer-listed", "notice_id": "eec1914751d3b0ff", "state": "NJ", "url_key": "nj-2024-12-26"},
 {"company_key": "for samsung electronics america|", "company_slug": "for-samsung-electronics-america", "date": "2026-12-27", "kind": "no-longer-listed", "notice_id": "b49776e8a85d4f30", "state": "NJ", "url_key": "nj-2024-12-26"},
 {"company_key": "sodexo sdh services west|llc", "company_slug": "sodexo-sdh-services-west", "date": "2026-12-24", "kind": "added", "notice_id": "a908e8a2828baa6a", "state": "NY", "url_key": "ny-2026-12-31"},

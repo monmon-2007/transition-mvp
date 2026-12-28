@@ -6812,3 +6812,18 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-27,f30c9489540773d2,CA,central valley eggs|llc,removed,,removed (older than 730 days),state-direct
 2026-12-27,b49776e8a85d4f30,NJ,for samsung electronics america|,removed,,removed (older than 730 days),state-direct
 2026-12-27,eec1914751d3b0ff,NJ,kiss distribution|corp,removed,,removed (older than 730 days),state-direct
+2026-12-28,415e7105615f7a66,TX,saddle creek|corp,added,,309,state-direct
+2026-12-28,11f23972dc9d5966,CA,amazon|,status,current,no-longer-listed,state-direct
+2026-12-28,416dd0b6736993ad,NJ,bayer|,status,current,no-longer-listed,state-direct
+2026-12-28,b0097d05d9cf2f2d,CA,gold bond building products|llc,status,current,no-longer-listed,state-direct
+2026-12-28,61fe251d6da63cac,NJ,johnson and johnson services|,status,current,no-longer-listed,state-direct
+2026-12-28,6b3cef04a76cc6e6,CA,mini pharmacy enterprises|inc,status,current,no-longer-listed,state-direct
+2026-12-28,db36a4523ecf3dcb,NJ,prudential financial|inc,status,current,no-longer-listed,state-direct
+2026-12-28,dbc4eacb46f976b2,TX,wit services|co llc,status,current,no-longer-listed,state-direct
+2026-12-28,11f23972dc9d5966,CA,amazon|,removed,,removed (older than 730 days),state-direct
+2026-12-28,416dd0b6736993ad,NJ,bayer|,removed,,removed (older than 730 days),state-direct
+2026-12-28,b0097d05d9cf2f2d,CA,gold bond building products|llc,removed,,removed (older than 730 days),state-direct
+2026-12-28,61fe251d6da63cac,NJ,johnson and johnson services|,removed,,removed (older than 730 days),state-direct
+2026-12-28,6b3cef04a76cc6e6,CA,mini pharmacy enterprises|inc,removed,,removed (older than 730 days),state-direct
+2026-12-28,db36a4523ecf3dcb,NJ,prudential financial|inc,removed,,removed (older than 730 days),state-direct
+2026-12-28,dbc4eacb46f976b2,TX,wit services|co llc,removed,,removed (older than 730 days),state-direct
