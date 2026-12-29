@@ -6827,3 +6827,5 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-28,6b3cef04a76cc6e6,CA,mini pharmacy enterprises|inc,removed,,removed (older than 730 days),state-direct
 2026-12-28,db36a4523ecf3dcb,NJ,prudential financial|inc,removed,,removed (older than 730 days),state-direct
 2026-12-28,dbc4eacb46f976b2,TX,wit services|co llc,removed,,removed (older than 730 days),state-direct
+2026-12-29,0770af74385a5975,NY,hudson valley chicken|llc,added,,1,state-direct
+2026-12-29,db9deb5297f47777,NY,hvfg|llc,added,,32,state-direct
