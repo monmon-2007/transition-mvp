@@ -1,6 +1,10 @@
 {
-"meta": {"data_changed_on": "2026-12-29", "fixture": false, "generated_on": "2026-12-29", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-30", "fixture": false, "generated_on": "2026-12-30", "schema_version": 1},
 "changes": [
+{"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "e2099075e5046710", "state": "NY", "url_key": "ny-2026-12-31-200-dunn-road-lyons-ny-14489"},
+{"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "9476a8818f4bcc52", "state": "NY", "url_key": "ny-2026-12-31-7350-round-pond-road-north-syracuse-ny-13212"},
+{"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "7d6318780004da92", "state": "NY", "url_key": "ny-2026-12-31-4039-genesee-street-cheektowaga-ny-14225"},
+{"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "4c89a40c5ade83f8", "state": "NY", "url_key": "ny-2026-12-31"},
 {"company_key": "hvfg|llc", "company_slug": "hvfg", "date": "2026-12-29", "kind": "added", "notice_id": "db9deb5297f47777", "state": "NY", "url_key": "ny-2026-11-20"},
 {"company_key": "hudson valley chicken|llc", "company_slug": "hudson-valley-chicken", "date": "2026-12-29", "kind": "added", "notice_id": "0770af74385a5975", "state": "NY", "url_key": "ny-2026-11-20"},
 {"company_key": "wit services|co llc", "company_slug": "wit-services", "date": "2026-12-28", "kind": "no-longer-listed", "notice_id": "dbc4eacb46f976b2", "state": "TX", "url_key": "tx-2024-12-27"},
