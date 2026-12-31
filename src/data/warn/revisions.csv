@@ -6833,3 +6833,7 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-30,4c89a40c5ade83f8,NY,empire merchants north|llc,added,,246,state-direct
 2026-12-30,9476a8818f4bcc52,NY,empire merchants north|llc,added,,63,state-direct
 2026-12-30,e2099075e5046710,NY,empire merchants north|llc,added,,109,state-direct
+2026-12-31,a627db29a57b6d10,CA,fm restaurants hq|llc,removed,,removed (older than 730 days),state-direct
+2026-12-31,50ec66dbb97d4895,CA,hogan personnel|llc,removed,,removed (older than 730 days),state-direct
+2026-12-31,4ca035f1a5b2a416,CA,hogan services|inc,removed,,removed (older than 730 days),state-direct
+2026-12-31,49b65bae787924e9,CA,nb farms|inc,removed,,removed (older than 730 days),state-direct

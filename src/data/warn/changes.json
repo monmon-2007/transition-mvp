@@ -1,5 +1,5 @@
 {
-"meta": {"data_changed_on": "2026-12-30", "fixture": false, "generated_on": "2026-12-30", "schema_version": 1},
+"meta": {"data_changed_on": "2026-12-31", "fixture": false, "generated_on": "2026-12-31", "schema_version": 1},
 "changes": [
 {"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "e2099075e5046710", "state": "NY", "url_key": "ny-2026-12-31-200-dunn-road-lyons-ny-14489"},
 {"company_key": "empire merchants north|llc", "company_slug": "empire-merchants-north", "date": "2026-12-30", "kind": "added", "notice_id": "9476a8818f4bcc52", "state": "NY", "url_key": "ny-2026-12-31-7350-round-pond-road-north-syracuse-ny-13212"},
