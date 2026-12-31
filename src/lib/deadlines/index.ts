@@ -111,6 +111,8 @@ export type DeadlineInput = {
   nextPayday?: string | null;
   payPeriodEnd?: string | null;
   wageDemandDate?: string | null;
+  /** Laid off or fired, for the states where final pay depends on it. */
+  separationReason?: "layoff" | "discharge" | null;
   /** 401(k)/403(b) loan. */
   has401kLoan?: boolean | null;
   loanBalance?: number | null;
@@ -455,12 +457,14 @@ export function computeDeadlines(input: DeadlineInput, today: Date = new Date())
       nextPayday: parseDate(input.nextPayday),
       payPeriodEnd: parseDate(input.payPeriodEnd),
       demandDate: parseDate(input.wageDemandDate),
+      reason: input.separationReason ?? null,
     });
     if (fp) {
       const copy = finalPayCopy(fp);
       const used = [lastDayInput!, `State where you worked: ${fp.stateName}`];
       if (parseDate(input.nextPayday)) used.push(`Next regular payday: ${formatDate(parseDate(input.nextPayday)!)}`);
       if (parseDate(input.payPeriodEnd)) used.push(`End of your last pay period: ${formatDate(parseDate(input.payPeriodEnd)!)}`);
+      if (input.separationReason) used.push(`How your job ended: ${input.separationReason === "layoff" ? "laid off" : "fired"}`);
       if (parseDate(input.wageDemandDate)) used.push(`Written request for final pay: ${formatDate(parseDate(input.wageDemandDate)!)}`);
       drafts.push({
         id: "pay.final-paycheck",

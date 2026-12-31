@@ -1,7 +1,7 @@
 /**
  * Paying out earned vacation/PTO at separation (edge 24). Data: src/data/rules/state_pto.json.
- * "mandatory" ships only on a primary source (statute or state labor department); Illinois
- * rests on the Illinois Department of Labor's reading of 820 ILCS 115/5.
+ * "mandatory" ships only on a primary source (statute, regulation, court decision or state
+ * labor department). Primary rows may carry `conditions` (inline) and a `note` (own line).
  */
 
 import data from "@/data/rules/state_pto.json";
@@ -20,6 +20,8 @@ type Row = {
   sourceUrl?: string;
   verifiedOn?: string;
   conditions?: string;
+  /** A sentence shown after the status line on primary rows (a state-specific qualification). */
+  note?: string;
   conflict?: string;
   localOverride?: string;
 };
@@ -100,7 +102,7 @@ export function computePto(
   switch (row.status) {
     case "mandatory":
       lines.push(
-        `${stateName} treats earned vacation as wages that must be paid at separation (${provenance.citation}).` +
+        `${stateName} treats earned vacation as wages that must be paid at separation${row.conditions ? ` ${row.conditions}` : ""} (${provenance.citation}).` +
           (amount !== null ? ` If your accrued vacation is ${opts.hours} hours, a payout at your final rate would be about ${usd(amount)} (estimate).` : ""),
       );
       break;
@@ -122,6 +124,7 @@ export function computePto(
       );
       break;
   }
+  if (row.note) lines.push(row.note);
   if (row.status !== "mandatory" && amount !== null) {
     lines.push(`If it is paid out, ${opts.hours} hours at your final rate would be about ${usd(amount)} (estimate).`);
   }

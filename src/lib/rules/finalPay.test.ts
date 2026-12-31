@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { parseDate, toISODate } from "@/lib/deadlines/dates";
-import { computeFinalPay, finalPayCopy, finalPayInputsFor } from "./finalPay";
+import {
+  computeFinalPay,
+  evaluateFinalPayRule,
+  finalPayCases,
+  finalPayCopy,
+  finalPayInputsFor,
+  finalPayReasonMatters,
+  finalPayStates,
+  finalPaySummary,
+  verifiedFinalPayStates,
+} from "./finalPay";
 
 const d = (s: string) => parseDate(s)!;
 // Friday, November 27, 2026
@@ -63,8 +73,12 @@ describe("final-pay rule types", () => {
   it("demand-based and pay-period rules", () => {
     expect(due("MN")).toBeNull();
     expect(due("MN", { demandDate: d("2026-12-01") })).toBe("2026-12-01"); // due on written demand
-    expect(computeFinalPay("WA", { lastDay: FRIDAY })!.needs).toEqual(["payPeriodEnd"]);
-    expect(due("WA", { payPeriodEnd: d("2026-11-30") })).toBe("2026-11-30");
+    const endOfPeriod = { type: "end_of_pay_period" } as const;
+    expect(evaluateFinalPayRule(endOfPeriod, { lastDay: FRIDAY }).needs).toEqual(["payPeriodEnd"]);
+    expect(toISODate(evaluateFinalPayRule(endOfPeriod, { lastDay: FRIDAY, payPeriodEnd: d("2026-11-30") }).date!)).toBe("2026-11-30");
+    // Washington's labor department applies its statute as the next regular payday.
+    expect(finalPayInputsFor("WA")).toEqual(["nextPayday"]);
+    expect(due("WA", { nextPayday: d("2026-12-04") })).toBe("2026-12-04");
     expect(finalPayInputsFor("ME")).toEqual(["nextPayday"]);
     expect(finalPayInputsFor("MN")).toEqual(["demandDate"]);
   });
@@ -73,10 +87,10 @@ describe("final-pay rule types", () => {
 describe("final-pay provenance and copy", () => {
   it("marks statute-verified rows primary and vendor rows secondary", () => {
     for (const s of ["CA", "MA", "TX", "NY", "NC", "WA", "NJ", "FL", "VA", "AZ", "MN", "OR", "MD", "DC", "NV", "MO", "WI", "MI", "SC", "VT", "ME", "ID", "NH", "DE", "RI", "WV", "KS",
-      "UT", "PA", "OH", "IL", "CT", "TN", "LA", "NE", "OK", "KY", "IA", "IN", "SD", "MT", "ND", "WY", "CO", "HI", "AK", "AR"]) {
+      "UT", "PA", "OH", "IL", "CT", "TN", "LA", "NE", "OK", "KY", "IA", "IN", "SD", "MT", "ND", "WY", "CO", "HI", "AK", "AR", "NM"]) {
       expect(computeFinalPay(s, { lastDay: FRIDAY })!.provenance.tier).toBe("primary");
     }
-    for (const s of ["GA", "AL", "MS", "NM"]) {
+    for (const s of ["GA", "AL", "MS"]) {
       const p = computeFinalPay(s, { lastDay: FRIDAY })!.provenance;
       expect(p.tier).toBe("secondary");
       expect(p.vendor).toBeTruthy();
@@ -94,5 +108,42 @@ describe("final-pay provenance and copy", () => {
   it("links an official wage-claim page", () => {
     expect(computeFinalPay("CA", { lastDay: FRIDAY })!.wageClaim.url).toBe("https://www.dir.ca.gov/dlse/howtofilewageclaim.htm");
     expect(computeFinalPay("OH", { lastDay: FRIDAY })!.wageClaim.url).toBe("https://www.dol.gov/agencies/whd/state/contacts");
+  });
+});
+
+describe("laid off, fired and quit", () => {
+  it("Connecticut dates a layoff and a firing differently, and shows the earlier date when it isn't told", () => {
+    const payday = { nextPayday: d("2026-12-04") };
+    expect(due("CT", { ...payday, reason: "discharge" })).toBe("2026-11-30");
+    expect(due("CT", { ...payday, reason: "layoff" })).toBe("2026-12-04");
+    expect(due("CT", payday)).toBe("2026-11-30");
+    expect(due("CT", { reason: "layoff" })).toBeNull();
+    expect(finalPayInputsFor("CT", "layoff")).toEqual(["nextPayday"]);
+    expect(finalPayInputsFor("CT", "discharge")).toEqual([]);
+    expect(computeFinalPay("CT", { lastDay: FRIDAY, reason: "layoff" })!.provenance.citation).toBe("Conn. Gen. Stat. § 31-71c(c)");
+    expect(finalPayStates().filter(finalPayReasonMatters)).toEqual(["CT"]);
+  });
+
+  it("gives the reason no effect where the law makes no distinction", () => {
+    expect(due("TX", { reason: "layoff" })).toBe(due("TX"));
+  });
+
+  it("answers in plain sentences", () => {
+    expect(finalPaySummary("CT")).toEqual({
+      involuntary:
+        "If you're fired in Connecticut, your final paycheck is generally due by the next business day. If you're laid off, it's due by the next regular payday.",
+      quit: "If you quit, the deadline is the same as for a layoff.",
+    });
+    expect(finalPaySummary("TX")!.quit).toBe("If you quit, it's generally due by the next regular payday after you resign.");
+    expect(finalPaySummary("WA")!.quit).toBe("The same deadline applies if you quit.");
+    expect(finalPaySummary("VA")!.quit).toBe("We found no separate deadline for quitting.");
+    expect(finalPaySummary("NJ")!.quit).toBeNull();
+  });
+
+  it("cites a law for every quitting deadline that differs", () => {
+    for (const s of verifiedFinalPayStates()) {
+      const quit = finalPayCases(s)!.quit;
+      if (quit && quit.same === null) expect(quit.citation, s).toMatch(/§|Code|MCL|MCA|ORS|RSA|R\.S\.|AS /);
+    }
   });
 });

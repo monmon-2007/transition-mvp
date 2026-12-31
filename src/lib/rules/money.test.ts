@@ -43,6 +43,20 @@ describe("PTO payout", () => {
     expect(computePto("IL")!.status).toBe("mandatory");
     expect(computePto("NY")!.lines[0]).toContain("unless your employer has a written policy");
   });
+
+  it("shows a state's condition inline and its qualification on its own line", () => {
+    expect(computePto("ME")!.lines[0]).toBe(
+      "Maine treats earned vacation as wages that must be paid at separation if your employer has 11 or more employees and isn't a public employer, for vacation accrued since January 1, 2023 (26 M.R.S. § 626).",
+    );
+    expect(computePto("ME")!.lines[1]).toBe("A union contract that addresses vacation payout replaces this rule.");
+    expect(computePto("MD")!.lines).toEqual([
+      "Payout is generally owed unless your employer has a written policy saying it's forfeited. Check your handbook.",
+      "In Maryland, a forfeiture policy counts only if you were told in writing when you were hired.",
+    ]);
+    // North Dakota's payout no longer depends on the job loss being involuntary.
+    expect(computePto("ND")!.lines.join(" ")).not.toContain("involuntary");
+    expect(computePto("ND")!.provenance.tier).toBe("primary");
+  });
 });
 
 describe("unemployment flags (DOL)", () => {

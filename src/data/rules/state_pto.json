@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Whether earned, unused vacation or PTO is paid out at separation. 'mandatory' ships only where a primary source and both vendor tables agree. Sick leave generally isn't paid out unless it's pooled with vacation.",
+    "description": "Whether earned, unused vacation or PTO is paid out at separation. 'mandatory' ships only where a statute, regulation, court decision or state labor department says so. Sick leave generally isn't paid out unless it's pooled with vacation.",
     "statuses": ["mandatory", "default_unless_forfeiture", "policy", "none", "verify", "conditional"],
     "sources": {
       "paycor": {
@@ -26,7 +26,11 @@
       "status": "mandatory", "tier": "primary", "citation": "C.R.S. § 8-4-101(14)(a)(III); CDLE INFO #3E",
       "sourceLabel": "Colorado Department of Labor and Employment, INFO #3E", "sourceUrl": "https://cdle.colorado.gov/sites/cdle/files/info_%233e_payment_of_earned_vacation_upon_separation_of_employment_05.29.24.pdf", "verifiedOn": "2026-11-27"
     },
-    "CT": { "status": "policy", "source": "paycor" },
+    "CT": {
+      "status": "policy", "tier": "primary", "citation": "Conn. Gen. Stat. § 31-76k",
+      "sourceLabel": "Connecticut Department of Labor, Wage Payment Laws (DOL-74, rev. 12/23)", "sourceUrl": "https://portal.ct.gov/dol/-/media/DOL/2022-New-Design-System/Divisions/wage-and-workplace-standards/WagePaymentLaws_Update12-2023.pdf", "verifiedOn": "2026-12-31",
+      "note": "In Connecticut, if your employer's policy or union contract says unused time is paid when you leave, it has to be paid."
+    },
     "DE": { "status": "policy", "source": "paycor" },
     "DC": { "status": "policy", "source": "paycor" },
     "FL": { "status": "none", "source": "paycor" },
@@ -38,13 +42,28 @@
       "sourceLabel": "Illinois Department of Labor, Vacation FAQ", "sourceUrl": "https://labor.illinois.gov/faqs/vacation-faq.html", "verifiedOn": "2026-12-02",
       "localOverride": "Chicago has its own paid-leave ordinance that payroll guides say can require payout of some unused leave."
     },
-    "IN": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "IN": {
+      "status": "default_unless_forfeiture", "tier": "primary", "citation": "Indiana Department of Labor guidance",
+      "sourceLabel": "State of Indiana FAQ: accrued vacation when you leave", "sourceUrl": "https://faqs.in.gov/hc/en-us/articles/115005216848-When-I-leave-my-employment-is-my-former-employer-required-to-pay-me-for-any-accrued-vacation-time", "verifiedOn": "2026-12-02",
+      "note": "Indiana's labor department treats accrued vacation as compensation, but conditions in your employer's policy or contract must be met first."
+    },
     "IA": { "status": "policy", "source": "paycor" },
     "KS": { "status": "policy", "source": "paycor" },
     "KY": { "status": "policy", "source": "paycor" },
-    "LA": { "status": "conditional", "conditions": "for vacation that has been earned and is due under the employer's policy", "source": "paycor" },
-    "ME": { "status": "conditional", "conditions": "for private employers with 11 or more employees", "source": "paycor" },
-    "MD": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "LA": {
+      "status": "mandatory", "conditions": "when it was earned under your employer's policy", "tier": "primary", "citation": "La. R.S. 23:631(D)",
+      "sourceLabel": "Louisiana Revised Statutes 23:631", "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=83945", "verifiedOn": "2026-12-02"
+    },
+    "ME": {
+      "status": "mandatory", "conditions": "if your employer has 11 or more employees and isn't a public employer, for vacation accrued since January 1, 2023", "tier": "primary", "citation": "26 M.R.S. § 626",
+      "sourceLabel": "Maine Revised Statutes, title 26, section 626", "sourceUrl": "https://legislature.maine.gov/statutes/26/title26sec626.html", "verifiedOn": "2026-12-02",
+      "note": "A union contract that addresses vacation payout replaces this rule."
+    },
+    "MD": {
+      "status": "default_unless_forfeiture", "tier": "primary", "citation": "Md. Code, Lab. & Empl. § 3-505(b)",
+      "sourceLabel": "Maryland Department of Labor, Termination Pay", "sourceUrl": "https://labor.maryland.gov/labor/wagepay/wppayonterm.shtml", "verifiedOn": "2026-12-02",
+      "note": "In Maryland, a forfeiture policy counts only if you were told in writing when you were hired."
+    },
     "MA": {
       "status": "mandatory", "tier": "primary", "citation": "M.G.L. c. 149, § 148",
       "sourceLabel": "Massachusetts General Laws, chapter 149, section 148", "sourceUrl": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section148", "verifiedOn": "2026-11-27"
@@ -52,24 +71,55 @@
     "MI": { "status": "policy", "source": "paycor" },
     "MN": { "status": "policy", "source": "paycor" },
     "MS": { "status": "policy", "source": "paycor" },
-    "MO": { "status": "policy", "source": "paycor" },
-    "MT": { "status": "conditional", "conditions": "for vacation pay (other PTO banks follow the employer's policy)", "source": "paycor" },
-    "NE": { "status": "conditional", "conditions": "for earned vacation", "source": "paycor" },
+    "MO": {
+      "status": "policy", "tier": "primary", "citation": "Missouri Department of Labor guidance",
+      "sourceLabel": "Missouri Department of Labor and Industrial Relations, unused vacation FAQ", "sourceUrl": "https://labor.mo.gov/faqs/knowledge-base/my-employer-required-pay-me-unused-vacation-if-i-lose-my-job-or-quit", "verifiedOn": "2026-12-02",
+      "note": "If your employer doesn't follow its own policy, you can bring a claim in small claims court."
+    },
+    "MT": {
+      "status": "mandatory", "conditions": "once it's earned under your employer's policy", "tier": "primary", "citation": "Montana Attorney General Opinion 56, Vol. 23",
+      "sourceLabel": "Montana Department of Labor & Industry, Wage and Hour FAQs", "sourceUrl": "https://erd.dli.mt.gov/labor-standards/wage-and-hour-payment-act/wage-and-hour-faq", "verifiedOn": "2026-12-02",
+      "note": "\"Use it or lose it\" policies aren't allowed in Montana. Other paid time off (PTO) plans follow the employer's policy."
+    },
+    "NE": {
+      "status": "mandatory", "conditions": "for earned, unused vacation", "tier": "primary", "citation": "Neb. Rev. Stat. § 48-1229(6); Roseland v. Strategic Staff Mgmt., 272 Neb. 434 (2006)",
+      "sourceLabel": "Nebraska Revised Statutes section 48-1229", "sourceUrl": "https://nebraskalegislature.gov/laws/statutes.php?statute=48-1229", "verifiedOn": "2026-12-02",
+      "note": "Other paid leave is paid out only if your employer agreed to it."
+    },
     "NV": { "status": "policy", "source": "paycor" },
     "NH": { "status": "policy", "source": "paycor" },
     "NJ": { "status": "policy", "source": "paycor" },
-    "NM": { "status": "conditional", "conditions": "because a state court treated earned vacation as wages", "source": "paycor" },
-    "NY": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "NM": {
+      "status": "mandatory", "conditions": "when it was earned under your employer's written policy", "tier": "primary", "citation": "Wolf v. Sam's Town Furniture, Inc., 1995-NMCA-114",
+      "sourceLabel": "New Mexico Department of Workforce Solutions, Labor Relations Investigations Manual (2025)", "sourceUrl": "https://www.dws.nm.gov/Portals/0/DM/LaborRelations/LRD_Investigations_Manual_2025.pdf", "verifiedOn": "2026-12-02",
+      "note": "This rests on a 1995 court decision, not a statute."
+    },
+    "NY": {
+      "status": "default_unless_forfeiture", "tier": "primary", "citation": "N.Y. Lab. Law § 195(5)",
+      "sourceLabel": "New York State Department of Labor, Wages and Hours FAQ", "sourceUrl": "https://dol.ny.gov/node/6461", "verifiedOn": "2026-12-02",
+      "note": "In New York, a forfeiture policy counts only if your employer gave you its conditions in writing."
+    },
     "NC": {
       "status": "default_unless_forfeiture", "tier": "primary", "citation": "N.C. Gen. Stat. §§ 95-25.7, 95-25.12, 95-25.13",
       "sourceLabel": "North Carolina General Statutes sections 95-25.7 and 95-25.12", "sourceUrl": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_95/GS_95-25.12.html", "verifiedOn": "2026-11-28"
     },
-    "ND": { "status": "conditional", "conditions": "when the separation is involuntary", "source": "paycor" },
+    "ND": {
+      "status": "mandatory", "conditions": "including other paid time off made available to you", "tier": "primary", "citation": "N.D.C.C. § 34-14-09.2; N.D. Admin. Code § 46-02-07-10",
+      "sourceLabel": "North Dakota Department of Labor and Human Rights, Wage and Hour FAQ", "sourceUrl": "https://www.nd.gov/labor/wage-and-hour-faq", "verifiedOn": "2026-12-02",
+      "note": "An employer can withhold only time awarded but not yet earned, if it said so in writing first, or, if you quit in your first year with under 5 days' notice, time it told you in writing at hire it wouldn't pay."
+    },
     "OH": { "status": "default_unless_forfeiture", "source": "paycor" },
     "OK": { "status": "policy", "source": "paycor" },
-    "OR": { "status": "policy", "source": "paycor" },
+    "OR": {
+      "status": "policy", "tier": "primary", "citation": "Oregon Bureau of Labor and Industries guidance",
+      "sourceLabel": "Oregon Bureau of Labor and Industries, Benefits, holiday and vacation pay", "sourceUrl": "https://www.oregon.gov/boli/workers/pages/holiday-and-vacation-pay.aspx", "verifiedOn": "2026-12-02",
+      "note": "Oregon employers must honor any payout policy or agreement they have."
+    },
     "PA": { "status": "policy", "source": "paycor" },
-    "RI": { "status": "conditional", "conditions": "after one year of service", "source": "paycor" },
+    "RI": {
+      "status": "mandatory", "conditions": "after at least one year of service", "tier": "primary", "citation": "R.I. Gen. Laws § 28-14-4(b)",
+      "sourceLabel": "Rhode Island General Laws section 28-14-4", "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE28/28-14/28-14-4.htm", "verifiedOn": "2026-12-02"
+    },
     "SC": { "status": "policy", "source": "paycor" },
     "SD": { "status": "none", "source": "paycor" },
     "TN": { "status": "policy", "source": "paycor" },
@@ -80,9 +130,17 @@
     "UT": { "status": "policy", "source": "paycor" },
     "VT": { "status": "policy", "source": "paycor" },
     "VA": { "status": "policy", "source": "paycor" },
-    "WA": { "status": "policy", "source": "paycor" },
+    "WA": {
+      "status": "policy", "tier": "primary", "citation": "Washington State Department of Labor & Industries guidance",
+      "sourceLabel": "Washington State Department of Labor & Industries, Getting Paid", "sourceUrl": "https://www.lni.wa.gov/workers-rights/wages/getting-paid/", "verifiedOn": "2026-12-31",
+      "note": "In Washington, vacation pay is a voluntary benefit; employers can choose to pay it out on your final paycheck."
+    },
     "WV": { "status": "default_unless_forfeiture", "source": "paycor" },
-    "WI": { "status": "default_unless_forfeiture", "source": "paycor" },
+    "WI": {
+      "status": "default_unless_forfeiture", "tier": "primary", "citation": "Wisconsin Department of Workforce Development guidance",
+      "sourceLabel": "Wisconsin Department of Workforce Development, Wage Payment and Collection Law", "sourceUrl": "https://dwd.wisconsin.gov/er/laborstandards/wages.htm", "verifiedOn": "2026-12-02",
+      "note": "In Wisconsin, this applies when your employer has a written vacation policy without a written forfeiture rule."
+    },
     "WY": { "status": "policy", "source": "paycor" }
   }
 }

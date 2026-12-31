@@ -31,7 +31,7 @@ describe("rule data tables carry provenance on every row", () => {
       if (ptoStatus(s) === "mandatory") expect(p.tier, s).toBe("primary");
     }
     expect(ptoStatus("IL")).toBe("mandatory");
-    expect(states.filter((s) => ptoStatus(s) === "mandatory").sort()).toEqual(["CA", "CO", "IL", "MA"]);
+    expect(states.filter((s) => ptoStatus(s) === "mandatory").sort()).toEqual(["CA", "CO", "IL", "LA", "MA", "ME", "MT", "ND", "NE", "NM", "RI"]);
   });
 
   it("has 53 unemployment rows (50 states, DC, PR, VI) with sane DOL figures", () => {

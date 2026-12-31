@@ -18,9 +18,26 @@ export type FinalPayRule =
   | { type: "calendar_days" | "working_days" | "hours" | "hours_after_demand" | "days_after_demand"; n: number }
   | { type: "earlier_of" | "later_of"; of: FinalPayRule[] };
 
+/** How an involuntary separation happened. Only some states (Connecticut) treat the two differently. */
+export type SeparationReason = "layoff" | "discharge";
+
+type ReasonRow = { rule: FinalPayRule; ruleText: string; citation: string };
+
+/**
+ * When final pay is due if the person quits. "stated": the source says quitting has the same
+ * deadline. "one_rule": the source sets one deadline whenever employment ends (or the state has
+ * no final-pay rule at all) and doesn't mention quitting. No `quit` at all: not checked.
+ */
+type QuitRow = { same: "stated" | "one_rule" } | { ruleText: string; citation: string; sourceLabel?: string; sourceUrl?: string };
+
 type Row = {
   rule: FinalPayRule;
   ruleText: string;
+  layoff?: ReasonRow;
+  discharge?: ReasonRow;
+  quit?: QuitRow;
+  /** How far back a wage claim can go, or how long someone has to file. */
+  claimNote?: string;
   includesVacation?: boolean;
   source?: "paycor";
   tier?: Tier;
@@ -59,6 +76,8 @@ export type FinalPayFacts = {
   nextPayday?: Date | null;
   payPeriodEnd?: Date | null;
   demandDate?: Date | null;
+  /** Without it, a state with separate rules shows the earlier date. */
+  reason?: SeparationReason | null;
 };
 
 export type FinalPayResult = {
@@ -72,6 +91,7 @@ export type FinalPayResult = {
   includesVacation: boolean;
   provenance: Provenance;
   wageClaim: { label: string; url: string };
+  claimNote: string | null;
   penaltyNote: string | null;
   note: string | null;
 };
@@ -155,7 +175,7 @@ export function evaluateFinalPayRule(rule: FinalPayRule, facts: FinalPayFacts): 
 }
 
 /** Every input a state's rule can use, so forms only ask for what matters. */
-export function finalPayInputsFor(state: string): FinalPayNeed[] {
+export function finalPayInputsFor(state: string, reason?: SeparationReason | null): FinalPayNeed[] {
   const row = DATA.states[state.toUpperCase()];
   if (!row) return [];
   const collect = (rule: FinalPayRule): FinalPayNeed[] => {
@@ -175,7 +195,7 @@ export function finalPayInputsFor(state: string): FinalPayNeed[] {
         return [];
     }
   };
-  return [...new Set(collect(row.rule))];
+  return [...new Set(collect((reason && row[reason]?.rule) || row.rule))];
 }
 
 export function computeFinalPay(state: string | null | undefined, facts: FinalPayFacts): FinalPayResult | null {
@@ -183,21 +203,77 @@ export function computeFinalPay(state: string | null | undefined, facts: FinalPa
   const code = state.toUpperCase();
   const row = DATA.states[code];
   if (!row) return null;
-  const { date, needs } = evaluateFinalPayRule(row.rule, facts);
+  const split = facts.reason ? row[facts.reason] : undefined;
+  const { date, needs } = evaluateFinalPayRule(split?.rule ?? row.rule, facts);
+  const provenance = finalPayProvenance(code)!;
   return {
     state: code,
     stateName: US_STATES[code] ?? code,
-    ruleText: row.ruleText,
+    ruleText: split?.ruleText ?? row.ruleText,
     date,
     needs,
     includesVacation: row.includesVacation === true,
-    provenance: finalPayProvenance(code)!,
+    provenance: split ? { ...provenance, citation: split.citation } : provenance,
     wageClaim: row.wageClaimUrl
       ? { label: row.wageClaimLabel ?? "your state labor department", url: row.wageClaimUrl }
       : { label: DATA.meta.wageClaimDirectory.label, url: DATA.meta.wageClaimDirectory.url },
+    claimNote: row.claimNote ?? null,
     penaltyNote: row.penaltyNote ?? null,
-    note: row.note ?? null,
+    // The row's note explains the unsplit rule ("we show the earlier date"), so it goes once we know.
+    note: split ? null : (row.note ?? null),
   };
+}
+
+/** Whether being laid off and being fired have different deadlines here, so forms should ask. */
+export function finalPayReasonMatters(state: string): boolean {
+  const row = DATA.states[state.toUpperCase()];
+  return !!row?.layoff && !!row?.discharge;
+}
+
+export type FinalPayCase = { ruleText: string; citation: string };
+export type FinalPayCases = {
+  laidOff: FinalPayCase;
+  fired: FinalPayCase;
+  /** Laid off and fired share one deadline. */
+  sameInvoluntary: boolean;
+  /** null: we haven't checked this state's rule for quitting against an official source. */
+  quit: (FinalPayCase & { same: "stated" | "one_rule" | null; sourceLabel?: string; sourceUrl?: string }) | null;
+};
+
+/** The deadline for each way a job ends, for the public state pages. */
+export function finalPayCases(state: string): FinalPayCases | null {
+  const code = state.toUpperCase();
+  const row = DATA.states[code];
+  if (!row) return null;
+  const base: FinalPayCase = { ruleText: row.ruleText, citation: finalPayProvenance(code)!.citation };
+  const pick = (r: ReasonRow | undefined): FinalPayCase => (r ? { ruleText: r.ruleText, citation: r.citation } : base);
+  const quit = !row.quit
+    ? null
+    : "same" in row.quit
+      ? { ...base, same: row.quit.same }
+      : { ...row.quit, same: null };
+  return { laidOff: pick(row.layoff), fired: pick(row.discharge), sameInvoluntary: !finalPayReasonMatters(code), quit };
+}
+
+/** One plain answer per state: the involuntary deadline, then quitting if we've checked it. */
+export function finalPaySummary(state: string): { involuntary: string; quit: string | null } | null {
+  const cases = finalPayCases(state);
+  if (!cases) return null;
+  const name = US_STATES[state.toUpperCase()] ?? state;
+  const where = name === "District of Columbia" ? "the District of Columbia" : name;
+  const involuntary = cases.sameInvoluntary
+    ? `If you're laid off or fired in ${where}, your final paycheck is generally due ${cases.laidOff.ruleText}.`
+    : `If you're fired in ${where}, your final paycheck is generally due ${cases.fired.ruleText}. If you're laid off, it's due ${cases.laidOff.ruleText}.`;
+  if (!cases.quit) return { involuntary, quit: null };
+  const quit =
+    cases.quit.same === "stated"
+      ? "The same deadline applies if you quit."
+      : cases.quit.same === "one_rule"
+        ? "We found no separate deadline for quitting."
+        : !cases.sameInvoluntary && cases.quit.ruleText === cases.laidOff.ruleText
+          ? "If you quit, the deadline is the same as for a layoff."
+          : `If you quit, it's generally due ${cases.quit.ruleText}.`;
+  return { involuntary, quit };
 }
 
 /**
