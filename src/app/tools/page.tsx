@@ -23,8 +23,8 @@ export default function ToolsPage() {
         ))}
         <PageCard
           href="/tools/final-paycheck-deadline"
-          title="Final paycheck deadline by state"
-          short="When your last paycheck is due after a layoff, with the statute behind it."
+          title="Final paycheck laws by state"
+          short="When your last paycheck is due if you're laid off, fired or quit, with the law behind it."
         />
       </ul>
       <PrivacyLine text="Calculators run in your browser; nothing is stored." />

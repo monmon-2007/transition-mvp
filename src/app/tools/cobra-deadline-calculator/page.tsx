@@ -4,6 +4,7 @@ import { computeCobra } from "@/components/distribution/calculators/cobra";
 import { ToolPage, type Faq, type RuleExplainer, type WorkedExample } from "@/components/distribution/calculators/ToolPage";
 import { TOOLS, toolPath } from "@/components/distribution/calculators/registry";
 import { SHARE_IMAGE } from "@/components/distribution/site";
+import { ExternalTextLink } from "@/components/rules/RuleCard";
 
 const tool = TOOLS["cobra-deadline-calculator"];
 
@@ -80,12 +81,26 @@ const examples: WorkedExample[] = [
   ),
 ];
 
+const summary = {
+  title: "COBRA deadlines at a glance",
+  rows: [
+    { what: "Choose COBRA", when: "At least 60 days, from the later of the day your coverage ends and the day you get the election notice" },
+    { what: "First payment", when: "45 days after you choose it" },
+    { what: "Monthly payments after that", when: "Each due date, plus a 30-day grace period" },
+    { what: "Longest it can last", when: "Usually 18 months after a job loss" },
+    { what: "Marketplace plan instead", when: "60 days after your job-based coverage ends" },
+  ],
+};
+
 const edgeCases = [
   "A notice dated before your coverage ends doesn't shorten anything: the 60 days still start when coverage ends.",
   "If you haven't received a notice: the employer has 30 days to tell the plan, and the plan administrator 14 days to send the notice (44 days in total when the employer runs the plan) under 29 C.F.R. § 2590.606-4.",
   "Deadlines that fall on a weekend or holiday aren't moved here. Use the date on your notice and don't count on extra time.",
   "Employers with fewer than 20 employees usually aren't covered by federal COBRA; many states have their own continuation (\"mini-COBRA\") laws.",
 ];
+
+const DOL_FAQ = "https://www.dol.gov/sites/dolgov/files/ebsa/about-ebsa/our-activities/resource-center/faqs/cobra-continuation-health-coverage-consumer.pdf";
+const DOL_GUIDE = "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/resource-center/publications/an-employees-guide-to-health-benefits-under-cobra";
 
 const faq: Faq[] = [
   {
@@ -95,6 +110,25 @@ const faq: Faq[] = [
   {
     q: "When is the first COBRA payment due?",
     a: "Within 45 days after the day you elect (29 U.S.C. § 1162(3)). It covers the months back to when your coverage ended, so it can be more than one month's premium.",
+  },
+  {
+    q: "I said no to COBRA. Can I change my mind?",
+    a: (
+      <>
+        Yes, as long as you&apos;re still inside the 60-day election period. Depending on your plan, coverage then starts either on the day you change your
+        mind or back when your job-based coverage ended (<ExternalTextLink href={DOL_FAQ}>U.S. Department of Labor, COBRA FAQs</ExternalTextLink>).
+      </>
+    ),
+  },
+  {
+    q: "What if I miss a COBRA payment?",
+    a: (
+      <>
+        If the first payment isn&apos;t made within the 45 days, the plan can end your COBRA coverage. After that, each monthly payment has a 30-day grace
+        period; if you don&apos;t pay in full by its end, coverage can end and the plan doesn&apos;t have to take you back. The plan doesn&apos;t have to
+        send you a bill (<ExternalTextLink href={DOL_GUIDE}>U.S. Department of Labor, Worker&apos;s Guide to COBRA</ExternalTextLink>).
+      </>
+    ),
   },
   {
     q: "Is COBRA retroactive?",
@@ -114,8 +148,15 @@ export default function CobraDeadlineCalculatorPage() {
   return (
     <ToolPage
       tool={tool}
-      intro={<p>Enter the last day of your job-based coverage. You&apos;ll get your COBRA election deadline, first-payment date, 18-month maximum and Marketplace window, each with its federal rule.</p>}
+      intro={
+        <p>
+          You have at least 60 days to choose COBRA, then 45 days from the day you choose it to make the first payment. Enter the last day of your
+          job-based coverage to see your exact dates.
+        </p>
+      }
       calculator={<CobraCalculator />}
+      summary={summary}
+      checkedOn={tool.updatedOn}
       rules={rules}
       examples={examples}
       edgeCases={edgeCases}

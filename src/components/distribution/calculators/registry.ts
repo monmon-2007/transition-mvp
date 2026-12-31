@@ -16,6 +16,8 @@ export type ToolDef = {
   description: string;
   /** One line for lists and the embed frame's title attribute. */
   short: string;
+  /** When the page's content last changed, for the sitemap; the rules' check date otherwise. */
+  updatedOn?: string;
   /** Suggested iframe height in px. */
   embedHeight: number;
 };
@@ -24,9 +26,10 @@ export const TOOLS: Record<ToolSlug, ToolDef> = {
   "cobra-deadline-calculator": {
     slug: "cobra-deadline-calculator",
     h1: "COBRA deadline calculator",
-    title: "COBRA deadline calculator: election, first payment and 18-month dates",
+    title: "COBRA deadline calculator: 60 days to choose, 45 to pay",
     description:
-      "Enter the day your job-based coverage ends to see your COBRA election deadline, first-payment date, 18-month maximum and Marketplace enrollment window, each with its federal rule.",
+      "You have at least 60 days to choose COBRA, then 45 days to make the first payment. Enter the day your coverage ends to see your exact dates, free.",
+    updatedOn: "2026-12-31",
     short: "COBRA election deadline, first payment, 18-month maximum and Marketplace window.",
     embedHeight: 820,
   },

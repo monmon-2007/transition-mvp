@@ -19,6 +19,7 @@ export function ToolPage({
   tool,
   intro,
   calculator,
+  summary,
   rules,
   examples,
   edgeCases,
@@ -28,6 +29,8 @@ export function ToolPage({
   tool: ToolDef;
   intro: React.ReactNode;
   calculator: React.ReactNode;
+  /** The deadlines in one table, for readers who only need the rule. */
+  summary?: { title: string; rows: { what: string; when: string }[] };
   rules: RuleExplainer[];
   examples: WorkedExample[];
   edgeCases: React.ReactNode[];
@@ -46,6 +49,19 @@ export function ToolPage({
         {calculator}
         <PrivacyLine />
       </div>
+
+      {summary && (
+        <Section id="summary" title={summary.title}>
+          <dl className="divide-y divide-border rounded-xl border border-border bg-card">
+            {summary.rows.map((r) => (
+              <div key={r.what} className="grid gap-x-4 gap-y-0.5 px-5 py-3 sm:grid-cols-[14rem_1fr]">
+                <dt className="font-medium text-foreground">{r.what}</dt>
+                <dd className="text-[15px] text-foreground">{r.when}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
 
       <Section id="how" title="How we calculate this">
         <div className="space-y-5">

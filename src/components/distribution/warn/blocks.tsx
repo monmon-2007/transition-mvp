@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RULES_LAST_CHECKED } from "@/lib/deadlines";
-import { computeFinalPay, finalPayCopy } from "@/lib/rules/finalPay";
+import { computeFinalPay, finalPayCopy, finalPayStateSlug } from "@/lib/rules/finalPay";
 import { longDate } from "@/lib/rules/format";
 import { UI_BENEFITS_SOURCE, UI_FLAGS_SOURCE, uiMaxSource, uiSeveranceSource, uiSummary } from "@/lib/rules/unemployment";
 import { warnLaw, warnLawFor, warnProvenance } from "@/lib/rules/warn";
@@ -179,6 +179,11 @@ export function StateFinalPay({ state }: { state: WarnStateCode }) {
       </p>
       <p>
         {copy.contactPrefix} <ExternalTextLink href={fp.wageClaim.url}>{fp.wageClaim.label}</ExternalTextLink>.
+      </p>
+      <p>
+        <Link href={`/tools/final-paycheck-deadline/${finalPayStateSlug(state)}`} className="font-medium text-primary underline underline-offset-2">
+          {fp.stateName} final paycheck law: work out your date
+        </Link>
       </p>
       <SourceNote source={fp.provenance} />
     </div>

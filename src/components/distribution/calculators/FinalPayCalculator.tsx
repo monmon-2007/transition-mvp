@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { computeDeadlines } from "@/lib/deadlines";
-import { finalPayInputsFor } from "@/lib/rules/finalPay";
+import { finalPayInputsFor, finalPayReasonMatters, type SeparationReason } from "@/lib/rules/finalPay";
+import { Field } from "@/components/ui/field";
+import { RadioGroup, RadioGroupOption } from "@/components/ui/radio-group";
 import { DateInput, ResultList } from "./client-kit";
 
 /**
@@ -14,7 +16,9 @@ export function FinalPayCalculator({ state, stateName }: { state: string; stateN
   const [nextPayday, setNextPayday] = useState("");
   const [payPeriodEnd, setPayPeriodEnd] = useState("");
   const [demandDate, setDemandDate] = useState("");
-  const needs = finalPayInputsFor(state);
+  const [reason, setReason] = useState<SeparationReason | null>(null);
+  const askReason = finalPayReasonMatters(state);
+  const needs = finalPayInputsFor(state, reason);
 
   const items = lastDay
     ? computeDeadlines({
@@ -23,6 +27,7 @@ export function FinalPayCalculator({ state, stateName }: { state: string; stateN
         nextPayday: nextPayday || null,
         payPeriodEnd: payPeriodEnd || null,
         wageDemandDate: demandDate || null,
+        separationReason: reason,
         releaseRequired: false,
         age40Plus: false,
       }).filter((i) => i.id === "pay.final-paycheck")
@@ -30,6 +35,14 @@ export function FinalPayCalculator({ state, stateName }: { state: string; stateN
 
   return (
     <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+      {askReason && (
+        <Field label="How did your job end?" hint={`${stateName} sets different deadlines. Leave it blank to see the earlier date.`} group>
+          <RadioGroup value={reason ?? ""} onValueChange={(v) => setReason(v as SeparationReason)}>
+            <RadioGroupOption value="layoff" label="I was laid off" />
+            <RadioGroupOption value="discharge" label="I was fired" />
+          </RadioGroup>
+        </Field>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <DateInput label="Your last day of work" value={lastDay} onChange={setLastDay} required />
         {needs.includes("nextPayday") && (

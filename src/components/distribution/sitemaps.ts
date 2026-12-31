@@ -8,6 +8,7 @@ import type { MetadataRoute } from "next";
 import { finalPayStateSlug, verifiedFinalPayStates } from "@/lib/rules/finalPay";
 import { RULES_LAST_CHECKED } from "@/lib/deadlines";
 import { TOOL_LIST, toolPath } from "./calculators/registry";
+import { FINAL_PAY_PAGES_UPDATED } from "./finalPayPages";
 import { GUIDE_LIST, guidePath } from "./guides";
 import { EXAMPLE_READ_ON } from "@/lib/severance/exampleAgreement";
 import { EXAMPLE_PATH } from "@/lib/severance/startLink";
@@ -31,10 +32,10 @@ export function coreEntries(data: WarnDataset, ctx: GateContext): MetadataRoute.
     { url: absoluteUrl("/pricing"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/trust"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/tools"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
-    ...TOOL_LIST.map((t) => ({ url: absoluteUrl(toolPath(t.slug)), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...TOOL_LIST.map((t) => ({ url: absoluteUrl(toolPath(t.slug)), lastModified: day(t.updatedOn ?? RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...GUIDE_LIST.map((g) => ({ url: absoluteUrl(guidePath(g.slug)), lastModified: day(g.checkedOn ?? RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.8 })),
-    { url: absoluteUrl("/tools/final-paycheck-deadline"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.7 },
-    ...verifiedFinalPayStates().map((s) => ({ url: absoluteUrl(`/tools/final-paycheck-deadline/${finalPayStateSlug(s)}`), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly" as const, priority: 0.7 })),
+    { url: absoluteUrl("/tools/final-paycheck-deadline"), lastModified: day(FINAL_PAY_PAGES_UPDATED), changeFrequency: "monthly", priority: 0.7 },
+    ...verifiedFinalPayStates().map((s) => ({ url: absoluteUrl(`/tools/final-paycheck-deadline/${finalPayStateSlug(s)}`), lastModified: day(FINAL_PAY_PAGES_UPDATED), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: absoluteUrl("/free-plan"), lastModified: day(RULES_LAST_CHECKED), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/login"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
