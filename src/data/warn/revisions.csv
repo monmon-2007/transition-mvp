@@ -6837,3 +6837,89 @@ run_date,notice_id,state,company_key,field,old_value,new_value,origin
 2026-12-31,50ec66dbb97d4895,CA,hogan personnel|llc,removed,,removed (older than 730 days),state-direct
 2026-12-31,4ca035f1a5b2a416,CA,hogan services|inc,removed,,removed (older than 730 days),state-direct
 2026-12-31,49b65bae787924e9,CA,nb farms|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,b08e094d79e0ff8b,CA,arsenal biosciences|inc,employees_affected,58,101,state-direct
+2027-01-01,70e6734cb3201cab,CA,broadcom|inc,location_as_filed,3421 Hillview Ave. Palo Alto CA 94304,,state-direct
+2027-01-01,70e6734cb3201cab,CA,broadcom|inc,employees_affected,122,184,state-direct
+2027-01-01,70e6734cb3201cab,CA,broadcom|inc,effective_date,2027-02-12,2027-02-26,state-direct
+2027-01-01,7a05380c3b72e080,CA,ellison institute|llc,added,,13,state-direct
+2027-01-01,4a1a4816868e2415,CA,pacifica hospital of the valley|,added,,714,state-direct
+2027-01-01,ee48f800529ec81f,CA,vanta|inc,added,,117,state-direct
+2027-01-01,f99dc1ccc408ccb4,CA,advanced systems group|llc,status,current,no-longer-listed,state-direct
+2027-01-01,83180285860f3b06,CA,boston scientific|corp,status,current,no-longer-listed,state-direct
+2027-01-01,62a1bf143cab3279,CA,california human development|,status,current,no-longer-listed,state-direct
+2027-01-01,aba92fbe233ae70d,CA,cattlemens restaurant|,status,current,no-longer-listed,state-direct
+2027-01-01,aff6266324d15601,CA,clean water action|,status,current,no-longer-listed,state-direct
+2027-01-01,51a31059353ae07d,CA,cremach tech|inc,status,current,no-longer-listed,state-direct
+2027-01-01,2127265165b9d8bc,CA,dhl supply chain|,status,current,no-longer-listed,state-direct
+2027-01-01,12f70508292312af,CA,fig leasing co inc a subsidiary of farmers group|inc,status,current,no-longer-listed,state-direct
+2027-01-01,812f3987a2361095,CA,full steam staffing|,status,current,no-longer-listed,state-direct
+2027-01-01,9a9ab139288aa46e,CA,gigamon|inc,status,current,no-longer-listed,state-direct
+2027-01-01,391788898ac05f43,CA,gxo logistics supply chain|inc,status,current,no-longer-listed,state-direct
+2027-01-01,aab2c2eb7ad94404,CA,gxo logistics supply chain|inc,status,current,no-longer-listed,state-direct
+2027-01-01,ddf764f64ed74bdb,CA,haemonetics|corp,status,current,no-longer-listed,state-direct
+2027-01-01,79f2903015f0841d,NJ,millennium account services|,status,current,no-longer-listed,state-direct
+2027-01-01,44b96f56362b4f89,CA,nfi national distribution centers|llc,status,current,no-longer-listed,state-direct
+2027-01-01,8d7a525290ed7736,CA,oldcastle buildingenvelope|inc,status,current,no-longer-listed,state-direct
+2027-01-01,009b94c3f2671f82,CA,ovations fanfare|lp,status,current,no-longer-listed,state-direct
+2027-01-01,05237f340398e305,CA,polaris specialty pharmacy|,status,current,no-longer-listed,state-direct
+2027-01-01,6b29d44807f3e69a,WA,providence medical group|,status,current,no-longer-listed,state-direct
+2027-01-01,7ab7c4c0c6752d7e,WA,providence medical group|,status,current,no-longer-listed,state-direct
+2027-01-01,f20e335f0bf59683,NJ,sdh services east|llc,status,current,no-longer-listed,state-direct
+2027-01-01,798923c3fe0907e1,CA,shell catalyst and technologies|,status,current,no-longer-listed,state-direct
+2027-01-01,3d31d5e47b885886,NJ,siemens healthcare diagnostics|inc,status,current,no-longer-listed,state-direct
+2027-01-01,2d8c24d9904263aa,CA,sodexo|,status,current,no-longer-listed,state-direct
+2027-01-01,77d0330ecffe6298,CA,southwire|co llc,status,current,no-longer-listed,state-direct
+2027-01-01,06411bdfb3646b8c,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,1ccef8df3ab6fb79,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,465f1183b866b5be,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,4bcc614e85304628,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,57a04f38f53faa4c,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,5cf3dc196ce5f689,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,ca132afae7aa284e,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,ce29933e57228111,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,f5e10f292784c3cc,CA,stachs|llc,status,current,no-longer-listed,state-direct
+2027-01-01,2e23bf365c0372f8,CA,trademango solutions|inc,status,current,no-longer-listed,state-direct
+2027-01-01,5432e3aaf406c717,NJ,unilever|,status,current,no-longer-listed,state-direct
+2027-01-01,506b60f9e11559b7,NJ,verizon|,status,current,no-longer-listed,state-direct
+2027-01-01,f99dc1ccc408ccb4,CA,advanced systems group|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,a8b49d430954273b,TX,basler plastics|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,83180285860f3b06,CA,boston scientific|corp,removed,,removed (older than 730 days),state-direct
+2027-01-01,62a1bf143cab3279,CA,california human development|,removed,,removed (older than 730 days),state-direct
+2027-01-01,aba92fbe233ae70d,CA,cattlemens restaurant|,removed,,removed (older than 730 days),state-direct
+2027-01-01,aff6266324d15601,CA,clean water action|,removed,,removed (older than 730 days),state-direct
+2027-01-01,51a31059353ae07d,CA,cremach tech|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,2127265165b9d8bc,CA,dhl supply chain|,removed,,removed (older than 730 days),state-direct
+2027-01-01,f96ede061c9bcfe2,TX,exxon mobil corporation big lake 1|,removed,,removed (older than 730 days),state-direct
+2027-01-01,e2218b3207b342c4,TX,exxon mobil midland 1|,removed,,removed (older than 730 days),state-direct
+2027-01-01,2a22a60f92301ce4,TX,exxon mobil midland 3|,removed,,removed (older than 730 days),state-direct
+2027-01-01,15adee9a69265dd5,TX,exxon mobile las colinas office|,removed,,removed (older than 730 days),state-direct
+2027-01-01,12f70508292312af,CA,fig leasing co inc a subsidiary of farmers group|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,812f3987a2361095,CA,full steam staffing|,removed,,removed (older than 730 days),state-direct
+2027-01-01,9a9ab139288aa46e,CA,gigamon|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,391788898ac05f43,CA,gxo logistics supply chain|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,aab2c2eb7ad94404,CA,gxo logistics supply chain|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,ddf764f64ed74bdb,CA,haemonetics|corp,removed,,removed (older than 730 days),state-direct
+2027-01-01,79f2903015f0841d,NJ,millennium account services|,removed,,removed (older than 730 days),state-direct
+2027-01-01,44b96f56362b4f89,CA,nfi national distribution centers|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,8d7a525290ed7736,CA,oldcastle buildingenvelope|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,009b94c3f2671f82,CA,ovations fanfare|lp,removed,,removed (older than 730 days),state-direct
+2027-01-01,05237f340398e305,CA,polaris specialty pharmacy|,removed,,removed (older than 730 days),state-direct
+2027-01-01,6b29d44807f3e69a,WA,providence medical group|,removed,,removed (older than 730 days),state-direct
+2027-01-01,7ab7c4c0c6752d7e,WA,providence medical group|,removed,,removed (older than 730 days),state-direct
+2027-01-01,f20e335f0bf59683,NJ,sdh services east|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,798923c3fe0907e1,CA,shell catalyst and technologies|,removed,,removed (older than 730 days),state-direct
+2027-01-01,3d31d5e47b885886,NJ,siemens healthcare diagnostics|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,2d8c24d9904263aa,CA,sodexo|,removed,,removed (older than 730 days),state-direct
+2027-01-01,77d0330ecffe6298,CA,southwire|co llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,06411bdfb3646b8c,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,1ccef8df3ab6fb79,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,465f1183b866b5be,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,4bcc614e85304628,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,57a04f38f53faa4c,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,5cf3dc196ce5f689,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,ca132afae7aa284e,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,ce29933e57228111,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,f5e10f292784c3cc,CA,stachs|llc,removed,,removed (older than 730 days),state-direct
+2027-01-01,2e23bf365c0372f8,CA,trademango solutions|inc,removed,,removed (older than 730 days),state-direct
+2027-01-01,5432e3aaf406c717,NJ,unilever|,removed,,removed (older than 730 days),state-direct
+2027-01-01,506b60f9e11559b7,NJ,verizon|,removed,,removed (older than 730 days),state-direct
